@@ -134,3 +134,29 @@ experiments/         log.csv + runs/<id>/
 docs/                index.html (rankings), backtest.html (report), served by Pages
 tests/               SRS and Elo known answers, no-leak, fetch planning, grading, rankings
 ```
+
+## Roadmap
+
+v1 ships as is, and none of these require changing its design. In order:
+
+1. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
+   fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
+   so with equal prior weights on offense and defense the overall rating and ranking don't change.
+   The total half gives offense and defense ratings and a predicted total for every game.
+   Caveat: points-based "defense" is opponent-adjusted points allowed, so it also absorbs pick-sixes,
+   return touchdowns and pace.
+2. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads
+   are graded:
+   - total MAE vs. the line;
+   - over/under record overall and at 3+/7+/10+ points of disagreement;
+   - the same breakdowns and tune/holdout split;
+   - a totals section in `docs/backtest.html`.
+
+   The cache already has Bovada closing totals and final scores for every 2023–24 FBS-vs-FBS game
+   (792 + 798), so this needs no new API calls. The 2025 totals come with the holdout lines fetch.
+   `log.csv` is rewritten with the union of columns, so existing runs stay intact. A scores-only model
+   should trail the closing total by more than it trails the spread (weather, pace, quarterback news).
+3. **Play-based offense/defense, then special teams.** Use `/stats/game/advanced` or `/drives`, about one
+   call per season each. `/plays` needs one call per week, about 16 per season. Use `/ratings/sp`
+   (SP+ splits) only as a benchmark, never as an input. Special teams come last: they're the noisiest
+   and smallest component.
