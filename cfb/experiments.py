@@ -1,0 +1,241 @@
+"""Experiment tracking: every backtest run gets an id, a row in experiments/log.csv, and a folder
+experiments/runs/<id>/ with its per-game results (games.csv) and full summary (summary.json)."""
+
+from __future__ import annotations
+
+import csv
+import json
+import subprocess
+from pathlib import Path
+from typing import Any, Callable
+
+from .backtest import COLUMNS
+from .config import ROOT, flatten, parse_value
+from .metrics import SPLITS, flatten_metrics, group_label, num, pct, seasons_label
+
+EXP_DIR = ROOT / "experiments"
+LOG_PATH = EXP_DIR / "log.csv"
+RUNS_DIR = EXP_DIR / "runs"
+
+INT_FIELDS = {"game_id", "season", "week", "neutral", "conference_game", "actual_margin", "model_su", "line_su"}
+FLOAT_FIELDS = {"model_margin", "srs_margin", "elo_margin", "line_margin", "model_error", "line_error", "edge"}
+
+
+# ---- run ids, git --------------------------------------------------------------------------
+def existing_run_ids() -> list[str]:
+    ids = {p.name for p in RUNS_DIR.glob("r[0-9]*") if p.is_dir()}
+    ids |= {row["run_id"] for row in read_log()}
+    return sorted(ids, key=lambda r: int(r[1:]))
+
+
+def next_run_id() -> str:
+    ids = existing_run_ids()
+    return f"r{(int(ids[-1][1:]) + 1) if ids else 1:03d}"
+
+
+def git_commit() -> str:
+    """Short hash of HEAD, plus '-dirty' if model code or config has uncommitted changes."""
+    try:
+        sha = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", "cfb", "config.yaml"], cwd=ROOT, capture_output=True, text=True
+        ).stdout.strip()
+        return sha + ("-dirty" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+# ---- per-game files ------------------------------------------------------------------------
+def write_rows(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: "" if row.get(k) is None else row[k] for k in COLUMNS})
+
+
+def read_rows(path: Path) -> list[dict]:
+    rows = []
+    with open(path, encoding="utf-8", newline="") as fh:
+        for raw in csv.DictReader(fh):
+            row: dict[str, Any] = {}
+            for k, v in raw.items():
+                if v == "" and (k in INT_FIELDS or k in FLOAT_FIELDS):
+                    row[k] = None
+                elif k in INT_FIELDS:
+                    row[k] = int(v)
+                elif k in FLOAT_FIELDS:
+                    row[k] = float(v)
+                else:
+                    row[k] = v
+            rows.append(row)
+    return rows
+
+
+def save_run(summary: dict, rows: list[dict]) -> Path:
+    folder = RUNS_DIR / summary["run_id"]
+    write_rows(folder / "games.csv", rows)
+    with open(folder / "summary.json", "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(summary, fh, indent=1)
+        fh.write("\n")
+    return folder
+
+
+def load_summary(run_id: str) -> dict:
+    path = RUNS_DIR / run_id / "summary.json"
+    if not path.exists():
+        raise FileNotFoundError(f"no run {run_id!r} (looked for {path.relative_to(ROOT)})")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def load_rows(run_id: str) -> list[dict]:
+    return read_rows(RUNS_DIR / run_id / "games.csv")
+
+
+# ---- the log ---------------------------------------------------------------------------------
+META = ["run_id", "timestamp", "git_commit", "note", "sweep", "tune_seasons", "holdout_seasons",
+        "holdout_evaluated", "line_source", "games", "seconds"]  # fmt: skip
+
+
+def log_entry(summary: dict) -> dict:
+    entry = {k: summary.get(k) for k in META}
+    entry["tune_seasons"] = seasons_label(summary["tune_seasons"])
+    entry["holdout_seasons"] = seasons_label(summary["holdout_seasons"]) if summary["holdout_seasons"] else ""
+    entry.update({f"cfg.{k}": v for k, v in flatten(summary["config"]).items()})
+    entry.update(flatten_metrics(summary["metrics"]))
+    return entry
+
+
+def read_log() -> list[dict]:
+    if not LOG_PATH.exists():
+        return []
+    with open(LOG_PATH, encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def append_log(entry: dict) -> None:
+    """Rewrites the CSV with the union of all columns, so adding a config key later never
+    breaks older rows."""
+    rows = read_log() + [{k: "" if v is None else v for k, v in entry.items()}]
+    columns: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        for k in row:
+            if k not in seen:
+                seen.add(k)
+                columns.append(k)
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG_PATH, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=columns, lineterminator="\n", restval="")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def holdout_looks() -> int:
+    return sum(1 for row in read_log() if str(row.get("holdout_evaluated")).lower() == "true")
+
+
+# ---- sweeps ----------------------------------------------------------------------------------
+def parse_sweep(spec: str) -> tuple[str, list]:
+    """'elo.k=15,20,25' or 'elo.k=15:30:5' (inclusive range)."""
+    if "=" not in spec:
+        raise ValueError(f"--sweep expects key=v1,v2,... or key=start:stop:step, got {spec!r}")
+    key, values = spec.split("=", 1)
+    if ":" in values:
+        start, stop, step = (float(x) for x in values.split(":"))
+        if step <= 0:
+            raise ValueError("sweep step must be positive")
+        out, x = [], start
+        while x <= stop + 1e-9:
+            out.append(round(x, 10))
+            x += step
+        if all(float(v).is_integer() for v in out) and all(float(s).is_integer() for s in (start, step)):
+            out = [int(v) for v in out]
+        return key.strip(), out
+    return key.strip(), [parse_value(v) for v in values.split(",") if v.strip()]
+
+
+# ---- compare ---------------------------------------------------------------------------------
+COMPARE_METRICS = [
+    ("model_mae", "model MAE", "num", -1),  # -1: lower is better
+    ("su_pct", "SU%", "pct", 1),
+    ("ats_pct", "ATS%", "pct", 1),
+]
+
+
+def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], None] = print) -> None:
+    sa, sb = load_summary(a), load_summary(b)
+    out(f"Compare {a} -> {b}   (margins are home minus away)")
+    for s in (sa, sb):
+        out(f"  {s['run_id']}: {s['note'] or '(no note)'!r}  commit {s['git_commit']}  {s['timestamp']}")
+
+    ca, cb = flatten(sa["config"]), flatten(sb["config"])
+    diffs = [(k, ca.get(k, "(absent)"), cb.get(k, "(absent)")) for k in sorted(set(ca) | set(cb)) if ca.get(k) != cb.get(k)]
+    out("\nConfig differences:" if diffs else "\nConfig differences: none")
+    for k, va, vb in diffs:
+        out(f"  {k:32} {va!s:>10}  ->  {vb!s}")
+
+    edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
+    metric_defs = COMPARE_METRICS + [(f"ats{e}_pct", f"ATS {e}+", "pct", 1) for e in edges]
+    for split in SPLITS:
+        if split not in sa["metrics"] or split not in sb["metrics"]:
+            continue
+        if split == "holdout":
+            out("\n(Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.)")
+        ma, mb = sa["metrics"][split], sb["metrics"][split]
+        out(f"\nMetric changes, {split.upper()} {seasons_label(sa[split + '_seasons'])}  ({a} -> {b}; '+' = better)")
+        head = f"{'':18}{'games':>6}" + "".join(f" {label:>20}" for _, label, _, _ in metric_defs)
+        out(head)
+        for group in ma:
+            if group not in mb or not ma[group]["n"]:
+                continue
+            cells = []
+            for key, _, kind, sign in metric_defs:
+                va, vb = ma[group].get(key), mb[group].get(key)
+                fmt = pct if kind == "pct" else num
+                if va is None or vb is None:
+                    cells.append(f"{'-':>20}")
+                    continue
+                delta = (vb - va) * (100 if kind == "pct" else 1)
+                better = "+" if delta * sign > 1e-12 else ("-" if delta * sign < -1e-12 else " ")
+                cells.append(f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):4.1f}")
+            out(f"{group_label(group, cfg):18}{ma[group]['n']:>6}" + "".join(f" {c:>20}" for c in cells))
+        line = ma["all"]
+        out(f"{'line (baseline)':18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])} (same games, unchanged)")
+
+    ra = {r["game_id"]: r for r in load_rows(a)}
+    rb = {r["game_id"]: r for r in load_rows(b)}
+    common = [gid for gid in ra if gid in rb]
+    if not common:
+        out("\nThe two runs share no games.")
+        return
+
+    def moved(gid):
+        return abs(rb[gid]["model_margin"] - ra[gid]["model_margin"])
+
+    def show(title, ids):
+        ids = sorted(ids, key=moved, reverse=True)
+        out(f"\n{title}: {len(ids)} game{'s' if len(ids) != 1 else ''}" + (f" (top {top} by how far the prediction moved)" if len(ids) > top else ""))
+        for gid in ids[:top]:
+            x, y = ra[gid], rb[gid]
+            wk = "post" if x["season_type"] == "postseason" else f"wk{x['week']:>2}"
+            line = "-" if x["line_margin"] is None else f"{x['line_margin']:+.1f}"
+            out(
+                f"  {x['season']} {wk}  {x['away'] + ' @ ' + x['home']:42.42} {a} {x['model_margin']:+6.1f} -> {b} {y['model_margin']:+6.1f}"
+                f"  (moved {moved(gid):4.1f})  actual {x['actual_margin']:+4d}  line {line}"
+            )
+
+    su_rw = [g for g in common if ra[g]["model_su"] == 1 and rb[g]["model_su"] == 0]
+    su_wr = [g for g in common if ra[g]["model_su"] == 0 and rb[g]["model_su"] == 1]
+    ats_rw = [g for g in common if ra[g]["ats_result"] == "W" and rb[g]["ats_result"] == "L"]
+    ats_wr = [g for g in common if ra[g]["ats_result"] == "L" and rb[g]["ats_result"] == "W"]
+    show("Straight-up: right -> wrong", su_rw)
+    show("Straight-up: wrong -> right", su_wr)
+    show("Against the spread: right -> wrong", ats_rw)
+    show("Against the spread: wrong -> right", ats_wr)
+    out(f"\nNet change: straight-up {len(su_wr) - len(su_rw):+d}, against the spread {len(ats_wr) - len(ats_rw):+d} "
+        f"(over {len(common)} shared games)")

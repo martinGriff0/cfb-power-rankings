@@ -39,3 +39,18 @@ elo:
   new_team_rating: 1300 # Elo for a team new to FBS
   fcs_rating: 1000 # starting Elo of the shared FCS pseudo-team (updates like a team afterwards)
   elo_per_point: 18 # Elo points per point of margin, to put Elo on the SRS points scale
+
+lines: # the betting line used as the baseline in backtests
+  providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game
+  prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing
+
+backtest:
+  tune_seasons: [2023, 2024] # tune settings on these seasons
+  holdout_seasons: [2025] # final test: only evaluated with --holdout, reported separately
+  holdout_warn_after: 3 # warn loudly once the holdout has been looked at more than this many times
+  include_fcs_games: false # grade FBS-vs-FBS games only (FCS games still feed the ratings)
+
+report:
+  early_max_week: 6 # "early season" = regular-season weeks 1..N; "late" = N+1 onward
+  line_buckets: [3, 7, 14] # line-size groups: <=3, 3.5-7, 7.5-14, >14 points
+  edge_thresholds: [3, 7, 10] # ATS record when the model disagrees with the line by at least this much

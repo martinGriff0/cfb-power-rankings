@@ -201,12 +201,14 @@ class Fetcher:
         data_cfg: dict,
         now: datetime | None = None,
         log: Callable[[str], None] = print,
+        verbose: bool = True,
     ):
         self.cache = cache
         self.client = client
         self.cfg = data_cfg
         self.now = now or utcnow()
         self.log = log
+        self.verbose = verbose  # False: only mention seasons that actually need fetching
 
     def calendar_for(self, year: int, dry_run: bool = False) -> list[CalendarWeek] | None:
         cached = self.cache.calendar(year)
@@ -233,7 +235,8 @@ class Fetcher:
             int(self.cfg.get("bulk_threshold", 3)),
             float(self.cfg.get("final_grace_days", 7)),
         )
-        self.log(f"  {year} {kind}: {plan.mode} ({plan.calls} call{'s' if plan.calls != 1 else ''}) - {plan.reason}")
+        if self.verbose or plan.mode != "none":
+            self.log(f"  {year} {kind}: {plan.mode} ({plan.calls} call{'s' if plan.calls != 1 else ''}) - {plan.reason}")
         if dry_run or plan.mode == "none":
             return plan
         week_ends = {w.key: w.end for w in calendar or []}

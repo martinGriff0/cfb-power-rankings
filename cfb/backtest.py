@@ -1,0 +1,120 @@
+"""Walk-forward backtest: predict every game from earlier games only, then grade it against the
+actual result and against the betting line."""
+
+from __future__ import annotations
+
+from typing import Iterable
+
+from .data import Game
+from .engine import Engine, Snapshot
+from .lines import Line
+
+COLUMNS = [
+    "game_id", "season", "week", "season_type", "date", "split",
+    "home", "away", "neutral", "conference_game", "home_conf", "away_conf",
+    "model_margin", "srs_margin", "elo_margin",
+    "line_margin", "line_provider", "line_kind",
+    "actual_margin", "model_error", "line_error",
+    "model_pick", "model_su", "line_su",
+    "edge", "ats_pick", "ats_result",
+]  # fmt: skip
+
+
+def ats_grade(pick_home: bool, actual: float, line: float) -> str:
+    """W/L/P for a pick against the spread. The home side covers when actual > line margin."""
+    if actual == line:
+        return "P"
+    home_covers = actual > line
+    return "W" if home_covers == pick_home else "L"
+
+
+def make_row(
+    game: Game,
+    model: float,
+    srs: float,
+    elo: float,
+    line: Line | None,
+    split: str,
+) -> dict:
+    """One graded game. Margins are home minus away; errors are prediction minus actual."""
+    actual = game.margin
+    row = {
+        "game_id": game.id,
+        "season": game.season,
+        "week": game.week,
+        "season_type": game.season_type,
+        "date": game.start.date().isoformat(),
+        "split": split,
+        "home": game.home_name,
+        "away": game.away_name,
+        "neutral": int(game.neutral),
+        "conference_game": int(game.conference_game),
+        "home_conf": game.home_conf or "",
+        "away_conf": game.away_conf or "",
+        "model_margin": round(model, 2),
+        "srs_margin": round(srs, 2),
+        "elo_margin": round(elo, 2),
+        "line_margin": None,
+        "line_provider": "",
+        "line_kind": "",
+        "actual_margin": actual,
+        "model_error": round(model - actual, 2),
+        "line_error": None,
+        "model_pick": game.home_name if model >= 0 else game.away_name,
+        "model_su": int((model >= 0) == (actual > 0)),
+        "line_su": None,
+        "edge": None,
+        "ats_pick": "",
+        "ats_result": "",
+    }
+    if line is not None:
+        edge = model - line.margin
+        row.update(
+            line_margin=line.margin,
+            line_provider=line.provider,
+            line_kind=line.kind,
+            line_error=round(line.margin - actual, 2),
+            line_su=None if line.margin == 0 else int((line.margin > 0) == (actual > 0)),
+            edge=round(edge, 2),
+        )
+        if edge != 0:
+            pick_home = edge > 0
+            row["ats_pick"] = game.home_name if pick_home else game.away_name
+            row["ats_result"] = ats_grade(pick_home, actual, line.margin)
+    return row
+
+
+def evaluation_rows(
+    cfg: dict,
+    games_by_season: dict[int, list[Game]],
+    lines: dict[int, Line],
+    eval_seasons: Iterable[int],
+    holdout_seasons: Iterable[int] = (),
+) -> list[dict]:
+    """Run the engine through the last evaluated season, grading each evaluated game with the
+    snapshot taken BEFORE its slate (so it never sees its own or any later result)."""
+    eval_seasons = set(eval_seasons)
+    holdout = set(holdout_seasons)
+    include_fcs = bool(cfg["backtest"]["include_fcs_games"])
+    rows: list[dict] = []
+
+    def on_slate(slate: tuple, games: list[Game], snap: Snapshot) -> None:
+        if slate[0] not in eval_seasons:
+            return
+        for g in games:
+            if not include_fcs and not g.fbs_vs_fbs:
+                continue
+            rows.append(
+                make_row(
+                    g,
+                    snap.predict(g.home, g.away, g.neutral),
+                    snap.srs_margin(g.home, g.away, g.neutral),
+                    snap.elo_margin(g.home, g.away, g.neutral),
+                    lines.get(g.id),
+                    "holdout" if g.season in holdout else "tune",
+                )
+            )
+
+    last = max(eval_seasons)
+    Engine(cfg).run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
+    return rows

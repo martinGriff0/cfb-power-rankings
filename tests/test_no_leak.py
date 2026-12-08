@@ -50,6 +50,22 @@ def test_changing_results_from_a_slate_on_never_changes_earlier_or_same_slate_pr
         assert any(scrambled[gid][1] != base[gid][1] for gid in later)
 
 
+def test_backtest_rows_ignore_results_from_the_same_and_later_slates(cfg):
+    """Same check through the real backtest code path that writes the per-game files."""
+    from cfb.backtest import evaluation_rows
+
+    league = make_league()
+    cutoff = (2022, 0, 4, 0)
+    slate_of = {g.id: g.slate for games in league.values() for g in games}
+    base = {r["game_id"]: r for r in evaluation_rows(cfg, league, {}, [2022])}
+    scrambled = {r["game_id"]: r for r in evaluation_rows(cfg, scramble_from(league, cutoff), {}, [2022])}
+    early = [gid for gid in base if slate_of[gid] <= cutoff]
+    assert early
+    for gid in early:
+        for col in ("model_margin", "srs_margin", "elo_margin"):
+            assert scrambled[gid][col] == base[gid][col]
+
+
 def test_dropping_all_future_games_gives_the_same_predictions(cfg):
     league = make_league()
     base = predictions(league, cfg)
