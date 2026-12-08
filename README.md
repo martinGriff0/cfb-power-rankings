@@ -147,10 +147,17 @@ with optional season and backfill inputs). It installs dependencies, runs the te
 `python -m cfb update`, and commits changed `data/`, `output/` and `docs/` as `github-actions[bot]`.
 Each August, before the first kickoff, `update` also fetches the new season's schedule and saves a
 dated snapshot of that season's talent and returning-production numbers in `data/raw/snapshots/`.
-Snapshots are research data for testing same-season inputs. They never become next season's lagged
-talent. A season's regular talent file is never fetched before its own opener. The next season's
-first `update` (in August) fetches its own copy, and from 2027 on that copy counts only if it was
-saved before that season's opener.
+Two kinds of roster file, kept apart:
+- **The pre-kickoff snapshot** is the only source of same-season inputs: returning production, or
+  talent with `talent_lag: 0`. Today that's research. If a same-season weight is ever switched on,
+  it's the live path too, which needs `capture_snapshots: true`; `update` warns when it's off. It
+  retries, one call per run, until it covers 90% of FBS teams or the season kicks off. From 2027
+  on, the coverage notes record a season that missed it.
+- **The regular file** is next season's lagged talent. It's never fetched before its own season's
+  opener. The next season's first `update` (in August) fetches it, and while it covers less than 90%
+  of the season's FBS teams it's retried, one call per run, until the next season's opener. A
+  retry is kept only if it covers more and arrives before that opener. After that the file is
+  frozen, and from 2027 on it counts only if it was saved before that opener.
 
 - **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
 - **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.

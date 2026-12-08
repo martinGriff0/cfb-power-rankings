@@ -37,7 +37,7 @@ from .experiments import (
 )
 from .lines import load_lines, source_summary
 from .metrics import SPLIT_TITLES, SPLITS, breakdown_table, compute, num, overview_table, pct, seasons_label
-from .preseason import load_roster_signals, roster_fetch_plan, weights_active
+from .preseason import load_roster_signals, roster_fetch_plan, same_season_capture_warning, weights_active
 from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
 from .site import render_rankings_page
 from .timeutil import current_season, iso, parse_time, utcnow
@@ -56,9 +56,13 @@ def make_client(cfg: dict) -> CFBDClient:
 def ensure_roster(fetcher: Fetcher, cfgs: list[dict], last_season: int) -> None:
     """Fetch talent/returning production (once per season) for every season any of these configs
     uses, e.g. all arms of a sweep, including the previous season when talent is lagged."""
+    coverage = min(float((c.get("preseason") or {}).get("snapshot_min_coverage", 0.9)) for c in cfgs)
     for kind, seasons in roster_fetch_plan(cfgs, last_season).items():
         for season in sorted(seasons):
-            fetcher.ensure_season_file(kind, season)
+            if kind == "talent":  # lagged talent: retried while thin, until the next season's opener
+                fetcher.ensure_season_file(kind, season, value_field="talent", min_coverage=coverage)
+            else:
+                fetcher.ensure_season_file(kind, season)
 
 
 def extra_config(cfg: dict, extra: list[int], warmup_from: int) -> dict:
@@ -114,6 +118,9 @@ def cmd_update(args, cfg) -> int:
     cache, client = make_cache(cfg), make_client(cfg)
     fetcher = Fetcher(cache, client, cfg["data"], now=now, verbose=False)
     print(f"Updating {season} (history from {first}):")
+    warning = same_season_capture_warning(cfg)
+    if warning:
+        print(f"  warning: {warning}")
     try:
         for year in range(first, season + 1):
             fetcher.ensure("games", year)

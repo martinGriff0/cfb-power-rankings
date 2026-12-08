@@ -337,3 +337,88 @@ def test_zero_weights_match_pinned_v1_output():
     assert set(preds) == {int(g) for g in fixture["predictions"]}
     for gid, expected in fixture["predictions"].items():
         assert preds[int(gid)] == pytest.approx(expected, abs=1e-6)
+
+
+# ---- lagged talent: coverage retries until the next season's opener (Astra item 2 review) --------
+SIX = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Navy"]  # the FBS teams of _research_snapshot_cache
+
+
+def _thin_lagged_copy(tmp_path):
+    cache, _ = _research_snapshot_cache(tmp_path)  # 2027 and 2028 openers on 09-05
+    thin = [{"year": 2027, "team": t, "talent": 600.0} for t in SIX[:3]]
+    cache.write(cache.season_path("talent", 2027), {"fetched_at": "2028-01-10T00:00:00Z", "records": 3}, thin)
+    return cache
+
+
+def _fetcher(cache, responses, *times):
+    from datetime import datetime, timezone
+
+    from cfb.cache import Fetcher
+
+    ticks = iter([datetime(*t, tzinfo=timezone.utc) for t in times])
+    last = [None]
+
+    def clock():
+        last[0] = next(ticks, last[0])
+        return last[0]
+
+    client = _SnapshotClient(responses)
+    return Fetcher(cache, client, {}, log=lambda _: None, clock=clock), client
+
+
+def test_a_thin_lagged_copy_is_retried_and_replaced_before_the_next_opener(tmp_path):
+    cache = _thin_lagged_copy(tmp_path)
+    full = [{"year": 2027, "team": t, "talent": 600.0} for t in SIX]
+    fetcher, client = _fetcher(cache, [full], (2028, 8, 1), (2028, 8, 1), (2028, 8, 1), (2028, 8, 8))
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is True
+    saved = cache.read(cache.season_path("talent", 2027))
+    assert len(saved["data"]) == 6 and saved["meta"]["fbs_coverage"] == "6/6 with a usable talent"
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is False  # complete: frozen
+    assert client.calls == 1
+
+
+def test_a_thin_lagged_copy_is_frozen_once_the_next_season_starts(tmp_path):
+    cache = _thin_lagged_copy(tmp_path)
+    fetcher, client = _fetcher(cache, [], (2028, 9, 10))
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is False
+    assert client.calls == 0 and len(cache.read(cache.season_path("talent", 2027))["data"]) == 3
+
+
+def test_a_retry_that_arrives_late_or_is_no_better_is_not_saved(tmp_path):
+    full = [{"year": 2027, "team": t, "talent": 600.0} for t in SIX]
+    cache = _thin_lagged_copy(tmp_path / "late")
+    # checked before the 2028 opener, but the response arrives after it: the eligible copy stays
+    fetcher, client = _fetcher(cache, [full], (2028, 9, 5, 15), (2028, 9, 5, 19))  # the check at 15:00, receipt at 19:00 (opener 18:00)
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is True
+    assert client.calls == 1 and len(cache.read(cache.season_path("talent", 2027))["data"]) == 3
+    cache = _thin_lagged_copy(tmp_path / "same")
+    fetcher, client = _fetcher(cache, [full[:2]], (2028, 8, 1))
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is True
+    assert cache.read(cache.season_path("talent", 2027))["meta"]["fetched_at"] == "2028-01-10T00:00:00Z"
+
+
+def test_ensure_roster_asks_for_coverage_on_lagged_talent_only():
+    from cfb.__main__ import ensure_roster
+
+    calls = []
+
+    class Recorder:
+        def ensure_season_file(self, kind, season, **kwargs):
+            calls.append((kind, season, kwargs))
+
+    cfg = load_config(overrides={"preseason.returning_weight": 0.1})
+    ensure_roster(Recorder(), [cfg], 2024)
+    assert ("talent", 2023, {"value_field": "talent", "min_coverage": 0.9}) in calls
+    assert ("returning", 2024, {}) in calls
+
+
+def test_same_season_inputs_need_the_pre_kickoff_snapshot(tmp_path):
+    from cfb.preseason import same_season_capture_warning
+
+    assert same_season_capture_warning(load_config()) is None  # live: lagged talent only
+    off = load_config(overrides={"preseason.returning_weight": 0.1, "preseason.capture_snapshots": False})
+    assert "returning production is on" in same_season_capture_warning(off)
+    # from 2027 on, a season without its pre-kickoff snapshot says so in the coverage notes
+    cache, _ = _research_snapshot_cache(tmp_path)
+    _, notes = load_roster_signals(cache, [2027, 2028], load_config(overrides={"preseason.first_season": 2028}))
+    assert "returning (2028): no pre-kickoff snapshot" in notes[0]

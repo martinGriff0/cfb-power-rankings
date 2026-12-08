@@ -97,6 +97,19 @@ def weights_active(cfg: dict) -> bool:
     return any(_weights(cfg))
 
 
+def same_season_capture_warning(cfg: dict) -> str | None:
+    """Same-season roster inputs (returning production; talent with ``talent_lag: 0``) can only come
+    from the pre-kickoff snapshot when the cutoff is on, so switching one on with capture off
+    leaves it at average. Returns a warning for that case, else None."""
+    p = cfg.get("preseason") or {}
+    talent, returning = _weights(cfg)
+    inputs = (["returning production"] if returning else []) + (["same-season talent"] if talent and int(p.get("talent_lag", 0)) == 0 else [])
+    if inputs and p.get("require_pre_kickoff_snapshot", True) and not p.get("capture_snapshots", True):
+        return (f"{' and '.join(inputs)} {'is' if len(inputs) == 1 else 'are'} on, but preseason.capture_snapshots is off: "
+                "same-season inputs come only from the pre-kickoff snapshot, so without one they count as average")
+    return None
+
+
 def roster_fetch_plan(cfgs: Iterable[dict], last_season: int) -> dict[str, set[int]]:
     """Seasons of talent / returning-production files that any of these configs (e.g. every arm of a
     sweep) needs, so a sweep that moves first_season or the lag still fetches what it uses."""
@@ -153,6 +166,8 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
                 snap = cache.read(cache.snapshot_path(kind, file_season))
                 if snap and snap["data"] and predates_kickoff(snap, f"{kind} ({file_season} snapshot)"):
                     return snap["data"], True
+                if y >= freeze_from:  # snapshots are captured from here on: record the missed window
+                    note.append(f"{kind} ({file_season}): no pre-kickoff snapshot")
             obj = cache.read(cache.season_path(kind, file_season))
             if not obj or not obj["data"]:
                 note.append(f"{kind} ({file_season}) missing")
