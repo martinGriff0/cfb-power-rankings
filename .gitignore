@@ -11,8 +11,9 @@ venv/
 .pytest_cache/
 *.egg-info/
 
-# OS / editors
+# OS / editors / local tooling
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.claude/

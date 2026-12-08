@@ -5,6 +5,7 @@ Commands
   backtest   walk-forward backtest vs. results and the betting line; logs an experiment run
   compare    compare two experiment runs (config diffs, metric changes, flipped games)
   runs       list logged experiment runs
+  report     regenerate docs/backtest.html from the experiment log
 """
 
 from __future__ import annotations
@@ -213,12 +214,10 @@ def cmd_runs(args, cfg) -> int:
 
 
 def render_report() -> None:
-    try:
-        from .report import render_backtest_report
-    except ImportError:
-        return
+    from .report import render_backtest_report
+
     path = render_backtest_report()
-    print(f"Report page: {path.relative_to(ROOT).as_posix()}")
+    print(f"Report page: {path.relative_to(ROOT).as_posix()} ({path.stat().st_size // 1024} KB)")
 
 
 # ---- parser ----------------------------------------------------------------------------------
@@ -255,6 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--last", type=int, default=30, help="how many recent runs to show")
     add_set(p)
     p.set_defaults(func=cmd_runs)
+
+    p = sub.add_parser("report", help="regenerate docs/backtest.html from the experiment log")
+    add_set(p)
+    p.set_defaults(func=lambda args, cfg: render_report() or 0)
     return parser
 
 

@@ -36,7 +36,12 @@ def make_row(
     line: Line | None,
     split: str,
 ) -> dict:
-    """One graded game. Margins are home minus away; errors are prediction minus actual."""
+    """One graded game. Margins are home minus away; errors are prediction minus actual.
+
+    Predictions are rounded FIRST and every graded column is derived from the rounded values,
+    so anyone re-grading from games.csv (a spreadsheet, the report page) gets identical results.
+    """
+    model, srs, elo = round(model, 2), round(srs, 2), round(elo, 2)
     actual = game.margin
     row = {
         "game_id": game.id,
@@ -51,9 +56,9 @@ def make_row(
         "conference_game": int(game.conference_game),
         "home_conf": game.home_conf or "",
         "away_conf": game.away_conf or "",
-        "model_margin": round(model, 2),
-        "srs_margin": round(srs, 2),
-        "elo_margin": round(elo, 2),
+        "model_margin": model,
+        "srs_margin": srs,
+        "elo_margin": elo,
         "line_margin": None,
         "line_provider": "",
         "line_kind": "",
@@ -68,14 +73,14 @@ def make_row(
         "ats_result": "",
     }
     if line is not None:
-        edge = model - line.margin
+        edge = round(model - line.margin, 2)
         row.update(
             line_margin=line.margin,
             line_provider=line.provider,
             line_kind=line.kind,
             line_error=round(line.margin - actual, 2),
             line_su=None if line.margin == 0 else int((line.margin > 0) == (actual > 0)),
-            edge=round(edge, 2),
+            edge=edge,
         )
         if edge != 0:
             pick_home = edge > 0

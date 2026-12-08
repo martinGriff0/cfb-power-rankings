@@ -61,6 +61,15 @@ def test_push_and_missing_line():
     assert (r["ats_pick"], r["ats_result"], r["line_su"], r["edge"]) == ("", "", None, None)
 
 
+def test_grades_follow_the_rounded_prediction_stored_in_the_file():
+    # 6.996 is stored as 7.0, equal to the line: no ATS pick, exactly as a re-grade of the CSV says.
+    r = make_row(game(30, 20), model=6.996, srs=7.0, elo=7.0, line=line(7.0), split="tune")
+    assert (r["model_margin"], r["edge"], r["ats_pick"], r["ats_result"]) == (7.0, 0.0, "", "")
+    # -0.004 is stored as -0.0: the straight-up pick is the home side, as -0.0 >= 0 says.
+    r = make_row(game(20, 24), model=-0.004, srs=0.0, elo=0.0, line=None, split="tune")
+    assert (r["model_pick"], r["model_su"]) == ("Home U", 0)
+
+
 def test_pick_em_line_has_no_line_su():
     r = make_row(game(27, 20), model=1.0, srs=1.0, elo=1.0, line=line(0.0), split="tune")
     assert r["line_su"] is None and r["ats_pick"] == "Home U"
