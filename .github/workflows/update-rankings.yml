@@ -1,0 +1,65 @@
+name: Update rankings
+
+on:
+  schedule:
+    # GitHub cron runs in UTC. 13:00 UTC = 9:00 AM EDT (Aug-early Nov) / 8:00 AM EST (Nov-Jan).
+    # Sundays (0) and Mondays (1), August through January.
+    - cron: "0 13 * 1,8-12 0,1"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to rank (blank = current season)"
+        required: false
+        default: ""
+      backfill:
+        description: "Rewrite the rankings file for every week of the season"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to commit the updated data/output/docs files
+
+concurrency:
+  group: update-rankings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m pytest -q
+
+      - name: Update rankings
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          SEASON: ${{ inputs.season }}
+          BACKFILL: ${{ inputs.backfill }}
+        run: |
+          args=()
+          if [ -n "$SEASON" ]; then args+=(--season "$SEASON"); fi
+          if [ "$BACKFILL" = "true" ]; then args+=(--backfill); fi
+          python -m cfb update "${args[@]}"
+
+      - name: Commit changed data and pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data output docs
+          if git diff --cached --quiet; then
+            echo "Nothing changed; no commit."
+            exit 0
+          fi
+          git commit -m "Update rankings ($(date -u +%Y-%m-%d))"
+          git push || (git pull --rebase && git push)
