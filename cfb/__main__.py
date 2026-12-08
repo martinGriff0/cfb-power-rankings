@@ -278,7 +278,8 @@ def cmd_backtest(args, cfg) -> int:
         run_first = int(run_cfg["seasons"]["first"])
         roster, roster_notes = roster_for(cache, range(run_first, last + 1), run_cfg)
         lines = load_lines(cache, eval_seasons, run_cfg["lines"])
-        totals = load_totals(cache, eval_seasons, run_cfg["lines"])  # over/unders, picked like the spreads
+        # the totals benchmark: Bovada closing totals only (config-checked); a game without one has no total line
+        totals = load_totals(cache, eval_seasons, {"providers": list(run_cfg["lines"]["total_providers"]), "prefer": "closing"}, fallback=False)
         started = time.perf_counter()
         rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster, totals)
         line_source = source_summary(rows)
@@ -288,12 +289,12 @@ def cmd_backtest(args, cfg) -> int:
             xroster, xnotes = roster_for(cache, range(extra_first, max(extra) + 1), xcfg)
             # the 2017-19 benchmark: TeamRankings closing spreads only (config-checked); a game without one has no line
             xlines_cfg = {"providers": list(run_cfg["lines"]["extra_providers"]), "prefer": "closing"}
-            xtotals = load_totals(cache, extra, xlines_cfg, fallback=False)
-            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg, fallback=False), extra, [], xroster, xtotals)
+            # pre-2021 totals stay outside item 3: the extra data's totals aren't graded
+            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg, fallback=False), extra, [], xroster)
             for row in xrows:
                 row["split"] = "extra"
             line_source = f"decisions: {line_source}; extra data: {source_summary(xrows)}"
-            total_source = f"decisions: {total_source}; extra data: {source_summary(xrows, 'total_line_provider', 'total_line_kind')}"
+            total_source = f"decisions: {total_source}; extra data: not graded"
             rows += xrows
             roster_notes = roster_notes + [f"(extra data) {n}" for n in xnotes]
         metrics = compute(rows, run_cfg)

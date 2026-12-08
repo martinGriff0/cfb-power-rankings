@@ -399,3 +399,47 @@ def test_totals_table_lists_each_season_before_the_pooled_result():
     table = totals_table(compute(rows, cfg), cfg, "tune").splitlines()
     labels = [line[:18].strip() for line in table[1:]]
     assert labels[:3] == ["Season 2023", "Season 2024", "Pooled"]
+
+
+# ---- the totals benchmark and the sealed holdout (Astra item 3 review) --------------------------
+def test_totals_are_graded_on_bovada_closing_totals_only():
+    from cfb.config import ConfigError, load_config
+    from cfb.lines import TotalLine, pick_total
+
+    for bad in (["DraftKings"], ["Bovada", "DraftKings"], []):
+        with pytest.raises(ConfigError, match="total_providers"):
+            load_config(overrides={"lines.total_providers": bad})
+    rule = {"providers": ["Bovada"], "fallback": False}
+    assert pick_total([{"provider": "Bovada", "overUnder": None, "overUnderOpen": 47.5}], rule["providers"], fallback=False) is None
+    assert pick_total([{"provider": "DraftKings", "overUnder": 48.5}], rule["providers"], fallback=False) is None
+    assert pick_total([{"provider": "Bovada", "overUnder": 49.0}], rule["providers"], fallback=False) == TotalLine(49.0, "Bovada", "closing")
+
+
+def test_the_grading_helper_refuses_the_sealed_holdout_unless_it_is_the_holdout():
+    from cfb.backtest import evaluation_rows
+    from cfb.config import load_config
+    from cfb.lines import TotalLine
+
+    from .synthetic import make_league
+
+    cfg = load_config()
+    league = make_league(seasons=(2024, 2025))  # fictional games, labeled with the real seasons
+    with pytest.raises(ValueError, match="sealed holdout"):
+        evaluation_rows(cfg, league, {}, [2025])
+    with pytest.raises(ValueError, match="sealed holdout"):
+        evaluation_rows(cfg, league, {}, [2024, 2025], holdout_seasons=[])
+    totals = {g.id: TotalLine(50.5, "Bovada", "closing") for g in league[2025]}
+    rows = evaluation_rows(cfg, league, {}, [2025], holdout_seasons=[2025], totals=totals)
+    assert rows and {r["split"] for r in rows} == {"holdout"} and all(r["line_total"] == 50.5 for r in rows)
+    assert {r["season"] for r in evaluation_rows(cfg, league, {}, [2024])} == {2024}  # other seasons as before
+
+
+def test_extra_data_carries_no_totals_grades():
+    from cfb.metrics import compute
+
+    cfg = {"report": {"early_max_week": 6, "line_buckets": [3, 7, 14], "edge_thresholds": [3, 7, 10]}}
+    rows = [total_row(31, 24, 58.0, 52.5, 1), total_row(17, 10, 41.0, 52.5, 2)]
+    for r in rows:
+        r["split"] = "extra"
+    metrics = compute(rows, cfg)
+    assert "n_total_lined" not in metrics["extra"]["all"] and "ou" not in metrics["extra"]["all"]

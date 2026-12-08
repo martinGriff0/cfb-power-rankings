@@ -62,6 +62,7 @@ preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = of
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2021-25 FBS game
   extra_providers: [teamrankings] # fixed (code-checked): the 2017-19 benchmark uses TeamRankings closing spreads only; a game without one has no line
+  total_providers: [Bovada] # fixed (code-checked): totals are graded against Bovada closing totals only, 2021+; a game without one has no total line
   prefer: closing # closing = last line before kickoff (`spread`); 2021+ falls back to opening if missing, the extra data never does
 
 backtest:

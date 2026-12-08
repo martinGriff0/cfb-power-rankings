@@ -25,6 +25,7 @@ ADDED_DEFAULTS = {
     "srs.points_prior_games": 20,
     "srs.points_per_team": 28.0,
     "lines.extra_providers": ["teamrankings"],
+    "lines.total_providers": ["Bovada"],
 }
 
 
@@ -188,6 +189,11 @@ def validate(cfg: dict) -> None:
         if isinstance(cov, bool) or not isinstance(cov, (int, float)) or not 0 < cov <= 1:
             raise ConfigError(f"preseason.snapshot_min_coverage must be between 0 and 1, got {cov!r}")
     lines = cfg.get("lines")
+    if isinstance(lines, dict) and lines.get("total_providers") != TOTAL_LINE_PROVIDERS:
+        raise ConfigError(
+            f"lines.total_providers must be {TOTAL_LINE_PROVIDERS}, got {lines.get('total_providers')!r}: totals are "
+            "graded against Bovada closing totals only, and a game without one has no total line"
+        )
     if isinstance(lines, dict) and lines.get("extra_providers") != EXTRA_LINE_PROVIDERS:
         raise ConfigError(
             f"lines.extra_providers must be {EXTRA_LINE_PROVIDERS}, got {lines.get('extra_providers')!r}: the 2017-19 "
@@ -214,6 +220,7 @@ ALWAYS_NEVER_GRADED = (2020,)  # COVID season: 19 cross-tier games, half schedul
 MIN_DECISION_SEASON = 2021  # first season of the one-time transfer exception
 SEALED_HOLDOUT = (2025,)
 EXTRA_LINE_PROVIDERS = ["teamrankings"]  # the 2017-19 benchmark's line source (user decision, 2026-12-08)
+TOTAL_LINE_PROVIDERS = ["Bovada"]  # the totals benchmark: Bovada closing totals only (Astra item 3 review)
 
 
 def season_list(bt: dict, key: str) -> list[int]:

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Iterable
 
+from .config import SEALED_HOLDOUT
 from .data import Game
 from .engine import Engine, Snapshot
 from .lines import Line, TotalLine
@@ -144,6 +145,9 @@ def evaluation_rows(
     snapshot taken BEFORE its slate (so it never sees its own or any later result)."""
     eval_seasons = set(eval_seasons)
     holdout = set(holdout_seasons)
+    unsealed = sorted((eval_seasons & set(SEALED_HOLDOUT)) - holdout)
+    if unsealed:  # defense in depth: the CLI only grades the holdout with --holdout, but a direct caller could try
+        raise ValueError(f"season(s) {unsealed} are the sealed holdout: grade them only by passing them as holdout seasons")
     include_fcs = bool(cfg["backtest"]["include_fcs_games"])
     rows: list[dict] = []
 

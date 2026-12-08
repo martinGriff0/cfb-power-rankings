@@ -20,7 +20,7 @@ def ats_counts(rows: Iterable[dict], key: str = "ats_result") -> tuple[int, int,
     return results.count("W"), results.count("L"), results.count("P")
 
 
-def summarize(rows: list[dict], edges: Iterable[int]) -> dict:
+def summarize(rows: list[dict], edges: Iterable[int], totals: bool = True) -> dict:
     lined = [r for r in rows if r["line_margin"] is not None]
     graded = [r for r in lined if r["ats_result"]]
     w, l, p = ats_counts(graded)
@@ -43,7 +43,8 @@ def summarize(rows: list[dict], edges: Iterable[int]) -> dict:
         w, l, p = ats_counts(r for r in graded if abs(r["edge"]) >= e)
         out[f"ats{e}"] = f"{w}-{l}-{p}"
         out[f"ats{e}_pct"] = w / (w + l) if w + l else None
-    out.update(summarize_totals(rows, edges))
+    if totals:
+        out.update(summarize_totals(rows, edges))
     return out
 
 
@@ -133,8 +134,8 @@ def compute(rows: list[dict], cfg: dict) -> dict:
     out = {}
     for split in SPLITS:
         sub = [r for r in rows if r["split"] == split]
-        if sub:
-            out[split] = {key: summarize(rs, edges) for key, rs in groups(sub, cfg).items()}
+        if sub:  # pre-2021 extra data: no totals grades (they're outside item 3)
+            out[split] = {key: summarize(rs, edges, totals=split != "extra") for key, rs in groups(sub, cfg).items()}
     return out
 
 
