@@ -94,12 +94,15 @@ all metrics. Its per-game file is in `experiments/runs/<id>/games.csv`, with one
 | `actual_margin`, `model_error`, `line_error` | Result, and each prediction's error (prediction minus actual) |
 | `model_pick`, `model_su`, `line_su` | Straight-up pick and whether it was right (1/0), for the model and for the line's favorite |
 | `edge`, `ats_pick`, `ats_result` | Model minus line, the side the model takes against the spread, and W/L/P |
-| `model_total`, `actual_total` | Pregame predicted total points (SRS totals fit, from earlier games only) and the actual total. Not graded yet: grading against the betting total is roadmap item 3. Runs before r057 don't have them. |
+| `model_total`, `actual_total` | Pregame predicted total points (SRS totals fit, from earlier games only) and the actual total. Runs before r057 don't have them. |
+| `line_total`, `total_line_provider`, `total_line_kind` | The betting total (over/under), picked like the spread: Bovada first, closing. Runs before r059 don't have it. |
+| `total_error`, `line_total_error`, `total_edge`, `ou_pick`, `ou_result` | Each total's error (prediction minus actual), model total minus line total, the side the model takes (over/under), and W/L/P |
 
 **Metrics** (overall and by season, weeks 1–6 vs. 7+ vs. postseason, conference vs. non-conference,
 and line size): model MAE vs. the line's MAE on the same games, straight-up %, and ATS W-L-push
 overall and when the model disagrees with the line by 3+, 7+ and 10+ points. The line's own
-numbers appear as a baseline row in every report.
+numbers appear as a baseline row in every report. Totals (from r059) are graded the same way
+against the closing over/under, each season listed before the pooled result.
 
 **Avoid fooling yourself.**
 - Decisions use only 2021 and later (`backtest.oldest_season`), the first season of the one-time
@@ -433,6 +436,39 @@ In order:
    - The totals settings (`srs.total_prior_games`, `srs.total_season_regression`,
      `srs.points_prior_games`) are untuned defaults. Early-season errors swing the most (2024
      weeks 3–6 ran 3.1 points low on average), so that's where tuning would start.
+
+   **Status: done (2026-12-08), from the cache, no API calls. The totals settings were held at their
+   item 2 defaults, and 2025 stayed sealed.**
+   - **How:** each game's over/under is picked like its spread: Bovada first, closing. Every
+     graded game in 2021–24 has a Bovada closing total. Each total is graded like a spread:
+     - model MAE against the closing total's MAE, on the same games;
+     - signed bias (predicted minus actual);
+     - the over/under record, overall and at 3+/7+/10+ points of disagreement.
+
+     The model takes the over when it predicts more points than the line.
+   - **Results:** r059 covers the 2023–24 tuning set. r060 covers 2021–22, shown only as context
+     and not pooled with it.
+
+     | Season | Games | Model total MAE | Closing total MAE | Gap | Spread gap, same run | O/U W-L-P | O/U% | 3+ | 7+ | 10+ |
+     |---|---|---|---|---|---|---|---|---|---|---|
+     | 2021 (context) | 770 | 13.68 | 12.58 | +1.10 | +0.47 | 370-389-11 | 48.7% | 48.8% | 39.2% | 38.7% |
+     | 2022 (context) | 776 | 13.39 | 12.06 | +1.33 | +0.52 | 363-400-13 | 47.6% | 48.9% | 50.9% | 49.1% |
+     | 2023 | 792 | 13.65 | 12.79 | +0.87 | +0.70 | 404-379-8 | 51.6% | 50.3% | 45.1% | 48.0% |
+     | 2024 | 798 | 13.70 | 12.73 | +0.97 | +0.81 | 379-401-17 | 48.6% | 47.3% | 51.9% | 51.8% |
+     | **Pooled 2023–24** | 1,590 | 13.68 | 12.76 | +0.92 | +0.76 | 783-780-25 | 50.1% | 48.9% | 48.3% | 49.7% |
+   - **Reading:**
+     - The model trails the closing total in every season, by 0.9 to 1.3 points. That's more than
+       it trails the spread in the same season (0.5 to 0.8), as expected for a scores-only model.
+     - The over/under record is a coin flip: 50.1% on 2023–24, where about 1,560 decided picks
+       carry roughly ±2.5 points at 95%. No season and no disagreement band stands out beyond
+       that noise, so there's no betting edge here.
+     - **Bias:** the model's totals are within half a point of the actual totals on average
+       (−0.44 on 2023–24). Bovada's closing totals ran 1.33 points low on 2023–24 and 0.41 high on
+       2021–22.
+     - The gap is widest early. In 2023–24, weeks 1–6 trail by 1.06, against 0.85 from week 7 on.
+   - **Not done:** tuning the totals settings. If it's tried, do it on 2023–24 with every season
+     reported on its own. Any 2025 totals check must report the 2025 exposure in the holdout
+     record.
 4. **Play-based offense/defense, then special teams.** Use `/stats/game/advanced` or `/drives`, about one
    call per season each. `/plays` needs one call per week, about 16 per season. Use `/ratings/sp`
    (SP+ splits) only as a benchmark, never as an input. Special teams come last: they're the noisiest
