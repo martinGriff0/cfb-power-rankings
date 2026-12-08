@@ -109,7 +109,7 @@ def plan_fetch(
     grace_days: float,
 ) -> FetchPlan:
     """Decide the cheapest way to bring one season/kind up to date. Pure function (tested)."""
-    if not cached and (complete or not calendar):
+    if not cached:  # nothing for this season yet: one call gets the whole schedule, even before kickoff
         return FetchPlan("season", [], "nothing cached for this season yet")
     keys = set(cached)
     if calendar:  # weeks whose window has opened but that we have no file for yet
@@ -273,9 +273,43 @@ class Fetcher:
         if dry_run:
             return False
         data = self.client.get(SEASON_ENDPOINTS[kind], year=year)
-        meta = {"endpoint": SEASON_ENDPOINTS[kind], "params": {"year": year}, "fetched_at": iso(self.now), "records": len(data)}
+        received = utcnow()  # when the response arrived, not when the command started
+        meta = {"endpoint": SEASON_ENDPOINTS[kind], "params": {"year": year}, "fetched_at": iso(received), "records": len(data)}
         self.cache.write(path, meta, data)
         return True
+
+    def capture_snapshot(
+        self, kind: str, year: int, fbs_spellings: set[str], kickoff, min_coverage: float = 0.9
+    ) -> str | None:
+        """Before a season's first kickoff, save that season's talent / returning-production numbers
+        as a dated pre-kickoff snapshot (one call per run). It retries on later runs while the saved
+        copy is missing, empty, or covers less than ``min_coverage`` of the season's FBS teams; never
+        after kickoff. Returns a note, or None when nothing needed doing."""
+        if kickoff is None or not fbs_spellings or utcnow() >= kickoff:
+            return None
+        path = self.cache.season_path(kind, year)
+        old = self.cache.read(path)
+
+        def coverage(records: list[dict]) -> float:
+            return len({r.get("team") for r in records} & fbs_spellings) / len(fbs_spellings)
+
+        if old and old["meta"].get("snapshot") == "pre-kickoff" and coverage(old["data"]) >= min_coverage:
+            return None
+        data = self.client.get(SEASON_ENDPOINTS[kind], year=year)
+        received = utcnow()
+        if not data or (old and old["data"] and coverage(data) <= coverage(old["data"])):
+            return f"{year} {kind}: pre-kickoff snapshot not improved ({len(data)} records); will retry before kickoff"
+        meta = {
+            "endpoint": SEASON_ENDPOINTS[kind],
+            "params": {"year": year},
+            "fetched_at": iso(received),
+            "records": len(data),
+            "snapshot": "pre-kickoff" if received < kickoff else "after-kickoff",
+            "first_kickoff": iso(kickoff),
+            "fbs_coverage": f"{round(coverage(data) * len(fbs_spellings))}/{len(fbs_spellings)}",
+        }
+        self.cache.write(path, meta, data)
+        return f"{year} {kind}: saved {meta['snapshot']} snapshot, FBS coverage {meta['fbs_coverage']}"
 
     @staticmethod
     def _params(kind: str, **params) -> dict:

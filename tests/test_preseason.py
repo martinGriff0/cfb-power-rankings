@@ -156,7 +156,7 @@ def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
     late = _two_season_cache(tmp_path / "late", talent_2022_saved="2022-09-10T00:00:00Z")  # kickoff was 09-05
     signals, notes = load_roster_signals(late, [2021, 2022], load_config(overrides=rule))
     assert dict(signals[2022].talent) == {}
-    assert "talent (2022) not used: saved 2022-09-10, after the first kickoff" in notes[0]
+    assert "talent (2022) not used: saved 2022-09-10, not before the 2022 first kickoff" in notes[0]
 
     early = _two_season_cache(tmp_path / "early", talent_2022_saved="2022-08-15T00:00:00Z")
     signals, _ = load_roster_signals(early, [2021, 2022], load_config(overrides=rule))
@@ -165,6 +165,59 @@ def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
     research = {**rule, "preseason.require_pre_kickoff_snapshot": False}  # explicit opt-out, logged in config
     signals, _ = load_roster_signals(late, [2021, 2022], load_config(overrides=research))
     assert len(signals[2022].talent) == 5
+
+
+def test_unknown_kickoff_fails_closed(tmp_path):
+    cache = _two_season_cache(tmp_path)
+    for path in cache.week_files("games", 2022).values():  # no 2022 schedule: nothing to check dates against
+        path.unlink()
+    cfg = load_config(overrides={"preseason.first_season": 2022, "preseason.talent_lag": 0})
+    signals, notes = load_roster_signals(cache, [2021, 2022], cfg)
+    assert dict(signals[2022].talent) == {}
+    assert "no 2022 schedule to check its date against" in notes[0]
+
+
+def test_from_the_freeze_season_even_lagged_files_must_predate_kickoff(tmp_path):
+    cache = _two_season_cache(tmp_path)  # the 2021 file was saved 2026-01-01, after the 2022 opener
+    frozen = load_config(overrides={"preseason.first_season": 2022, "preseason.freeze_inputs_from_season": 2022})
+    signals, notes = load_roster_signals(cache, [2021, 2022], frozen)
+    assert dict(signals[2022].talent) == {} and "talent (2021) not used" in notes[0]
+    later = load_config(overrides={"preseason.first_season": 2022, "preseason.freeze_inputs_from_season": 2027})
+    signals, _ = load_roster_signals(cache, [2021, 2022], later)
+    assert len(signals[2022].talent) == 5  # seasons before the freeze keep their published inputs
+
+
+class _SnapshotClient:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = 0
+
+    def get(self, endpoint, **params):
+        self.calls += 1
+        return self.responses.pop(0)
+
+
+def test_pre_kickoff_snapshot_capture_retries_until_coverage_then_stops(tmp_path):
+    from datetime import timedelta
+
+    from cfb.cache import Fetcher
+    from cfb.timeutil import utcnow
+
+    fbs = {f"Team {i}" for i in range(10)}
+    partial = [{"team": f"Team {i}", "talent": 500 + i} for i in range(5)]
+    full = [{"team": f"Team {i}", "talent": 500 + i} for i in range(10)]
+    client = _SnapshotClient([partial, full])
+    fetcher = Fetcher(RawCache(tmp_path), client, {}, log=lambda _: None)
+    kickoff = utcnow() + timedelta(days=20)
+
+    note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9)
+    saved = fetcher.cache.read(fetcher.cache.season_path("talent", 2027))
+    assert "5/10" in note and saved["meta"]["snapshot"] == "pre-kickoff"
+    note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9)  # 50% < 90%: retry
+    assert "10/10" in note and client.calls == 2
+    assert fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9) is None  # good copy: no call
+    assert fetcher.capture_snapshot("talent", 2027, fbs, utcnow() - timedelta(days=1)) is None  # after kickoff: never
+    assert client.calls == 2
 
 
 def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():

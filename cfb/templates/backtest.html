@@ -212,7 +212,7 @@ function gamesFor(run, filter) {
   const p = D.preds[run.id], out = [];
   for (let i = 0; i < NG; i++) {
     if (p[i] == null) continue;
-    if (filter === 'tune' || filter === 'holdout') { if (G.split[i] !== filter) continue; }
+    if (filter === 'tune' || filter === 'holdout' || filter === 'extra') { if (G.split[i] !== filter) continue; }
     else if (+filter !== G.season[i]) continue;
     out.push(i);
   }
@@ -256,7 +256,7 @@ function diffText(r) {
   return keys.map(k => k + '=' + JSON.stringify(r.diff[k][0])).join(', ');
 }
 function logColumns() {
-  const t = r => allM(r, 'tune') || {}, h = r => allM(r, 'holdout') || {};
+  const t = r => allM(r, 'tune') || {}, h = r => allM(r, 'holdout') || {}, x = r => allM(r, 'extra') || {};
   const cols = [
     { key: 'id', label: 'Run', get: r => +r.id.slice(1), show: r => r.id },
     { key: 'when', label: 'When (UTC)', get: r => r.timestamp, show: r => r.timestamp.slice(0, 16).replace('T', ' ') },
@@ -271,6 +271,7 @@ function logColumns() {
   for (const e of D.edges) cols.push({ key: 'ats' + e, label: 'ATS ' + e + '+', num: true, get: r => t(r)['ats' + e + '_pct'], show: r => pct(t(r)['ats' + e + '_pct']) });
   cols.push({ key: 'hmae', label: 'Holdout MAE', num: true, get: r => h(r).model_mae, show: r => f2(h(r).model_mae) });
   cols.push({ key: 'hats', label: 'Holdout ATS%', num: true, get: r => h(r).ats_pct, show: r => pct(h(r).ats_pct) });
+  cols.push({ key: 'xmae', label: 'Extra pre-2021 MAE', num: true, get: r => x(r).model_mae, show: r => f2(x(r).model_mae) });
   return cols;
 }
 function renderLog() {
@@ -331,6 +332,7 @@ function selectRun(id) {
   sel.append(el('option', { value: 'tune' }, 'All tuning games (' + seasonsLabel(run.tune) + ')'));
   for (const s of run.tune) sel.append(el('option', { value: String(s) }, 'Season ' + s));
   if (run.holdout && run.holdout.length) sel.append(el('option', { value: 'holdout' }, 'Holdout (' + seasonsLabel(run.holdout) + ')'));
+  if (run.extra && run.extra.length) sel.append(el('option', { value: 'extra' }, 'Extra data, pre-2021 (' + seasonsLabel(run.extra) + '), robustness only'));
   if (![...sel.options].some(o => o.value === state.games)) state.games = 'tune';
   sel.value = state.games;
   renderLog(); renderRun();
@@ -525,7 +527,7 @@ function groupLabel(key) { const g = D.groups.find(x => x.key === key); return g
 
 function renderBreakdown(run) {
   const host = $('#breakdown'); host.textContent = '';
-  const split = state.games === 'holdout' ? 'holdout' : 'tune';
+  const split = state.games === 'holdout' || state.games === 'extra' ? state.games : 'tune';
   const ms = run.metrics[split]; if (!ms) return;
   const heads = ['', 'Games', 'Model MAE', 'Line MAE', 'Diff', 'Model SU', 'Line SU', 'ATS W-L-P', 'ATS%'].concat(D.edges.map(e => 'ATS ' + e + '+'));
   const t = el('table');
@@ -533,7 +535,7 @@ function renderBreakdown(run) {
   const tb = el('tbody');
   for (const g of D.groups) {
     const m = ms[g.key]; if (!m || !m.n) continue;
-    const sel = state.games !== 'tune' && state.games !== 'holdout' && g.key === 's' + state.games;
+    const sel = !['tune', 'holdout', 'extra'].includes(state.games) && g.key === 's' + state.games;
     tb.append(el('tr', { class: sel ? 'selected' : '' }, el('td', { text: g.label }), el('td', { class: 'num', text: m.n }),
       el('td', { class: 'num', text: f2(m.n_lined ? m.model_mae_lined : m.model_mae) }), el('td', { class: 'num', text: f2(m.line_mae) }),
       el('td', { class: 'num', text: signed(m.mae_vs_line, 2) }), el('td', { class: 'num', text: pct(m.n_lined ? m.model_su_lined : m.su_pct) }),
@@ -600,11 +602,13 @@ function renderCompare() {
     t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
   }
 
-  for (const split of ['tune', 'holdout']) {
+  for (const split of ['tune', 'holdout', 'extra']) {
     const ma = A.metrics[split], mb = B.metrics[split];
     if (!ma || !mb) continue;
-    body.append(el('h3', { text: 'Metric changes · ' + (split === 'tune' ? 'tuning seasons ' + seasonsLabel(A.tune) : 'holdout ' + seasonsLabel(A.holdout)) }));
+    const label = split === 'tune' ? 'tuning seasons ' + seasonsLabel(A.tune) : split === 'holdout' ? 'holdout ' + seasonsLabel(A.holdout) : 'extra data (pre-2021) ' + seasonsLabel(A.extra || []);
+    body.append(el('h3', { text: 'Metric changes · ' + label }));
     if (split === 'holdout') body.append(el('p', { class: 'hint', text: 'Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.' }));
+    if (split === 'extra') body.append(el('p', { class: 'hint', text: 'Pre-2021 seasons: a robustness check only. They never feed a tuning choice or a pass/fail rule.' }));
     const heads = ['', 'Games', 'MAE (− better)', 'SU% (+ better)', 'ATS% (+ better)'].concat(D.edges.map(e => 'ATS ' + e + '+'));
     const t = el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((h, k) => el('th', { class: k ? 'num' : '', text: h })))));
     const tb = el('tbody');
@@ -631,7 +635,13 @@ function renderCompare() {
       let v = 0;
       for (const s of team.values()) v += s * s;
       for (const s of pair.values()) v -= s * s;
-      const seTeam = v > 0 ? Math.sqrt(v) / n : se, lo = mean - 1.96 * seTeam, hi = mean + 1.96 * seTeam;
+      if (!(v > 0)) {  // an unusable clustered estimate is reported as such, never replaced by the independent SE
+        body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + n + ' shared games: ', el('strong', { text: signed(mean, 3) }),
+          '; team-clustered SE not available (the estimate was not positive); ' + se.toFixed(3) + ' if games were independent → ',
+          el('span', { class: 'muted', text: 'inconclusive' })));
+        continue;
+      }
+      const seTeam = Math.sqrt(v) / n, lo = mean - 1.96 * seTeam, hi = mean + 1.96 * seTeam;
       const verdict = hi < 0 ? ['good', 'likely a real improvement'] : lo > 0 ? ['bad', 'likely a real regression'] : ['muted', 'within noise'];
       body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + n + ' shared games: ', el('strong', { text: signed(mean, 3) }),
         ', 95% interval ' + signed(lo, 3) + ' to ' + signed(hi, 3) + ' (team-clustered SE ' + seTeam.toFixed(3) + '; ' + se.toFixed(3) + ' if games were independent) → ',

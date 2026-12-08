@@ -48,13 +48,19 @@ preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = of
   talent_exclude: [Air Force, Army, Navy] # recruiting ratings barely cover academy rosters (talent reads ~0): treat as average
   talent_lag: 1 # 1 = previous season's composite (can't contain info about the season being predicted); 0 = same season
   require_pre_kickoff_snapshot: true # same-season data counts only from a file saved before that season's first kickoff
+  freeze_inputs_from_season: 2027 # from this season on, ANY roster file (lagged too) must predate that season's first kickoff
+  capture_snapshots: true # each August, `update` saves the season's talent/returning numbers before the first kickoff
+  snapshot_min_coverage: 0.9 # keep retrying (one call per run, before kickoff) until a snapshot covers this share of FBS teams
 
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game
   prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing
 
 backtest:
-  oldest_season: 2021 # never grade games before this: 2021 was the first season of the one-time transfer exception
+  oldest_season: 2021 # decisions (tuning choices, pass/fail rules) use only seasons from here on: 2021 = first year of the one-time transfer exception
+  extra_seasons: [2017, 2018, 2019] # pre-2021 robustness check, only with --extra: a separate "extra data" column, never used for decisions
+  extra_warmup_from: 2016 # the extra-data replay starts here (warm-up only, never graded)
+  never_grade: [2020] # never graded in any column (COVID season: 19 cross-tier games, half schedules)
   tune_seasons: [2023, 2024] # tune settings on these seasons
   holdout_seasons: [2025] # final test: only evaluated with --holdout, reported separately
   holdout_warn_after: 3 # warn loudly once the holdout has been looked at more than this many times

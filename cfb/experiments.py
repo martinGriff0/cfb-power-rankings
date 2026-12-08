@@ -11,7 +11,7 @@ from typing import Any, Callable
 
 from .backtest import COLUMNS
 from .config import ROOT, flatten, parse_value
-from .metrics import SPLITS, flatten_metrics, group_label, num, pct, seasons_label
+from .metrics import SPLIT_TITLES, SPLITS, flatten_metrics, group_label, num, pct, seasons_label
 
 EXP_DIR = ROOT / "experiments"
 LOG_PATH = EXP_DIR / "log.csv"
@@ -98,13 +98,14 @@ def load_rows(run_id: str) -> list[dict]:
 
 # ---- the log ---------------------------------------------------------------------------------
 META = ["run_id", "timestamp", "git_commit", "note", "sweep", "tune_seasons", "holdout_seasons",
-        "holdout_evaluated", "line_source", "games", "seconds"]  # fmt: skip
+        "holdout_evaluated", "extra_seasons", "line_source", "games", "seconds"]  # fmt: skip
 
 
 def log_entry(summary: dict) -> dict:
     entry = {k: summary.get(k) for k in META}
     entry["tune_seasons"] = seasons_label(summary["tune_seasons"])
     entry["holdout_seasons"] = seasons_label(summary["holdout_seasons"]) if summary["holdout_seasons"] else ""
+    entry["extra_seasons"] = seasons_label(summary.get("extra_seasons") or [])
     entry.update({f"cfg.{k}": v for k, v in flatten(summary["config"]).items()})
     entry.update(flatten_metrics(summary["metrics"]))
     return entry
@@ -165,7 +166,9 @@ def paired_change(ra: dict, rb: dict, ids: list) -> dict:
       * ``se``: as if every game were independent;
       * ``se_team``: team-clustered. Games that share a team may be correlated, so each game counts
         toward both of its teams; the games between the same two teams are subtracted once so they
-        aren't counted twice. The 95% interval (``low``, ``high``) uses this one.
+        aren't counted twice. The 95% interval (``low``, ``high``) uses this one. When the clustered
+        variance estimate is not positive it is unusable: ``se_team``, ``low`` and ``high`` are None
+        and any verdict must be "inconclusive" (never the independent SE in disguise).
     """
     n = len(ids)
     d = {g: abs(rb[g]["model_error"]) - abs(ra[g]["model_error"]) for g in ids}
@@ -181,7 +184,9 @@ def paired_change(ra: dict, rb: dict, ids: list) -> dict:
         key = frozenset((home, away))
         pair[key] = pair.get(key, 0.0) + resid[g]
     var = (sum(s * s for s in team.values()) - sum(s * s for s in pair.values())) / n**2
-    se_team = var**0.5 if var > 0 else se
+    if var <= 0:
+        return {"n": n, "mean": mean, "se": se, "se_team": None, "low": None, "high": None}
+    se_team = var**0.5
     return {"n": n, "mean": mean, "se": se, "se_team": se_team, "low": mean - 1.96 * se_team, "high": mean + 1.96 * se_team}
 
 
@@ -213,7 +218,9 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         if split == "holdout":
             out("\n(Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.)")
         ma, mb = sa["metrics"][split], sb["metrics"][split]
-        out(f"\nMetric changes, {split.upper()} {seasons_label(sa[split + '_seasons'])}  ({a} -> {b}; '+' = better)")
+        if split == "extra":
+            out("\n(Extra data, pre-2021: a robustness check only. It never decides anything.)")
+        out(f"\nMetric changes, {SPLIT_TITLES[split]} {seasons_label(sa.get(split + '_seasons') or [])}  ({a} -> {b}; '+' = better)")
         head = f"{'':18}{'games':>6}" + "".join(f" {label:>21}" for _, label, _, _ in metric_defs)
         out(head)
         for group in ma:
@@ -245,6 +252,12 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         if len(ids) < 2:
             continue
         p = paired_change(ra, rb, ids)
+        if p["se_team"] is None:
+            out(
+                f"\nPaired MAE change, {split} games ({p['n']}): {p['mean']:+.3f}; team-clustered SE not available "
+                f"(the estimate was not positive); {p['se']:.3f} if games were independent -> inconclusive"
+            )
+            continue
         verdict = (
             "likely a real improvement" if p["high"] < 0 else "likely a real regression" if p["low"] > 0 else "within noise"
         )

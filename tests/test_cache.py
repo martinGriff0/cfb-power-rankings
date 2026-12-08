@@ -46,6 +46,12 @@ def test_nothing_cached_for_a_finished_season_is_one_call():
     assert plan.mode == "season" and plan.calls == 1
 
 
+def test_a_new_season_gets_its_schedule_before_kickoff():
+    preseason = datetime(2026, 8, 2, 13, tzinfo=timezone.utc)  # a Sunday in August: no week has opened
+    plan = plan_fetch({}, calendar(), preseason, complete=False, bulk_threshold=3, grace_days=7)
+    assert plan.mode == "season" and plan.calls == 1
+
+
 def test_up_to_date_cache_needs_no_calls():
     cached = finished_weeks(5)
     start6, end6 = week_window(6)

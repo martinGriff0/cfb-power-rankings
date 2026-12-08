@@ -5,7 +5,9 @@ from __future__ import annotations
 from statistics import fmean
 from typing import Iterable
 
-SPLITS = ("tune", "holdout")
+SPLITS = ("tune", "holdout", "extra")
+# "extra" = pre-2021 seasons (backtest.extra_seasons, --extra): a robustness check that never feeds a decision.
+SPLIT_TITLES = {"tune": "TUNE", "holdout": "HOLDOUT", "extra": "EXTRA DATA (pre-2021; robustness only, never used for decisions)"}
 
 
 def _mean(values: Iterable) -> float | None:
@@ -126,6 +128,8 @@ def num(x: float | None, digits: int = 2, signed: bool = False) -> str:
 
 def seasons_label(seasons: Iterable[int]) -> str:
     s = sorted(int(x) for x in seasons)
+    if not s:
+        return ""
     return f"{s[0]}" if len(s) == 1 else f"{s[0]}-{s[-1]}"
 
 
@@ -140,7 +144,7 @@ def overview_table(metrics: dict, cfg: dict, seasons: dict[str, list[int]]) -> s
         if split not in metrics:
             continue
         m = metrics[split]["all"]
-        lines.append(f"{split.upper()} {seasons_label(seasons[split])}")
+        lines.append(f"{SPLIT_TITLES[split]} {seasons_label(seasons.get(split) or [])}")
         lines.append(head)
         lines.append(
             f"{'model':18}{m['n']:>6} {num(m['model_mae']):>7} {pct(m['su_pct']):>7} {m['ats']:>12} {pct(m['ats_pct']):>7}"

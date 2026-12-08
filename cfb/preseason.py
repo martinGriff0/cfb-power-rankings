@@ -116,6 +116,7 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
     p = cfg["preseason"]
     lag = int(p.get("talent_lag", 0))
     require_snapshot = bool(p.get("require_pre_kickoff_snapshot", True))
+    freeze_from = int(p.get("freeze_inputs_from_season", 10_000))  # from here on, every file must predate kickoff
     exclude = set(p.get("talent_exclude") or [])
     metric = p.get("returning_metric", "usage")
     seasons = sorted(seasons)
@@ -134,9 +135,16 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
             if not obj or not obj["data"]:
                 note.append(f"{kind} ({file_season}) missing")
                 return []
+            if not ((same_season and require_snapshot) or y >= freeze_from):
+                return obj["data"]
+            # This file must have been saved before season y's first kickoff. Fail closed.
+            saved = obj["meta"].get("fetched_at") or "?"
             fetched = parse_time(obj["meta"].get("fetched_at"))
-            if same_season and require_snapshot and kickoff and (fetched is None or fetched >= kickoff):
-                note.append(f"{kind} ({file_season}) not used: saved {obj['meta'].get('fetched_at', '?')[:10]}, after the first kickoff")
+            if kickoff is None:
+                note.append(f"{kind} ({file_season}) not used: no {y} schedule to check its date against")
+                return []
+            if fetched is None or fetched >= kickoff:
+                note.append(f"{kind} ({file_season}) not used: saved {saved[:10]}, not before the {y} first kickoff")
                 return []
             return obj["data"]
 

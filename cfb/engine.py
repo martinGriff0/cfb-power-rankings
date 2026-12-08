@@ -157,7 +157,7 @@ class Engine:
             elo=MappingProxyType(dict(self.elo.ratings)),
             elo_hfa=self.elo.hfa,
             elo_per_point=float(e["elo_per_point"]),
-            elo_center=fmean(self.elo.ratings[t] for t in self.fbs),
+            elo_center=fmean(self.elo.ratings[t] for t in self.fbs) if self.fbs else float(e["mean"]),
             w_srs=self.w_srs,
             w_elo=self.w_elo,
             fbs=self.fbs,

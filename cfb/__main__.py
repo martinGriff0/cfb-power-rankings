@@ -36,11 +36,11 @@ from .experiments import (
     save_run,
 )
 from .lines import load_lines, source_summary
-from .metrics import breakdown_table, compute, num, overview_table, pct, seasons_label
+from .metrics import SPLIT_TITLES, SPLITS, breakdown_table, compute, num, overview_table, pct, seasons_label
 from .preseason import load_roster_signals, roster_fetch_plan, weights_active
 from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
 from .site import render_rankings_page
-from .timeutil import current_season, iso, utcnow
+from .timeutil import current_season, iso, parse_time, utcnow
 
 OUTPUT_DIR = ROOT / "output"
 
@@ -59,6 +59,33 @@ def ensure_roster(fetcher: Fetcher, cfgs: list[dict], last_season: int) -> None:
     for kind, seasons in roster_fetch_plan(cfgs, last_season).items():
         for season in sorted(seasons):
             fetcher.ensure_season_file(kind, season)
+
+
+def extra_config(cfg: dict, extra: list[int], warmup_from: int) -> dict:
+    """The same model, replayed from ``warmup_from`` so the pre-2021 extra seasons can be graded.
+    Preseason priors apply from the first extra season, exactly as they do from 2021 on."""
+    xcfg = copy.deepcopy(cfg)
+    xcfg["seasons"]["first"] = warmup_from
+    xcfg["preseason"]["first_season"] = min(extra)
+    return xcfg
+
+
+def capture_preseason_snapshots(fetcher: Fetcher, cache: RawCache, cfg: dict, season: int) -> list[str]:
+    """Before the season's first kickoff, save its talent / returning-production numbers as dated
+    snapshots, so same-season inputs can be tested honestly later (roadmap item 1)."""
+    pre = cfg["preseason"]
+    if not pre.get("capture_snapshots", True):
+        return []
+    records = cache.records("games", season)
+    starts = [parse_time(r["startDate"]) for r in records if r.get("startDate")]
+    kickoff = min(starts) if starts else None
+    fbs = {r[f"{side}Team"] for r in records for side in ("home", "away") if r.get(f"{side}Classification") == "fbs"}
+    notes = []
+    for kind in ("talent", "returning"):
+        note = fetcher.capture_snapshot(kind, season, fbs, kickoff, float(pre.get("snapshot_min_coverage", 0.9)))
+        if note:
+            notes.append(note)
+    return notes
 
 
 def roster_for(cache: RawCache, seasons: range, cfg: dict) -> tuple[dict | None, list[str]]:
@@ -90,21 +117,26 @@ def cmd_update(args, cfg) -> int:
             fetcher.ensure("games", year)
         if weights_active(cfg):
             ensure_roster(fetcher, [cfg], season)
+        for note in capture_preseason_snapshots(fetcher, cache, cfg, season):
+            print(f"  {note}")
     finally:
         finish_api(client, f"update {season}")
 
     games = load_games(cache, range(first, season + 1))
+    season_games = games.get(season, [])
+    if not season_games:
+        print(f"No {season} schedule is available yet, so there is nothing to rank. Nothing written.")
+        return 0
     roster, notes = roster_for(cache, range(first, season + 1), cfg)
     for note in notes:
         print(f"  roster {note}")
     _, timeline = Engine(cfg, roster).run(games, record_season=season)
-    season_games = games.get(season, [])
     last_regular = last_regular_week(season_games)
     played_weeks = sorted({display_week(g, last_regular) for g in season_games if g.played})
     latest = played_weeks[-1] if played_weeks else 0
     if args.week is not None and args.week not in played_weeks + [0]:
         raise ConfigError(f"no completed games in week {args.week} of {season} (weeks with results: {played_weeks})")
-    weeks = played_weeks if args.backfill else [args.week if args.week is not None else latest]
+    weeks = (played_weeks or [0]) if args.backfill else [args.week if args.week is not None else latest]
 
     stamp = iso(now)
     pre = cfg["preseason"]
@@ -189,9 +221,16 @@ def cmd_backtest(args, cfg) -> int:
         raise ConfigError(f"season(s) {overlap} are in both backtest.tune_seasons and backtest.holdout_seasons")
     holdout = holdout_cfg if args.holdout else []
     eval_seasons = tune + holdout
+    extra = [int(s) for s in bt.get("extra_seasons") or []] if args.extra else []
+    if args.extra and not extra:
+        raise ConfigError("--extra needs backtest.extra_seasons in config.yaml")
+    extra_first = int(bt.get("extra_warmup_from", min(extra) - 1)) if extra else 0
     sweep_key, sweep_values = parse_sweep(args.sweep) if args.sweep else (None, [None])
     if holdout:
         holdout_warning(cfg, holdout, len(sweep_values))
+    if extra:
+        print(f"EXTRA DATA: also grading {seasons_label(extra)} (warm-up from {extra_first}) in a separate column. "
+              "It is a robustness check only and never feeds a decision.\n")
 
     run_cfgs = []
     for value in sweep_values:
@@ -212,10 +251,19 @@ def cmd_backtest(args, cfg) -> int:
             fetcher.ensure("lines", season)
         if any(weights_active(c) for c in run_cfgs):
             ensure_roster(fetcher, run_cfgs, last)
+        if extra:
+            for season in range(extra_first, max(extra) + 1):
+                fetcher.ensure("games", season)
+            for season in extra:
+                fetcher.ensure("lines", season)
+            extra_cfgs = [extra_config(c, extra, extra_first) for c in run_cfgs]
+            if any(weights_active(c) for c in extra_cfgs):
+                ensure_roster(fetcher, extra_cfgs, max(extra))
     finally:
-        finish_api(client, "backtest" + (" --holdout" if holdout else ""))
+        finish_api(client, "backtest" + (" --holdout" if holdout else "") + (" --extra" if extra else ""))
 
     games = load_games(cache, range(first, last + 1))
+    extra_games = load_games(cache, range(extra_first, max(extra) + 1)) if extra else {}
     summaries = []
     for value, run_cfg in zip(sweep_values, run_cfgs):
         if sweep_key is not None and sweep_key.startswith("seasons."):
@@ -225,6 +273,14 @@ def cmd_backtest(args, cfg) -> int:
         lines = load_lines(cache, eval_seasons, run_cfg["lines"])
         started = time.perf_counter()
         rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster)
+        if extra:  # separate replay from extra_first; same model, rows labeled "extra"
+            xcfg = extra_config(run_cfg, extra, extra_first)
+            xroster, xnotes = roster_for(cache, range(extra_first, max(extra) + 1), xcfg)
+            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, run_cfg["lines"]), extra, [], xroster)
+            for row in xrows:
+                row["split"] = "extra"
+            rows += xrows
+            roster_notes = roster_notes + [f"(extra data) {n}" for n in xnotes]
         metrics = compute(rows, run_cfg)
         summary = {
             "run_id": next_run_id(),
@@ -235,6 +291,7 @@ def cmd_backtest(args, cfg) -> int:
             "tune_seasons": tune,
             "holdout_seasons": holdout,
             "holdout_evaluated": bool(holdout),
+            "extra_seasons": extra,
             "line_source": source_summary(rows),
             "roster_notes": roster_notes,
             "games": len(rows),
@@ -260,9 +317,9 @@ def print_run(s: dict, cfg: dict) -> None:
     for note in s.get("roster_notes") or []:
         print(f"Roster {note}")
     print()
-    seasons = {"tune": s["tune_seasons"], "holdout": s["holdout_seasons"]}
+    seasons = {"tune": s["tune_seasons"], "holdout": s["holdout_seasons"], "extra": s.get("extra_seasons") or []}
     print(overview_table(s["metrics"], cfg, seasons))
-    for split in ("tune", "holdout"):
+    for split in SPLITS:
         if split in s["metrics"]:
             print()
             print(breakdown_table(s["metrics"], cfg, split))
@@ -271,16 +328,24 @@ def print_run(s: dict, cfg: dict) -> None:
 
 def print_sweep(key: str, summaries: list[dict], cfg: dict) -> None:
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
-    for split in ("tune", "holdout"):
+    seen_notes: set[tuple] = set()
+    for s in summaries:  # roster coverage for each distinct set of inputs (arms with the prior on)
+        notes = tuple(s.get("roster_notes") or [])
+        if notes and notes not in seen_notes:
+            seen_notes.add(notes)
+            print(f"\nRoster coverage ({s['run_id']}, {s['sweep']}):")
+            for note in notes:
+                print(f"  {note}")
+    for split in SPLITS:
         if split not in summaries[0]["metrics"]:
             continue
-        seasons = summaries[0][f"{split}_seasons"]
-        print(f"\nSweep of {key}  ({split.upper()} {seasons_label(seasons)})")
+        seasons = summaries[0].get(f"{split}_seasons") or []
+        print(f"\nSweep of {key}  ({SPLIT_TITLES[split]} {seasons_label(seasons)})")
         print(f"{'run':6}{key:>22} {'games':>6} {'MAE':>7} {'SU%':>7} {'ATS W-L-P':>12} {'ATS%':>7}" + "".join(f" {'>=' + str(e):>7}" for e in edges))
         best = min(summaries, key=lambda s: s["metrics"][split]["all"]["model_mae"])
         for s in summaries:
             m = s["metrics"][split]["all"]
-            mark = "  <- lowest MAE" if s is best else ""
+            mark = "  <- lowest MAE" if s is best and split == "tune" else ""  # only the tuning split guides choices
             print(
                 f"{s['run_id']:6}{s['sweep'].split('=', 1)[1]:>22} {m['n']:>6} {num(m['model_mae']):>7} {pct(m['su_pct']):>7} {m['ats']:>12} {pct(m['ats_pct']):>7}"
                 + "".join(f" {pct(m[f'ats{e}_pct']):>7}" for e in edges)
@@ -353,6 +418,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("backtest", help="walk-forward backtest; logs an experiment run")
     p.add_argument("--note", default="", help='short description, e.g. "HFA 2.5 -> 3.0"')
     p.add_argument("--holdout", action="store_true", help="also evaluate the holdout season(s) (use rarely)")
+    p.add_argument("--extra", action="store_true", help="also grade the pre-2021 extra seasons (robustness only, never a decision)")
     p.add_argument("--sweep", metavar="KEY=VALUES", help="try several values of ONE setting: elo.k=15,20,25 or elo.k=15:35:5")
     add_set(p)
     p.set_defaults(func=cmd_backtest)

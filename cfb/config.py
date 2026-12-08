@@ -105,15 +105,35 @@ def validate(cfg: dict) -> None:
 
         if pre.get("returning_metric", "usage") not in RETURNING_METRICS:
             raise ConfigError(f"preseason.returning_metric must be one of {list(RETURNING_METRICS)}")
-        if int(pre.get("talent_lag", 0)) not in TALENT_LAGS:
-            raise ConfigError(f"preseason.talent_lag must be one of {list(TALENT_LAGS)}")
+        lag = pre.get("talent_lag", 0)
+        if isinstance(lag, bool) or not isinstance(lag, int) or lag not in TALENT_LAGS:
+            raise ConfigError(f"preseason.talent_lag must be one of {list(TALENT_LAGS)} (a whole number), got {lag!r}")
+        for key in ("require_pre_kickoff_snapshot", "capture_snapshots"):
+            if key in pre and not isinstance(pre[key], bool):
+                raise ConfigError(f"preseason.{key} must be true or false, got {pre[key]!r}")
+        freeze = pre.get("freeze_inputs_from_season")
+        if freeze is not None and (isinstance(freeze, bool) or not isinstance(freeze, int)):
+            raise ConfigError(f"preseason.freeze_inputs_from_season must be a season year, got {freeze!r}")
+        cov = pre.get("snapshot_min_coverage", 0.9)
+        if isinstance(cov, bool) or not isinstance(cov, (int, float)) or not 0 < cov <= 1:
+            raise ConfigError(f"preseason.snapshot_min_coverage must be between 0 and 1, got {cov!r}")
     bt = cfg.get("backtest") or {}
+    never = {int(s) for s in bt.get("never_grade") or []}
+    decision = [int(s) for s in [*bt.get("tune_seasons", []), *bt.get("holdout_seasons", [])]]
+    extra = [int(s) for s in bt.get("extra_seasons") or []]
+    banned = sorted({s for s in decision + extra if s in never})
+    if banned:
+        raise ConfigError(f"season(s) {banned} are in backtest.never_grade and can't be graded in any column")
     if bt.get("oldest_season") is not None:
         oldest = int(bt["oldest_season"])
-        graded = [int(s) for s in [*bt.get("tune_seasons", []), *bt.get("holdout_seasons", [])]]
-        too_old = sorted(s for s in graded if s < oldest)
+        too_old = sorted(s for s in decision if s < oldest)
         if too_old:
             raise ConfigError(
-                f"backtest seasons {too_old} are before backtest.oldest_season ({oldest}). Only {oldest} and "
-                f"later are graded; earlier seasons may only warm up the ratings (seasons.first)."
+                f"backtest seasons {too_old} are before backtest.oldest_season ({oldest}). Tuning and holdout "
+                f"decisions use {oldest} and later; older seasons belong in backtest.extra_seasons (--extra)."
             )
+        too_new = sorted(s for s in extra if s >= oldest)
+        if too_new:
+            raise ConfigError(f"backtest.extra_seasons {too_new} must be before backtest.oldest_season ({oldest})")
+    if extra and int(bt.get("extra_warmup_from", min(extra))) >= min(extra):
+        raise ConfigError("backtest.extra_warmup_from must be earlier than the first extra season (it only warms up)")

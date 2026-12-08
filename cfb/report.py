@@ -62,6 +62,7 @@ def build_payload() -> dict:
                 "sweep": s["sweep"],
                 "tune": s["tune_seasons"],
                 "holdout": s["holdout_seasons"],
+                "extra": s.get("extra_seasons") or [],
                 "lines": s["line_source"],
                 "games": s["games"],
                 "config": flat,

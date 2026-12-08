@@ -125,6 +125,52 @@ def test_paired_change_team_clustered_known_answer():
     assert (p["low"], p["high"]) == pytest.approx((-2 - 1.96 * 8**0.5 / 3, -2 + 1.96 * 8**0.5 / 3))
 
 
+def test_paired_change_with_a_reversed_rematch_known_answer():
+    from cfb.experiments import paired_change
+
+    # Changes 4, 0, -1, 3 -> mean 1.5, residuals 2.5, -1.5, -2.5, 1.5. Games: A-B, B-A (rematch,
+    # venue reversed), A-C, D-E. Team sums: A -1.5, B 1, C -2.5, D 1.5, E 1.5 -> squares 14.
+    # Pair sums: {A,B} 1, {A,C} -2.5, {D,E} 1.5 -> squares 9.5. Clustered variance 4.5 / 16.
+    a = {g: {"model_error": e, "home": h, "away": w} for g, e, h, w in
+         ((1, 0.0, "A", "B"), (2, 0.0, "B", "A"), (3, 2.0, "A", "C"), (4, 0.0, "D", "E"))}  # fmt: skip
+    b = {1: {"model_error": 4.0}, 2: {"model_error": 0.0}, 3: {"model_error": -1.0}, 4: {"model_error": 3.0}}  # |1| - |2| = -1
+    p = paired_change(a, b, [1, 2, 3, 4])
+    assert p["mean"] == pytest.approx(1.5)
+    assert p["se_team"] == pytest.approx(4.5**0.5 / 4)
+    assert p["se"] == pytest.approx((17 / 3 / 4) ** 0.5)
+
+
+def test_unusable_clustered_estimate_is_reported_as_unavailable():
+    from cfb.experiments import paired_change
+
+    # One rematch with opposite residuals: every team and pair sum is 0, so the clustered estimate is 0.
+    a = {1: {"model_error": 0.0, "home": "A", "away": "B"}, 2: {"model_error": 0.0, "home": "B", "away": "A"}}
+    b = {1: {"model_error": 2.0}, 2: {"model_error": 0.0}}
+    p = paired_change(a, b, [1, 2])
+    assert p["se_team"] is None and p["low"] is None and p["high"] is None
+    assert p["se"] > 0  # the independent SE is still reported, but only for reference
+
+
+def test_extra_data_is_its_own_split():
+    from cfb.metrics import SPLIT_TITLES, compute, flatten_metrics
+
+    rows = [make_row(game(28, 20, i), 7.0, 7.0, 7.0, line(3.0), split) for i, split in ((1, "tune"), (2, "extra"))]
+    metrics = compute(rows, CFG)
+    assert set(metrics) == {"tune", "extra"}
+    assert "extra.all.model_mae" in flatten_metrics(metrics)
+    assert "never used for decisions" in SPLIT_TITLES["extra"]
+
+
+def test_extra_replay_warms_up_and_applies_the_prior_from_the_first_extra_season():
+    from cfb.__main__ import extra_config
+    from cfb.config import load_config
+
+    cfg = load_config()
+    xcfg = extra_config(cfg, [2017, 2018, 2019], 2016)
+    assert xcfg["seasons"]["first"] == 2016 and xcfg["preseason"]["first_season"] == 2017
+    assert cfg["seasons"]["first"] == 2019  # the live config is untouched
+
+
 def test_parse_sweep():
     assert parse_sweep("elo.k=15,20,25") == ("elo.k", [15, 20, 25])
     assert parse_sweep("elo.k=15:30:5") == ("elo.k", [15, 20, 25, 30])
