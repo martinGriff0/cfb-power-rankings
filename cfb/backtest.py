@@ -1,6 +1,6 @@
 """Walk-forward backtest: predict every game from earlier games only, then grade it against the
-actual result and against the betting line. Each row also carries the pregame predicted total
-(SRS total half, roadmap item 2); grading totals against betting lines is roadmap item 3."""
+actual result and against the betting line. Each row also carries the pregame predicted total (SRS
+total half, roadmap item 2), graded against the betting total the same way (roadmap item 3)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Iterable
 
 from .data import Game
 from .engine import Engine, Snapshot
-from .lines import Line
+from .lines import Line, TotalLine
 
 COLUMNS = [
     "game_id", "season", "week", "season_type", "date", "split",
@@ -19,6 +19,8 @@ COLUMNS = [
     "model_pick", "model_su", "line_su",
     "edge", "ats_pick", "ats_result",
     "model_total", "actual_total",
+    "line_total", "total_line_provider", "total_line_kind",
+    "total_error", "line_total_error", "total_edge", "ou_pick", "ou_result",
 ]  # fmt: skip
 
 
@@ -38,6 +40,7 @@ def make_row(
     line: Line | None,
     split: str,
     total: float | None = None,
+    total_line: TotalLine | None = None,
 ) -> dict:
     """One graded game. Margins are home minus away; errors are prediction minus actual.
 
@@ -76,7 +79,16 @@ def make_row(
         "ats_result": "",
         "model_total": None if total is None else round(total, 2),
         "actual_total": game.home_points + game.away_points,
+        "line_total": None,
+        "total_line_provider": "",
+        "total_line_kind": "",
+        "total_error": None,
+        "line_total_error": None,
+        "total_edge": None,
+        "ou_pick": "",
+        "ou_result": "",
     }
+    grade_total(row, total_line)
     if line is not None:
         edge = round(model - line.margin, 2)
         row.update(
@@ -94,6 +106,31 @@ def make_row(
     return row
 
 
+def grade_total(row: dict, total_line: TotalLine | None) -> None:
+    """Over/under, exactly like the spread: the (already rounded) predicted total against the line's
+    total. The model takes the over when it predicts more points than the line; a push when the game
+    lands on the line; no pick when the model equals the line."""
+    model, actual = row["model_total"], row["actual_total"]
+    if model is not None:
+        row["total_error"] = round(model - actual, 2)
+    if total_line is None:
+        return
+    row.update(
+        line_total=total_line.total,
+        total_line_provider=total_line.provider,
+        total_line_kind=total_line.kind,
+        line_total_error=round(total_line.total - actual, 2),
+    )
+    if model is None:
+        return
+    edge = round(model - total_line.total, 2)
+    row["total_edge"] = edge
+    if edge != 0:
+        over = edge > 0
+        row["ou_pick"] = "over" if over else "under"
+        row["ou_result"] = "P" if actual == total_line.total else ("W" if (actual > total_line.total) == over else "L")
+
+
 def evaluation_rows(
     cfg: dict,
     games_by_season: dict[int, list[Game]],
@@ -101,6 +138,7 @@ def evaluation_rows(
     eval_seasons: Iterable[int],
     holdout_seasons: Iterable[int] = (),
     roster: dict | None = None,
+    totals: dict[int, TotalLine] | None = None,
 ) -> list[dict]:
     """Run the engine through the last evaluated season, grading each evaluated game with the
     snapshot taken BEFORE its slate (so it never sees its own or any later result)."""
@@ -124,6 +162,7 @@ def evaluation_rows(
                     lines.get(g.id),
                     "holdout" if g.season in holdout else "tune",
                     snap.srs_total(g.home, g.away),
+                    (totals or {}).get(g.id),
                 )
             )
 

@@ -326,3 +326,76 @@ def test_parse_sweep():
     assert parse_sweep("elo.k=15:30:5") == ("elo.k", [15, 20, 25, 30])
     assert parse_sweep("srs.hfa=2:3:0.5") == ("srs.hfa", [2.0, 2.5, 3.0])
     assert parse_sweep("srs.fit_hfa=true,false") == ("srs.fit_hfa", [True, False])
+
+
+# ---- totals against the betting total (roadmap item 3) ------------------------------------------
+def test_pick_total_follows_the_spread_rules():
+    from cfb.lines import TotalLine, pick_total
+
+    lines = [{"provider": "DraftKings", "overUnder": 51.5, "overUnderOpen": 50.0},
+             {"provider": "Bovada", "overUnder": None, "overUnderOpen": 49.5}]
+    assert pick_total(lines, ["Bovada", "DraftKings"]) == TotalLine(49.5, "Bovada", "opening")
+    assert pick_total(lines, ["DraftKings", "Bovada"]) == TotalLine(51.5, "DraftKings", "closing")
+    assert pick_total(lines, ["Bovada"], fallback=False) is None  # the benchmark never falls back
+    assert pick_total(lines, ["ESPN Bet"]) is None
+
+
+def total_row(home_pts, away_pts, model_total, line_total, gid=1):
+    from cfb.lines import TotalLine
+
+    tl = None if line_total is None else TotalLine(line_total, "Bovada", "closing")
+    return make_row(game(home_pts, away_pts, gid), 3.0, 3.0, 3.0, line(1.0), "tune", total=model_total, total_line=tl)
+
+
+def test_over_under_grading():
+    r = total_row(31, 24, 58.0, 52.5)  # 55 points: model 58 says over 52.5 -> win
+    assert (r["actual_total"], r["total_error"], r["line_total_error"], r["total_edge"]) == (55, 3.0, -2.5, 5.5)
+    assert (r["ou_pick"], r["ou_result"]) == ("over", "W")
+    assert total_row(17, 10, 58.0, 52.5)["ou_result"] == "L"  # 27 points
+    under = total_row(17, 10, 41.0, 52.5)  # 27 points: model 41 says under 52.5 -> win
+    assert (under["ou_pick"], under["ou_result"]) == ("under", "W")
+    assert total_row(28, 24, 60.0, 52.0)["ou_result"] == "P"  # lands on the line
+    no_pick = total_row(28, 24, 52.004, 52.0)  # rounded to 52.0 first: no pick, as with spreads
+    assert (no_pick["total_edge"], no_pick["ou_pick"], no_pick["ou_result"]) == (0.0, "", "")
+    no_line = total_row(28, 24, 55.0, None)
+    assert (no_line["line_total"], no_line["ou_result"], no_line["total_error"]) == (None, "", 3.0)
+
+
+def test_totals_metrics_known_answer():
+    from cfb.metrics import summarize
+
+    rows = [
+        total_row(31, 24, 58.0, 52.5, 1),  # actual 55: model err +3, line err -2.5, edge 5.5, over W
+        total_row(17, 10, 41.0, 52.5, 2),  # actual 27: model err +14, line err +25.5, edge -11.5, under W
+        total_row(28, 24, 60.0, 52.0, 3),  # actual 52: model err +8, line err 0, edge 8, push
+        total_row(35, 35, 49.0, 52.0, 4),  # actual 70: model err -21, line err -18, edge -3, under L
+        total_row(14, 7, 30.0, None, 5),   # no total line: counts for model MAE only
+    ]
+    m = summarize(rows, [3, 7, 10])
+    assert (m["total_n"], m["n_total_lined"]) == (5, 4)
+    assert m["total_mae"] == pytest.approx((3 + 14 + 8 + 21 + 9) / 5)
+    assert m["total_mae_lined"] == pytest.approx((3 + 14 + 8 + 21) / 4) and m["line_total_mae"] == pytest.approx((2.5 + 25.5 + 0 + 18) / 4)
+    assert m["total_mae_vs_line"] == pytest.approx(11.5 - 11.5)
+    assert m["total_bias_lined"] == pytest.approx((3 + 14 + 8 - 21) / 4) and m["line_total_bias"] == pytest.approx((-2.5 + 25.5 + 0 - 18) / 4)
+    assert (m["ou"], m["ou_pct"]) == ("2-1-1", pytest.approx(2 / 3))
+    assert (m["ou3"], m["ou7"], m["ou10"]) == ("2-1-1", "1-0-1", "1-0-0")
+
+
+def test_runs_without_totals_have_no_totals_metrics():
+    from cfb.metrics import summarize
+
+    m = summarize([make_row(game(28, 20), 10.0, 10.0, 10.0, line(7.0), "tune")], [3])
+    assert "n_total_lined" not in m and "ou" not in m
+
+
+def test_totals_table_lists_each_season_before_the_pooled_result():
+    from dataclasses import replace
+
+    from cfb.metrics import compute, totals_table
+
+    cfg = {"report": {"early_max_week": 6, "line_buckets": [3, 7, 14], "edge_thresholds": [3, 7, 10]}}
+    rows = [total_row(31, 24, 58.0, 52.5, 1), total_row(17, 10, 41.0, 52.5, 2)]
+    rows[1]["season"] = 2024
+    table = totals_table(compute(rows, cfg), cfg, "tune").splitlines()
+    labels = [line[:18].strip() for line in table[1:]]
+    assert labels[:3] == ["Season 2023", "Season 2024", "Pooled"]

@@ -35,8 +35,8 @@ from .experiments import (
     read_log,
     save_run,
 )
-from .lines import load_lines, source_summary
-from .metrics import SPLIT_TITLES, SPLITS, breakdown_table, compute, num, overview_table, pct, seasons_label
+from .lines import load_lines, load_totals, source_summary
+from .metrics import SPLIT_TITLES, SPLITS, breakdown_table, compute, num, overview_table, pct, seasons_label, totals_table
 from .preseason import load_roster_signals, roster_fetch_plan, same_season_capture_warning, weights_active
 from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
 from .site import render_rankings_page
@@ -280,18 +280,22 @@ def cmd_backtest(args, cfg) -> int:
         run_first = int(run_cfg["seasons"]["first"])
         roster, roster_notes = roster_for(cache, range(run_first, last + 1), run_cfg)
         lines = load_lines(cache, eval_seasons, run_cfg["lines"])
+        totals = load_totals(cache, eval_seasons, run_cfg["lines"])  # over/unders, picked like the spreads
         started = time.perf_counter()
-        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster)
+        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster, totals)
         line_source = source_summary(rows)
+        total_source = source_summary(rows, "total_line_provider", "total_line_kind")
         if extra:  # separate replay from extra_first; same model, rows labeled "extra"
             xcfg = extra_config(run_cfg, extra, extra_first)
             xroster, xnotes = roster_for(cache, range(extra_first, max(extra) + 1), xcfg)
             # the 2017-19 benchmark: TeamRankings closing spreads only (config-checked); a game without one has no line
             xlines_cfg = {"providers": list(run_cfg["lines"]["extra_providers"]), "prefer": "closing"}
-            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg, fallback=False), extra, [], xroster)
+            xtotals = load_totals(cache, extra, xlines_cfg, fallback=False)
+            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg, fallback=False), extra, [], xroster, xtotals)
             for row in xrows:
                 row["split"] = "extra"
             line_source = f"decisions: {line_source}; extra data: {source_summary(xrows)}"
+            total_source = f"decisions: {total_source}; extra data: {source_summary(xrows, 'total_line_provider', 'total_line_kind')}"
             rows += xrows
             roster_notes = roster_notes + [f"(extra data) {n}" for n in xnotes]
         metrics = compute(rows, run_cfg)
@@ -306,6 +310,7 @@ def cmd_backtest(args, cfg) -> int:
             "holdout_evaluated": bool(holdout),
             "extra_seasons": extra,
             "line_source": line_source,
+            "total_line_source": total_source,
             "roster_notes": roster_notes,
             "games": len(rows),
             "seconds": round(time.perf_counter() - started, 2),
@@ -327,6 +332,8 @@ def cmd_backtest(args, cfg) -> int:
 def print_run(s: dict, cfg: dict) -> None:
     print(f"\nRun {s['run_id']} logged  note={s['note']!r}  commit {s['git_commit']}  ({s['seconds']}s)")
     print(f"Lines used: {s['line_source']}")
+    if s.get("total_line_source"):
+        print(f"Totals lines used: {s['total_line_source']}")
     for note in s.get("roster_notes") or []:
         print(f"Roster {note}")
     print()
@@ -336,6 +343,11 @@ def print_run(s: dict, cfg: dict) -> None:
         if split in s["metrics"]:
             print()
             print(breakdown_table(s["metrics"], cfg, split))
+    for split in SPLITS:
+        table = totals_table(s["metrics"], cfg, split)
+        if table:
+            print("\nTOTALS against the betting total (each season, then pooled; model vs. line on the same games):")
+            print(table)
     print(f"\nPer-game file: experiments/runs/{s['run_id']}/games.csv   Log: {LOG_PATH.relative_to(ROOT).as_posix()}")
 
 

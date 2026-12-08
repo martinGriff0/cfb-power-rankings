@@ -77,6 +77,7 @@ def build_payload() -> dict:
                 "holdout": s["holdout_seasons"],
                 "extra": s.get("extra_seasons") or [],
                 "lines": s["line_source"],
+                "total_lines": s.get("total_line_source") or "",
                 "games": s["games"],
                 "config": flat,
                 "diff": config_diff(flat, s.get("extra_seasons"), current),

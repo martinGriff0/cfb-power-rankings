@@ -20,7 +20,8 @@ LOG_PATH = EXP_DIR / "log.csv"
 RUNS_DIR = EXP_DIR / "runs"
 
 INT_FIELDS = {"game_id", "season", "week", "neutral", "conference_game", "actual_margin", "model_su", "line_su", "actual_total"}
-FLOAT_FIELDS = {"model_margin", "srs_margin", "elo_margin", "line_margin", "model_error", "line_error", "edge", "model_total"}
+FLOAT_FIELDS = {"model_margin", "srs_margin", "elo_margin", "line_margin", "model_error", "line_error", "edge", "model_total",
+                "line_total", "total_error", "line_total_error", "total_edge"}
 
 
 # ---- run ids, git --------------------------------------------------------------------------
@@ -100,7 +101,7 @@ def load_rows(run_id: str) -> list[dict]:
 
 # ---- the log ---------------------------------------------------------------------------------
 META = ["run_id", "timestamp", "git_commit", "note", "sweep", "tune_seasons", "holdout_seasons",
-        "holdout_evaluated", "extra_seasons", "line_source", "games", "seconds"]  # fmt: skip
+        "holdout_evaluated", "extra_seasons", "line_source", "total_line_source", "games", "seconds"]  # fmt: skip
 
 
 def log_entry(summary: dict) -> dict:

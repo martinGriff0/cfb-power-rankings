@@ -54,9 +54,44 @@ def load_lines(cache: RawCache, seasons: Iterable[int], cfg_lines: dict, fallbac
     return out
 
 
-def source_summary(rows: list[dict]) -> str:
-    """e.g. 'Bovada closing 1588, DraftKings closing 2, no line 0' for the evaluated games."""
-    counts = Counter(
-        f"{r['line_provider']} {r['line_kind']}" if r.get("line_provider") else "no line" for r in rows
-    )
+def source_summary(rows: list[dict], provider: str = "line_provider", kind: str = "line_kind") -> str:
+    """e.g. 'Bovada closing 1588, DraftKings closing 2, no line 0' for the evaluated games. With
+    ``provider="total_line_provider", kind="total_line_kind"`` the same for the totals lines."""
+    counts = Counter(f"{r[provider]} {r[kind]}" if r.get(provider) else "no line" for r in rows)
     return ", ".join(f"{k} {v}" for k, v in counts.most_common())
+
+
+# ---- totals (roadmap item 3) --------------------------------------------------------------------
+@dataclass(frozen=True)
+class TotalLine:
+    total: float  # the over/under: the line's predicted total points
+    provider: str
+    kind: str  # "closing" | "opening"
+
+
+def pick_total(provider_lines: list[dict], providers: list[str], prefer: str = "closing", fallback: bool = True) -> TotalLine | None:
+    """The over/under, chosen exactly like the spread: the first listed provider's closing total
+    (``overUnder``), or its opening one (``overUnderOpen``) when ``fallback`` allows."""
+    fields = [("overUnder", "closing"), ("overUnderOpen", "opening")]
+    if prefer == "opening":
+        fields.reverse()
+    if not fallback:
+        fields = fields[:1]
+    for provider in providers:
+        for ln in provider_lines:
+            if ln.get("provider") != provider:
+                continue
+            for field, kind in fields:
+                if ln.get(field) is not None:
+                    return TotalLine(total=float(ln[field]), provider=provider, kind=kind)
+    return None
+
+
+def load_totals(cache: RawCache, seasons: Iterable[int], cfg_lines: dict, fallback: bool = True) -> dict[int, TotalLine]:
+    out: dict[int, TotalLine] = {}
+    for season in seasons:
+        for rec in cache.records("lines", season):
+            line = pick_total(rec.get("lines") or [], list(cfg_lines["providers"]), cfg_lines.get("prefer", "closing"), fallback)
+            if line is not None:
+                out[int(rec["id"])] = line
+    return out
