@@ -24,13 +24,13 @@ srs: # least-squares fit of capped margins, re-solved before every week
   hfa: 2.5 # home-field advantage in points: fixed value, or the prior when fit_hfa is true
   fit_hfa: true # estimate HFA from this season's games
   hfa_prior_games: 20 # how strongly a fitted HFA is pulled toward `hfa` (pseudo-games)
-  prior_games: 3 # each team starts with this many pseudo-games at its prior (0 = pure least squares)
+  prior_games: 1 # each team starts with this many pseudo-games at its prior (0 = pure least squares)
   season_regression: 0.35 # prior = (1 - regression) * last season's final rating
   new_team_prior: -10 # prior for a team new to FBS (points vs. an average FBS team)
   fcs_prior: -25 # first-season prior for the shared FCS pseudo-team
 
 elo:
-  k: 25 # update size
+  k: 30 # update size
   hfa: 55 # home-field advantage in Elo points
   mov_cap: 28 # margin cap inside the margin-of-victory multiplier
   autocorrelation: true # 538-style damping of big wins by favorites
@@ -38,7 +38,7 @@ elo:
   season_regression: 0.33 # fraction of the way back to the mean between seasons
   new_team_rating: 1300 # Elo for a team new to FBS
   fcs_rating: 1000 # starting Elo of the shared FCS pseudo-team (updates like a team afterwards)
-  elo_per_point: 18 # Elo points per point of margin, to put Elo on the SRS points scale
+  elo_per_point: 14 # Elo points per point of margin, to put Elo on the SRS points scale
 
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game
