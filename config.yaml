@@ -45,6 +45,7 @@ lines: # the betting line used as the baseline in backtests
   prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing
 
 backtest:
+  oldest_season: 2021 # never grade games before this: 2021 was the first season of the one-time transfer exception
   tune_seasons: [2023, 2024] # tune settings on these seasons
   holdout_seasons: [2025] # final test: only evaluated with --holdout, reported separately
   holdout_warn_after: 3 # warn loudly once the holdout has been looked at more than this many times

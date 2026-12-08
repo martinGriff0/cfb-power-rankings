@@ -99,3 +99,13 @@ def validate(cfg: dict) -> None:
         reg = (cfg.get(section) or {}).get("season_regression")
         if reg is not None and not 0.0 <= float(reg) <= 1.0:
             raise ConfigError(f"{section}.season_regression must be between 0 and 1")
+    bt = cfg.get("backtest") or {}
+    if bt.get("oldest_season") is not None:
+        oldest = int(bt["oldest_season"])
+        graded = [int(s) for s in [*bt.get("tune_seasons", []), *bt.get("holdout_seasons", [])]]
+        too_old = sorted(s for s in graded if s < oldest)
+        if too_old:
+            raise ConfigError(
+                f"backtest seasons {too_old} are before backtest.oldest_season ({oldest}). Only {oldest} and "
+                f"later are graded; earlier seasons may only warm up the ratings (seasons.first)."
+            )

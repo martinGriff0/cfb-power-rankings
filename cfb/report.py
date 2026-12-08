@@ -65,10 +65,8 @@ def build_payload() -> dict:
                 "lines": s["line_source"],
                 "games": s["games"],
                 "config": flat,
-                "diff": {
-                    k: [flat.get(k), current.get(k)]
-                    for k in sorted(set(flat) | set(current))
-                    if flat.get(k) != current.get(k)
+                "diff": {  # settings added to config.yaml after a run aren't differences for it
+                    k: [flat[k], current[k]] for k in sorted(set(flat) & set(current)) if flat[k] != current[k]
                 },
                 "line_diff": line_diff,
                 "metrics": s["metrics"],
