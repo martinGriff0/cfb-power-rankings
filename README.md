@@ -14,6 +14,7 @@ GitHub Actions, and published as a static page with GitHub Pages.
 | Data | [CollegeFootballData.com](https://collegefootballdata.com) API v2. Every game with at least one FBS team. Non-FBS opponents share one "FCS" pseudo-team rating and are never ranked. |
 | Cache | Raw API records in `data/raw/<kind>/<year>/<seasonType>_wNN.json`. A season is fetched with **one** call. After that, only weeks with a game that has kicked off and isn't final are fetched again. Every call is counted and logged to `data/api_calls.csv`. |
 | SRS | Least squares on margins capped at `srs.mov_cap`, with a home-field term (fitted, or fixed). A light prior (last season's rating, regressed) keeps week-1 ratings sane. |
+| Offense / defense | A second least-squares fit, of game totals (not capped), runs beside the SRS margin fit. Offense + defense = the SRS rating, so margins and rankings are unaffected; the same fit gives a pregame predicted total for every game. See Roadmap item 2. |
 | Elo | 538-style margin-of-victory multiplier, home-field advantage, regression to the mean between seasons. |
 | Blend | Final rating = weighted average of the two, in points vs. an average FBS team on a neutral field. |
 | Preseason | Between seasons each team regresses toward a level set by last season's 247Sports talent composite (its standing among FBS teams), not toward average. On since 2026-12-08; see Roadmap item 1. |
@@ -57,6 +58,8 @@ Every tunable lives in `config.yaml`, with a comment on each:
 
 - `model.blend.srs` / `model.blend.elo`: blend weights (normalized to sum to 1)
 - `srs.mov_cap`, `srs.hfa`, `srs.fit_hfa`, `srs.prior_games`, `srs.season_regression`
+- `srs.total_prior_games`, `srs.total_season_regression`, `srs.points_prior_games`, `srs.points_per_team`:
+  the totals fit behind offense/defense (roadmap item 2). They never change a margin.
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
 - `preseason.talent_weight` (15), `preseason.talent_lag` (1 = previous season's composite),
   `preseason.returning_weight` (0), `preseason.require_pre_kickoff_snapshot`: roster-based preseason priors (roadmap item 1)
@@ -91,6 +94,7 @@ all metrics. Its per-game file is in `experiments/runs/<id>/games.csv`, with one
 | `actual_margin`, `model_error`, `line_error` | Result, and each prediction's error (prediction minus actual) |
 | `model_pick`, `model_su`, `line_su` | Straight-up pick and whether it was right (1/0), for the model and for the line's favorite |
 | `edge`, `ats_pick`, `ats_result` | Model minus line, the side the model takes against the spread, and W/L/P |
+| `model_total`, `actual_total` | Pregame predicted total points (SRS totals fit, from earlier games only) and the actual total. Not graded yet: grading against the betting total is roadmap item 3. Runs before r057 don't have them. |
 
 **Metrics** (overall and by season, weeks 1–6 vs. 7+ vs. postseason, conference vs. non-conference,
 and line size): model MAE vs. the line's MAE on the same games, straight-up %, and ATS W-L-push
@@ -160,7 +164,8 @@ data/raw/            cached API responses (committed); snapshots/ = pre-kickoff 
 output/              rankings JSON
 experiments/         log.csv + runs/<id>/
 docs/                index.html (rankings), backtest.html (report), served by Pages
-tests/               SRS and Elo known answers, no-leak, fetch planning, grading, rankings
+tests/               SRS and Elo known answers, no-leak, fetch planning, grading, rankings,
+                     offense/defense acceptance (outputs pinned from the code before item 2)
 ```
 
 ## Roadmap
@@ -332,6 +337,32 @@ In order:
    The total half gives offense and defense ratings and a predicted total for every game.
    Caveat: points-based "defense" is opponent-adjusted points allowed, so it also absorbs pick-sixes,
    return touchdowns and pace.
+
+   **Status: done (2026-12-08), from cached scores, no API calls.**
+   - **How:** before every slate, from earlier games only, a second least-squares fit of the actual
+     game totals runs beside the margin fit: total = 2 × points per team + each team's total effect.
+     Offense = (SRS rating + effect) / 2 and defense = (SRS rating − effect) / 2. The margin fit is
+     the same code as before, and nothing from the totals fit flows back into it.
+   - **Capped blowouts:** the margin half sees at most 28 points; the total half sees every point.
+     So in a blowout the capped points count half toward each side: for offense and defense a 70–0
+     win reads as 49–21, while the predicted total keeps all 70.
+   - **Scoring level:** each season fits its own points per team, pulled toward the previous
+     season's final level by 20 pseudo-games until its own games take over. Team effects, offense
+     and defense are relative to that season's average. Check against the 2023 clock rules, which
+     cut scoring (2021–24 only): the level carried in from 2022 (27.1 points per team) refit to
+     26.4 after two weeks (2023 actual: 26.7), and predicted totals in 2023 weeks 1–2 ran +0.9
+     high, within the +0.6 to +2.6 of the other seasons.
+   - **Acceptance** (every margin, spread and ranking unchanged under the live config, including
+     past the cap):
+     - Outputs pinned from the code before this change, on a test league with a 70–0 and a 3–66
+       blowout, match exactly: the SRS margin, Elo margin and blended prediction of all 70 games and
+       all 10 weekly rankings, under the live config and two other totals settings.
+     - Run r057 (live config, 2021–2024 plus extra data) matches r056 in all 27 columns of all
+       5,458 games, 990 of them past the cap.
+     - All 15 files of the 2026 rankings, rebuilt with the new code, match in all 31,230 existing
+       fields; only the offense/defense fields were added.
+   - **Not done here:** grading totals against betting lines is item 3. From r057 on, `games.csv`
+     has `model_total` and `actual_total` for it.
 3. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads
    are graded:
    - total MAE vs. the line;
@@ -343,6 +374,12 @@ In order:
    (792 + 798), so this needs no new API calls. The 2025 totals come with the holdout lines fetch.
    `log.csv` is rewritten with the union of columns, so existing runs stay intact. A scores-only model
    should trail the closing total by more than it trails the spread (weather, pace, quarterback news).
+   - **Judge totals season by season.** Rules and styles of play change every year (the 2023 clock
+     rules cut scoring), so a pooled number can hide a season the model gets wrong. Report each
+     season on its own before any pooled verdict.
+   - The totals settings (`srs.total_prior_games`, `srs.total_season_regression`,
+     `srs.points_prior_games`) are untuned defaults. Early-season errors swing the most (2024
+     weeks 3–6 ran 3.1 points low on average), so that's where tuning would start.
 4. **Play-based offense/defense, then special teams.** Use `/stats/game/advanced` or `/drives`, about one
    call per season each. `/plays` needs one call per week, about 16 per season. Use `/ratings/sp`
    (SP+ splits) only as a benchmark, never as an input. Special teams come last: they're the noisiest
