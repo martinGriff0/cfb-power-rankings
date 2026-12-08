@@ -12,8 +12,9 @@ re-fetch only the weeks that are missing or not final yet.
 
 API-call policy (free tier = 1,000 calls/month):
   * a season with nothing cached is fetched with ONE call (``seasonType=both``);
-  * afterwards only weeks that have kicked off and are missing or not final are re-fetched,
-    one call per week, or one whole-season call if that is cheaper (``data.bulk_threshold``);
+  * afterwards a week is re-fetched only when it is missing (its calendar window has opened) or
+    not final yet (see ``needs_refresh``), one call per week, or one whole-season call when that
+    is cheaper (``data.bulk_threshold``);
   * finished seasons never need a calendar call; the in-progress season's calendar is cached
     and refreshed at most every ``data.calendar_max_age_days``.
 """
@@ -61,14 +62,27 @@ class CalendarWeek:
         return self.first_game or self.start
 
 
-def is_final(meta: dict, now: datetime, grace_days: float) -> bool:
-    """Final = every game in the file is finished, or the week ended long enough ago that
-    anything still unfinished was cancelled/postponed (so re-fetching it would be wasted)."""
-    if meta.get("records", 0) > 0 and meta.get("all_final"):
-        return True
+def needs_refresh(meta: dict, now: datetime, grace_days: float) -> bool:
+    """Should a cached week be fetched again?
+
+    No  - it was fetched ``grace_days`` after its week ended (anything unfinished by then was
+          cancelled or moved, so asking again would waste a call);
+    No  - every game was final and it was fetched after the week's window closed;
+    No  - its earliest unfinished game hasn't kicked off yet (nothing new to learn);
+    Yes - otherwise: a game has kicked off and isn't final, the file is empty, or it was fetched
+          while the window was still open (late additions such as CFP rounds, score fixes).
+    """
     week_end = parse_time(meta.get("week_end"))
     fetched = parse_time(meta.get("fetched_at"))
-    return bool(week_end and fetched and fetched >= week_end + timedelta(days=grace_days))
+    if week_end and fetched and fetched >= week_end + timedelta(days=grace_days):
+        return False
+    all_final = meta.get("records", 0) > 0 and meta.get("all_final")
+    if all_final and week_end and fetched and fetched >= week_end:
+        return False
+    first_pending = parse_time(meta.get("first_pending"))
+    if first_pending is not None and first_pending > now:
+        return False
+    return True
 
 
 @dataclass
@@ -93,16 +107,15 @@ def plan_fetch(
     """Decide the cheapest way to bring one season/kind up to date. Pure function (tested)."""
     if not cached and (complete or not calendar):
         return FetchPlan("season", [], "nothing cached for this season yet")
-    if calendar:
-        started = [w.key for w in calendar if w.kickoff is not None and w.kickoff <= now]
-    else:
-        started = list(cached)
+    keys = set(cached)
+    if calendar:  # weeks whose window has opened but that we have no file for yet
+        keys |= {w.key for w in calendar if w.kickoff is not None and w.kickoff <= now}
     stale = sorted(
-        (k for k in started if k not in cached or not is_final(cached[k], now, grace_days)),
+        (k for k in keys if k not in cached or needs_refresh(cached[k], now, grace_days)),
         key=week_sort_key,
     )
     if not stale:
-        return FetchPlan("none", [], "every week that has kicked off is cached and final")
+        return FetchPlan("none", [], "every cached week is final or has no game in progress")
     label = ", ".join(week_label(k) for k in stale)
     if len(stale) >= bulk_threshold:
         return FetchPlan("season", stale, f"{len(stale)} weeks missing/not final ({label}); one season call is cheaper")
@@ -250,6 +263,7 @@ class Fetcher:
             if end is None:
                 starts = [parse_time(r["startDate"]) for r in recs if r.get("startDate")]
                 end = max(starts) + timedelta(days=1) if starts else self.now
+            pending = [r["startDate"] for r in recs if not record_final(kind, r) and r.get("startDate")]
             meta = {
                 "endpoint": ENDPOINTS[kind],
                 "params": params,
@@ -258,5 +272,6 @@ class Fetcher:
                 "week_end": iso(end),
                 "records": len(recs),
                 "all_final": all(record_final(kind, r) for r in recs),
+                "first_pending": iso(min(parse_time(s) for s in pending)) if pending else None,
             }
             self.cache.write(self.cache.week_path(kind, year, key), meta, recs)
