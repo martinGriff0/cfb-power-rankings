@@ -18,7 +18,7 @@ GitHub Actions, and published as a static page with GitHub Pages.
 | Elo | 538-style margin-of-victory multiplier, home-field advantage, regression to the mean between seasons. |
 | Blend | Final rating = weighted average of the two, in points vs. an average FBS team on a neutral field. |
 | Preseason | Between seasons each team regresses toward a level set by last season's 247Sports talent composite (its standing among FBS teams), not toward average. On since 2026-12-08; see Roadmap item 1. |
-| Walk-forward | Seasons from `seasons.first` (2019) onward are replayed week by week. Each game is predicted only from games in earlier weeks (postseason: earlier days). `tests/test_no_leak.py` proves it. |
+| Walk-forward | Seasons from `seasons.first` (2019) onward are replayed week by week. Each game is predicted only from games in earlier weeks (postseason: earlier days). `tests/test_no_leak.py` proves it, and `tests/test_data.py` checks that in every cached season before 2025, earlier weeks also kicked off earlier. |
 
 ## Setup
 
@@ -63,7 +63,7 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
 - `preseason.talent_weight` (15), `preseason.talent_lag` (1 = previous season's composite),
   `preseason.returning_weight` (0), `preseason.require_pre_kickoff_snapshot`: roster-based preseason priors (roadmap item 1)
-- `lines.providers` (Bovada first; 2021+), `lines.extra_providers` (teamrankings; pre-2021 extra data only),
+- `lines.providers` (Bovada first; 2021+), `lines.extra_providers` (fixed: TeamRankings closing spreads for the pre-2021 extra data),
   `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
   `backtest.extra_seasons` / `extra_warmup_from` / `never_grade` (pre-2021 extra data; 2020 never),
   `report.*` (metric definitions)
@@ -104,10 +104,16 @@ numbers appear as a baseline row in every report.
 **Avoid fooling yourself.**
 - Decisions use only 2021 and later (`backtest.oldest_season`), the first season of the one-time
   transfer exception. Older seasons are extra data only (`--extra`): a separate column, never a
-  decision. 2020 is never graded. See the Roadmap ground rule. No `--set` or sweep can bend these
-  rules: a config that grades 2020, drops `oldest_season`, or puts one season in two columns is refused.
+  decision. 2020 is never graded. See the Roadmap ground rule. These rules are constants in the
+  code, so no `--set`, sweep or `--config` file can bend them. A config is refused if it grades 2020,
+  lowers `oldest_season` below 2021, grades a 2021-or-later season as extra data, takes 2025 out
+  of the holdout, or puts one season in two columns. Sweeps of `backtest.*` settings are refused too.
 - Tune on 2023–2024 (`backtest.tune_seasons`). 2025 is the holdout, evaluated only with
   `--holdout`, reported in its own column, and counted. After 3 looks you get a loud warning.
+- **Holdout record.** Two formal looks, both at spreads: runs r051 and r052 (one decision, the
+  preseason prior). Separately, on 2026-12-08 the guide saw 2025's season-average points per team
+  while choosing the totals defaults. That was a descriptive number, not a model evaluation, and no
+  setting depends on it. Any 2025 totals check (roadmap item 3) must report this exposure.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
   `compare` prints the paired MAE change with a team-clustered 95% interval and says "likely real"
   or "within noise", or "inconclusive" when the clustered variance is zero, negative or within
@@ -178,11 +184,12 @@ v1 ships as is, and none of these require changing its design.
   so earlier seasons were played under different roster rules. `backtest.oldest_season` enforces this.
 - **Older seasons are extra data.** They're an opt-in robustness check: `--extra` grades
   `backtest.extra_seasons` (now 2017–2019, warmed up from 2016) in a separate column, which never
-  feeds a decision. Its lines are teamrankings closing spreads (`lines.extra_providers`; CFBD has no
-  Bovada for 2017–18). A game without a teamrankings spread gets no line: none is borrowed from
-  another book or estimated.
+  feeds a decision. Its lines are TeamRankings closing spreads (CFBD has no Bovada for 2017–18), and
+  the config check requires exactly that. A game without a TeamRankings closing spread gets no line:
+  nothing is borrowed from another book, taken from an opening line, or estimated.
 - **2020 is never graded** (`backtest.never_grade`): 19 cross-tier games and half schedules make it
-  unreliable. No override can bring it back.
+  unreliable. No `--set`, sweep or `--config` file can bring it back, and the same goes for the
+  2021 floor and the sealed 2025 holdout.
 - **Watch the drift.** If 2022+ keeps pulling away from 2021, 2021 may need the same "older era" flag.
 
 **The evidence:** Power vs. Group of 5 head-to-head games, from the repo cache.

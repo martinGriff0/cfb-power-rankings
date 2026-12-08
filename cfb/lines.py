@@ -26,10 +26,14 @@ class Line:
     kind: str  # "closing" | "opening"
 
 
-def pick_line(provider_lines: list[dict], providers: list[str], prefer: str = "closing") -> Line | None:
+def pick_line(provider_lines: list[dict], providers: list[str], prefer: str = "closing", fallback: bool = True) -> Line | None:
+    """The first listed provider's preferred spread; with ``fallback`` its other spread if that one is
+    missing. Without ``fallback`` (the 2017-19 benchmark) a missing spread means no line."""
     fields = [("spread", "closing"), ("spreadOpen", "opening")]
     if prefer == "opening":
         fields.reverse()
+    if not fallback:
+        fields = fields[:1]
     for provider in providers:
         for ln in provider_lines:
             if ln.get("provider") != provider:
@@ -40,11 +44,11 @@ def pick_line(provider_lines: list[dict], providers: list[str], prefer: str = "c
     return None
 
 
-def load_lines(cache: RawCache, seasons: Iterable[int], cfg_lines: dict) -> dict[int, Line]:
+def load_lines(cache: RawCache, seasons: Iterable[int], cfg_lines: dict, fallback: bool = True) -> dict[int, Line]:
     out: dict[int, Line] = {}
     for season in seasons:
         for rec in cache.records("lines", season):
-            line = pick_line(rec.get("lines") or [], list(cfg_lines["providers"]), cfg_lines.get("prefer", "closing"))
+            line = pick_line(rec.get("lines") or [], list(cfg_lines["providers"]), cfg_lines.get("prefer", "closing"), fallback)
             if line is not None:
                 out[int(rec["id"])] = line
     return out

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,24 @@ class ConfigError(ValueError):
     pass
 
 
+# Settings added after v1, filled in with the values they were added with when a config file lacks
+# them (an older copy passed with --config). Anything else that's missing is still an error.
+ADDED_DEFAULTS = {
+    "srs.total_prior_games": 1,
+    "srs.total_season_regression": 0.35,
+    "srs.points_prior_games": 20,
+    "srs.points_per_team": 28.0,
+    "lines.extra_providers": ["teamrankings"],
+}
+
+
 def load_config(path: Path | None = None, overrides: dict[str, Any] | None = None) -> dict:
     with open(path or CONFIG_PATH, encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh) or {}
+    for key, value in ADDED_DEFAULTS.items():
+        section, name = key.split(".")
+        if isinstance(cfg.get(section), dict):
+            cfg[section].setdefault(name, value)
     for key, value in (overrides or {}).items():
         set_dotted(cfg, key, value)
     validate(cfg)
@@ -88,8 +104,23 @@ def flatten(cfg: dict, prefix: str = "") -> dict[str, Any]:
     return out
 
 
+def non_finite(node: Any, path: str = "") -> str | None:
+    """The dotted path of the first NaN or infinite number in the config, if any."""
+    if isinstance(node, float) and not math.isfinite(node):
+        return path
+    items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+    for key, value in items:
+        found = non_finite(value, f"{path}.{key}" if path else str(key))
+        if found:
+            return found
+    return None
+
+
 def validate(cfg: dict) -> None:
     """Catch settings that would silently produce nonsense."""
+    bad = non_finite(cfg)
+    if bad:
+        raise ConfigError(f"{bad} must be a finite number")
     model = cfg.get("model")
     if model:
         weights = model.get("blend", {})
@@ -99,13 +130,16 @@ def validate(cfg: dict) -> None:
         reg = (cfg.get(section) or {}).get(key)
         if reg is not None and not 0.0 <= float(reg) <= 1.0:
             raise ConfigError(f"{section}.{key} must be between 0 and 1")
-    srs = cfg.get("srs") or {}
-    for key in ("total_prior_games", "points_prior_games"):
-        if key in srs and (isinstance(srs[key], bool) or not isinstance(srs[key], (int, float)) or srs[key] < 0):
-            raise ConfigError(f"srs.{key} must be a number >= 0, got {srs[key]!r}")
-    ppt = srs.get("points_per_team")
-    if ppt is not None and (isinstance(ppt, bool) or not isinstance(ppt, (int, float)) or ppt <= 0):
-        raise ConfigError(f"srs.points_per_team must be a positive number, got {ppt!r}")
+    srs = cfg.get("srs")
+    if isinstance(srs, dict):  # the totals fit (roadmap item 2): numbers, never null
+        limits = {"total_prior_games": (0, None), "points_prior_games": (0, None), "points_per_team": (None, None),
+                  "total_season_regression": (0, 1)}
+        for key, (low, high) in limits.items():
+            value = srs.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ConfigError(f"srs.{key} must be a number, got {value!r}")
+            if (low is not None and value < low) or (high is not None and value > high) or (key == "points_per_team" and value <= 0):
+                raise ConfigError(f"srs.{key} is out of range: {value!r}")
     pre = cfg.get("preseason") or {}
     if pre:
         from .preseason import RETURNING_METRICS, TALENT_LAGS  # local import: preseason imports config's callers
@@ -124,18 +158,28 @@ def validate(cfg: dict) -> None:
         cov = pre.get("snapshot_min_coverage", 0.9)
         if isinstance(cov, bool) or not isinstance(cov, (int, float)) or not 0 < cov <= 1:
             raise ConfigError(f"preseason.snapshot_min_coverage must be between 0 and 1, got {cov!r}")
-    providers = (cfg.get("lines") or {}).get("extra_providers")
-    if providers is not None and (not isinstance(providers, list) or not all(isinstance(p, str) and p for p in providers)):
-        raise ConfigError(f"lines.extra_providers must be a list of provider names, got {providers!r}")
+    lines = cfg.get("lines")
+    if isinstance(lines, dict) and lines.get("extra_providers") != EXTRA_LINE_PROVIDERS:
+        raise ConfigError(
+            f"lines.extra_providers must be {EXTRA_LINE_PROVIDERS}, got {lines.get('extra_providers')!r}: the 2017-19 "
+            "benchmark uses TeamRankings closing spreads only, and a game without one has no line"
+        )
     bt = cfg.get("backtest")
     if bt:
         validate_seasons(bt)
 
 
-# The ground rules for which seasons are graded where (README, Roadmap). No override can bend them:
-# 2020 is never graded, every graded season sits in exactly one column, and decisions (tuning and
-# holdout) use backtest.oldest_season and later only.
+# The ground rules for which seasons are graded where (README, Roadmap). They're constants here, so
+# no --set, sweep or --config file can bend them:
+#   * 2020 is never graded;
+#   * decisions (tuning and holdout) use 2021 and later: oldest_season can be raised, never lowered
+#     below 2021, and extra data is pre-2021 only;
+#   * 2025 is the sealed holdout: graded only as the holdout, with --holdout;
+#   * every graded season sits in exactly one column.
 ALWAYS_NEVER_GRADED = (2020,)  # COVID season: 19 cross-tier games, half schedules
+MIN_DECISION_SEASON = 2021  # first season of the one-time transfer exception
+SEALED_HOLDOUT = (2025,)
+EXTRA_LINE_PROVIDERS = ["teamrankings"]  # the 2017-19 benchmark's line source (user decision, 2026-12-08)
 
 
 def season_list(bt: dict, key: str) -> list[int]:
@@ -153,6 +197,12 @@ def validate_seasons(bt: dict) -> None:
     if kept_out:
         raise ConfigError(f"backtest.never_grade must keep {kept_out}: the 2020 COVID season is never graded in any column")
     columns = {key: season_list(bt, key) for key in ("tune_seasons", "holdout_seasons", "extra_seasons")}
+    unsealed = sorted(set(SEALED_HOLDOUT) - set(columns["holdout_seasons"]))
+    if unsealed:
+        raise ConfigError(
+            f"backtest.holdout_seasons must keep {unsealed}: the holdout is sealed and is graded only with --holdout, "
+            "never as tuning or extra data"
+        )
     decision = columns["tune_seasons"] + columns["holdout_seasons"]
     extra = columns["extra_seasons"]
     banned = sorted({s for s in decision + extra if s in never})
@@ -161,6 +211,11 @@ def validate_seasons(bt: dict) -> None:
     oldest = bt.get("oldest_season")
     if isinstance(oldest, bool) or not isinstance(oldest, int):
         raise ConfigError(f"backtest.oldest_season must be a season year (the first season decisions may use), got {oldest!r}")
+    if oldest < MIN_DECISION_SEASON:
+        raise ConfigError(f"backtest.oldest_season can't be before {MIN_DECISION_SEASON}: decisions use {MIN_DECISION_SEASON} and later (raise it, never lower it)")
+    pre_floor = sorted(s for s in extra if s >= MIN_DECISION_SEASON)
+    if pre_floor:
+        raise ConfigError(f"backtest.extra_seasons {pre_floor} must be before {MIN_DECISION_SEASON}: extra data is pre-{MIN_DECISION_SEASON} only")
     too_old = sorted(s for s in decision if s < oldest)
     if too_old:
         raise ConfigError(

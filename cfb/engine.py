@@ -224,6 +224,8 @@ class Engine:
         snap = None
         for season in sorted(games_by_season):
             games = games_by_season[season]
+            if not games:  # a cache gap would otherwise reset every carried rating (Astra item 2 review)
+                raise ValueError(f"no {season} games in the cache: fetch them first (python -m cfb fetch --season {season})")
             self.start_season(season, fbs_teams(games))
             snap = self.snapshot()
             if season == record_season:

@@ -216,6 +216,8 @@ def holdout_warning(cfg: dict, holdout: list[int], new_looks: int) -> None:
 
 
 def cmd_backtest(args, cfg) -> int:
+    if args.sweep and args.sweep.strip().startswith("backtest."):
+        raise ConfigError("--sweep can't vary backtest.* settings: the graded seasons are read once per run. Run each value separately.")
     bt = cfg["backtest"]
     tune = [int(s) for s in bt["tune_seasons"]]  # config.validate_seasons keeps the columns disjoint
     holdout_cfg = [int(s) for s in bt["holdout_seasons"]]
@@ -277,8 +279,9 @@ def cmd_backtest(args, cfg) -> int:
         if extra:  # separate replay from extra_first; same model, rows labeled "extra"
             xcfg = extra_config(run_cfg, extra, extra_first)
             xroster, xnotes = roster_for(cache, range(extra_first, max(extra) + 1), xcfg)
-            xlines_cfg = {**run_cfg["lines"], "providers": list(run_cfg["lines"].get("extra_providers") or run_cfg["lines"]["providers"])}
-            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg), extra, [], xroster)
+            # the 2017-19 benchmark: TeamRankings closing spreads only (config-checked); a game without one has no line
+            xlines_cfg = {"providers": list(run_cfg["lines"]["extra_providers"]), "prefer": "closing"}
+            xrows = evaluation_rows(xcfg, extra_games, load_lines(cache, extra, xlines_cfg, fallback=False), extra, [], xroster)
             for row in xrows:
                 row["split"] = "extra"
             line_source = f"decisions: {line_source}; extra data: {source_summary(xrows)}"

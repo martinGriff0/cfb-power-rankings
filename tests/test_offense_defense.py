@@ -177,3 +177,11 @@ def test_total_settings_are_validated():
                      ("srs.total_season_regression", 1.5)):
         with pytest.raises(ConfigError, match=key.split(".")[1]):
             load_config(overrides={key: bad})
+
+
+def test_an_empty_season_is_refused_instead_of_resetting_ratings():
+    # Astra item 2 review: an empty middle season used to carry only the FCS pool forward, so the
+    # next season started every FBS team at the new-team prior.
+    league = make_blowout_league()
+    with pytest.raises(ValueError, match="no 2022 games in the cache"):
+        Engine(load_config(overrides=FIXTURE["config"])).run({2021: league[2021], 2022: [], 2023: league[2022]})

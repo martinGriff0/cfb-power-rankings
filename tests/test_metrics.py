@@ -93,6 +93,10 @@ def test_extra_data_never_borrows_or_invents_a_spread():
     bovada_only = [{"provider": "Bovada", "spread": -3.0, "spreadOpen": -2.5}, {"provider": "teamrankings", "spread": None, "spreadOpen": None}]
     assert pick_line(bovada_only, ["teamrankings"]) is None
     assert pick_line([{"provider": "teamrankings", "spread": -7.0}], ["teamrankings"]) == Line(7.0, "teamrankings", "closing")
+    # the benchmark takes closing spreads only: an opening-only entry is no line, not a stand-in
+    opening_only = [{"provider": "teamrankings", "spread": None, "spreadOpen": -3.0}]
+    assert pick_line(opening_only, ["teamrankings"], fallback=False) is None
+    assert pick_line(opening_only, ["teamrankings"]) == Line(3.0, "teamrankings", "opening")  # 2021+ keeps its fallback
     r = make_row(game(27, 20), model=10.0, srs=10.0, elo=10.0, line=None, split="extra")
     m = summarize([r], [3])
     assert (m["n"], m["n_lined"], m["line_mae"], m["ats"]) == (1, 0, None, "0-0-0")

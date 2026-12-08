@@ -61,16 +61,16 @@ preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = of
 
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2021-25 FBS game
-  extra_providers: [teamrankings] # pre-2021 extra data only (CFBD has no Bovada for 2017-18); a missing spread stays missing
-  prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing
+  extra_providers: [teamrankings] # fixed (code-checked): the 2017-19 benchmark uses TeamRankings closing spreads only; a game without one has no line
+  prefer: closing # closing = last line before kickoff (`spread`); 2021+ falls back to opening if missing, the extra data never does
 
 backtest:
-  oldest_season: 2021 # decisions (tuning choices, pass/fail rules) use only seasons from here on: 2021 = first year of the one-time transfer exception
+  oldest_season: 2021 # decisions (tuning choices, pass/fail rules) use only seasons from here on: 2021 = first year of the one-time transfer exception (can be raised, never lowered below 2021)
   extra_seasons: [2017, 2018, 2019] # pre-2021 robustness check, only with --extra: a separate "extra data" column, never used for decisions
   extra_warmup_from: 2016 # the extra-data replay starts here (warm-up only, never graded)
   never_grade: [2020] # never graded in any column (COVID season: 19 cross-tier games, half schedules)
   tune_seasons: [2023, 2024] # tune settings on these seasons
-  holdout_seasons: [2025] # final test: only evaluated with --holdout, reported separately
+  holdout_seasons: [2025] # final test: only evaluated with --holdout, reported separately; 2025 is sealed (code-checked: no --set, sweep or --config can remove it)
   holdout_warn_after: 3 # warn loudly once the holdout has been looked at more than this many times
   include_fcs_games: false # grade FBS-vs-FBS games only (FCS games still feed the ratings)
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from cfb.config import ConfigError, load_config
+from cfb.config import CONFIG_PATH, ConfigError, load_config
 
 
 def test_default_config_is_valid_and_grades_nothing_before_2021():
@@ -16,7 +16,7 @@ def test_decisions_never_use_seasons_before_the_oldest_season():
     with pytest.raises(ConfigError, match="oldest_season"):
         load_config(overrides={"backtest.tune_seasons": [2019, 2023]})
     with pytest.raises(ConfigError, match="oldest_season"):
-        load_config(overrides={"backtest.holdout_seasons": [2019]})
+        load_config(overrides={"backtest.holdout_seasons": [2019, 2025]})
 
 
 def test_2020_is_never_graded_in_any_column():
@@ -38,7 +38,7 @@ def test_season_rules_hold_under_any_override():
         load_config(overrides={"backtest.extra_seasons": [2019, 2023]})
     # Every graded season belongs to one column.
     with pytest.raises(ConfigError, match="both backtest.tune_seasons and backtest.holdout_seasons"):
-        load_config(overrides={"backtest.holdout_seasons": [2024]})
+        load_config(overrides={"backtest.holdout_seasons": [2024, 2025]})
     with pytest.raises(ConfigError, match="tune_seasons must be a list"):
         load_config(overrides={"backtest.tune_seasons": 2023})
 
@@ -87,3 +87,55 @@ def test_invalid_preseason_settings_are_refused():
 def test_unknown_keys_are_rejected():
     with pytest.raises(ConfigError, match="unknown config key"):
         load_config(overrides={"elo.K": 30})
+
+
+def test_the_2025_holdout_is_sealed_against_set_sweeps_and_config_files(tmp_path):
+    from cfb.__main__ import main
+
+    with pytest.raises(ConfigError, match=r"holdout_seasons must keep \[2025\]"):
+        load_config(overrides={"backtest.holdout_seasons": [], "backtest.tune_seasons": [2025]})
+    # a custom --config file can't unseal it either
+    text = CONFIG_PATH.read_text(encoding="utf-8")
+    custom = tmp_path / "custom.yaml"
+    custom.write_text(text.replace("holdout_seasons: [2025]", "holdout_seasons: []").replace("tune_seasons: [2023, 2024]", "tune_seasons: [2024, 2025]"), encoding="utf-8")
+    assert "holdout_seasons: []" in custom.read_text(encoding="utf-8")
+    with pytest.raises(ConfigError, match="holdout_seasons must keep"):
+        load_config(custom)
+    # sweeps of backtest.* settings are refused before anything runs (no data, no API)
+    assert main(["backtest", "--sweep", "backtest.oldest_season=2022,2023"]) == 2
+
+
+def test_the_decision_floor_can_rise_but_never_fall_below_2021():
+    with pytest.raises(ConfigError, match="can't be before 2021"):
+        load_config(overrides={"backtest.oldest_season": 2017, "backtest.extra_seasons": [], "backtest.tune_seasons": [2019, 2023]})
+    with pytest.raises(ConfigError, match="must be before 2021"):
+        load_config(overrides={"backtest.oldest_season": 2022, "backtest.tune_seasons": [2023, 2024], "backtest.extra_seasons": [2019, 2021]})
+    assert load_config(overrides={"backtest.oldest_season": 2022, "backtest.tune_seasons": [2023, 2024]})["backtest"]["oldest_season"] == 2022
+
+
+def test_the_benchmark_lines_are_teamrankings_closing_only():
+    for bad in (["Bovada"], [], None):
+        with pytest.raises(ConfigError, match="extra_providers"):
+            load_config(overrides={"lines.extra_providers": bad})
+
+
+def test_an_older_config_file_gets_the_newer_defaults(tmp_path):
+    from cfb.config import ADDED_DEFAULTS
+    from cfb.engine import Engine
+
+    lines = CONFIG_PATH.read_text(encoding="utf-8").splitlines()
+    added = [k.split(".")[1] + ":" for k in ADDED_DEFAULTS]
+    older = tmp_path / "older.yaml"
+    older.write_text("\n".join(line for line in lines if not line.strip().startswith(tuple(added))), encoding="utf-8")
+    cfg = load_config(older)
+    assert {k: cfg[k.split(".")[0]][k.split(".")[1]] for k in ADDED_DEFAULTS} == ADDED_DEFAULTS
+    Engine(cfg)  # used to raise KeyError: 'points_per_team'
+
+
+def test_null_and_non_finite_numbers_are_refused():
+    for key in ("srs.points_per_team", "srs.total_prior_games", "srs.points_prior_games", "srs.total_season_regression"):
+        for bad in (None, float("nan"), float("inf")):
+            with pytest.raises(ConfigError):
+                load_config(overrides={key: bad})
+    with pytest.raises(ConfigError, match="elo.k must be a finite number"):
+        load_config(overrides={"elo.k": float("nan")})
