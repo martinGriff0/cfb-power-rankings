@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Astra review prompts and verdicts stay local: docs/ is published by GitHub Pages
+docs/local/
+
 # Python
 __pycache__/
 *.py[cod]
