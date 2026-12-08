@@ -15,9 +15,14 @@ on:
         description: "Rewrite the rankings file for every week of the season"
         type: boolean
         default: false
+      rebuild_pages:
+        description: "Request a GitHub Pages rebuild even if nothing new was committed"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # to commit the updated data/output/docs files
+  pages: write # to request a Pages rebuild after the bot's push (see the last step)
 
 concurrency:
   group: update-rankings
@@ -53,6 +58,7 @@ jobs:
           python -m cfb update "${args[@]}"
 
       - name: Commit changed data and pages
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -63,3 +69,13 @@ jobs:
           fi
           git commit -m "Update rankings ($(date -u +%Y-%m-%d))"
           git push || (git pull --rebase && git push)
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub docs: "Commits pushed by a GitHub Actions workflow that uses the GITHUB_TOKEN do not
+      # trigger a GitHub Pages build." So the site is rebuilt explicitly after the bot's push.
+      - name: Rebuild GitHub Pages
+        if: steps.commit.outputs.pushed == 'true' || inputs.rebuild_pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '"Pages build requested, status " + .status'
