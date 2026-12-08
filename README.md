@@ -61,6 +61,7 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `preseason.talent_weight` (15), `preseason.talent_lag` (1 = previous season's composite),
   `preseason.returning_weight` (0), `preseason.require_pre_kickoff_snapshot`: roster-based preseason priors (roadmap item 1)
 - `lines.providers`, `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
+  `backtest.extra_seasons` / `extra_warmup_from` / `never_grade` (pre-2021 extra data; 2020 never),
   `report.*` (metric definitions)
 
 Try a value without editing the file with `--set key=value`, which is repeatable. Unknown keys are
@@ -75,6 +76,7 @@ python -m cfb runs                        # list runs
 python -m cfb compare r001 r031           # config diffs, metric changes, flipped games
 python -m cfb report                      # rebuild docs/backtest.html
 python -m cfb backtest --holdout --note "final check"   # rarely! see below
+python -m cfb backtest --extra --note "robustness"       # also grade pre-2021 extra data (never a decision)
 ```
 
 Every run gets an id (`r001`, ...) and appends one row to `experiments/log.csv`: timestamp, git
@@ -95,13 +97,14 @@ overall and when the model disagrees with the line by 3+, 7+ and 10+ points. The
 numbers appear as a baseline row in every report.
 
 **Avoid fooling yourself.**
-- Never grade a season before 2021 (`backtest.oldest_season`), the first season of the one-time
-  transfer exception. See the Roadmap ground rule.
+- Decisions use only 2021 and later (`backtest.oldest_season`), the first season of the one-time
+  transfer exception. Older seasons are extra data only (`--extra`): a separate column, never a
+  decision. 2020 is never graded. See the Roadmap ground rule.
 - Tune on 2023–2024 (`backtest.tune_seasons`). 2025 is the holdout, evaluated only with
   `--holdout`, reported in its own column, and counted. After 3 looks you get a loud warning.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
-  `compare` prints the paired MAE change with its standard error and says "likely real" or
-  "within noise".
+  `compare` prints the paired MAE change with a team-clustered 95% interval and says "likely real"
+  or "within noise" (or "inconclusive" when the clustered estimate is unusable).
 
 ### v1 results (tuning seasons 2023–2024, 1,590 FBS-vs-FBS games, Bovada closing lines)
 
@@ -125,9 +128,13 @@ once, it has 12.43 against v1's 12.75 and the line's 11.82.
 Mondays, August through January, and on demand (Actions tab, then Update rankings, then Run workflow,
 with optional season and backfill inputs). It installs dependencies, runs the tests, runs
 `python -m cfb update`, and commits changed `data/`, `output/` and `docs/` as `github-actions[bot]`.
+Each August, before the first kickoff, `update` also fetches the new season's schedule and saves a
+dated snapshot of that season's talent and returning-production numbers.
 
 - **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
 - **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.
+  GitHub doesn't rebuild Pages for pushes made with the workflow's own token, so after the bot pushes,
+  the workflow requests a Pages build itself. A manual run can force one with `rebuild_pages`.
 - GitHub turns off scheduled workflows after 60 days with no repository activity. If the Actions tab
   says the workflow is disabled when August comes around, click **Enable workflow**.
 - If you run `update` locally too, `git pull` first: CI commits to the same files.
@@ -149,11 +156,16 @@ tests/               SRS and Elo known answers, no-leak, fetch planning, grading
 
 v1 ships as is, and none of these require changing its design.
 
-**Ground rule for all testing:** spreads, totals and any new feature are tested only on the 2021
-season or later. 2021 was the first season of the NCAA's one-time transfer exception, so earlier
-seasons were played under different roster rules. `backtest.oldest_season` enforces this, and asking
-to grade an earlier season is an error. Seasons before 2021 are still loaded, but only to warm up the
-ratings going into 2021; they are never graded.
+**Ground rule for all testing** (revised 2026-12-08):
+- **Decisions use only 2021 and later.** Every tuning choice and every pass/fail rule uses only the
+  tuning seasons and the holdout. 2021 was the first season of the NCAA's one-time transfer exception,
+  so earlier seasons were played under different roster rules. `backtest.oldest_season` enforces this.
+- **Older seasons are extra data.** They're an opt-in robustness check: `--extra` grades
+  `backtest.extra_seasons` (now 2017–2019, warmed up from 2016) in a separate column, which never
+  feeds a decision.
+- **2020 is never graded** (`backtest.never_grade`): 19 cross-tier games and half schedules make it
+  unreliable.
+- **Watch the drift.** If 2022+ keeps pulling away from 2021, 2021 may need the same "older era" flag.
 
 In order:
 
@@ -179,8 +191,9 @@ In order:
 
    The line already prices this in, so the goal is closing the early-season gap, not beating the line.
 
-   **Status: built, switched off by default** (`preseason.*` in `config.yaml`; both weights at 0
-   reproduce v1 exactly). Tuned on 2021–2024 (runs r032–r048):
+   **Status: built, and switched on 2026-12-08** after the checks below (`preseason.*` in
+   `config.yaml`; with both weights at 0 it reproduces v1 exactly). Tuned on 2021–2024 (runs
+   r032–r048):
 
    | Tuning seasons 2021–24 | Priors off (r032) | Talent weight 15 (r039) |
    |---|---|---|
@@ -223,21 +236,39 @@ In order:
    - **Overall:** −0.342, which is 97% of the same-season gain; 95% interval −0.500 to −0.183.
    - **Every season better:** 2021 −0.34, 2022 −0.46, 2023 −0.31, 2024 −0.25.
    - **Weeks 1–6:** 13.61 → 12.83.
-   - **Same-season talent adds nothing beyond last season's:** +0.010, interval −0.016 to +0.035.
-     So the gain doesn't come from numbers revised after kickoff.
+   - **Lagged vs. same-season talent** (an extra comparison, outside the decision rule): lagged was
+     0.010 worse, with an interval of −0.016 to +0.035, so within noise. Comparing two inputs this
+     way doesn't say how much of either gain came from later revisions.
+   - **Wording correction** (second Astra review): the pre-registration's "can't contain information
+     about the season being predicted" is too strong. Last season's composite describes last season's
+     roster, which makes such information very unlikely, not impossible.
 
-   **Input evidence for the holdout.** The 2025 arm uses the 2024 composite. The cached 2024 values
-   match those published in August 2024, a year before the 2025 opener, for every team checked:
-   Alabama 1,018.28, Georgia 1,006.89, Clemson 924.63, and Ohio State third. The source is news
-   coverage of 247's release covering the top teams only, not 247's own page.
+   **Input evidence for the holdout.** The 2025 arm uses the 2024 composite. Dated August 2024 tables
+   match the cached values:
+   - all ten top-ten scores, Alabama 1,018.28 through Notre Dame 905.52 ([Clemson Insider, Aug 23,
+     2024](https://www.theclemsoninsider.com/2024/08/23/where-clemson-ranks-nationally-in-talent-level/),
+     checked by the guide);
+   - every SEC and Big Ten team's score and national rank, down to No. 63 Illinois
+     ([Louisiana Sports, Aug 22](https://www.louisianasports.net/2024/08/22/247sports-reveals-team-talent-composite/latest-stories/);
+     [UW Dawg Pound, Aug 23](https://www.uwdawgpound.com/2024/8/23/24226223/bigten-talent-comparison);
+     checked by Astra).
 
-   **2025 holdout check** (runs r051 vs r052, the only look, 2 of 3): **passed, so the prior was
-   switched on (`preseason.talent_weight` 15, `talent_lag` 1).**
+   That's about 40 of the 131 teams the holdout used: strong but partial evidence, since the full
+   ordering wasn't verified. The holdout's numerical pass and the provenance of its inputs are
+   separate questions.
+
+   **2025 holdout check** (runs r051 vs r052: one decision, using 2 of the 3 counted looks):
+   **passed, so the prior was switched on (`preseason.talent_weight` 15, `talent_lag` 1).**
    - **Overall:** 2025 MAE 12.75 → 12.43; paired change −0.314, 95% interval −0.558 to −0.069.
    - **Weeks 1–6:** 12.99 → 12.06. Weeks 7+ flat.
    - **ATS:** 49.6% → 50.6%, within noise.
    - **Watch:** predictions are now slightly too spread out (calibration slope 0.92 on 2021–24,
      where 1.0 is calibrated). Worth a look in a future tuning round on 2021–24 only.
+
+   **Extra data, pre-2021** (runs r053 vs r054; a robustness check, never a decision): on 2017–2019
+   (2,322 games) the prior also cut MAE from 13.38 to 13.04, the same −0.34 as on 2021–2024. So the
+   gain isn't special to the transfer-portal era. Bovada lines exist for only 318 of those games
+   (CFBD's 2017–18 data has no Bovada), so the comparison with the line is thin there.
 
    **Holdout pass rule** (fixed before any look): one run of the two frozen arms on 2025
    FBS-vs-FBS games. Turn the prior on only if the upper end of the 95% interval for the paired MAE

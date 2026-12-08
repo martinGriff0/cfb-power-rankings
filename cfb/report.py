@@ -21,6 +21,15 @@ OUT_PATH = ROOT / "docs" / "backtest.html"
 GAME_FIELDS = ("id", "season", "week", "type", "date", "home", "away", "neutral", "conf", "actual", "line", "split")
 
 
+# Settings that didn't exist in older runs, and what those runs effectively used: the preseason prior
+# was off before its weights existed, so a run without them ran with weight 0, not "as now".
+ABSENT_MEANS = {"preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0}
+
+
+def run_value(flat: dict, key: str):
+    return flat[key] if key in flat else ABSENT_MEANS.get(key)
+
+
 def build_payload() -> dict:
     cfg = load_config()
     current = flatten(cfg)
@@ -66,8 +75,10 @@ def build_payload() -> dict:
                 "lines": s["line_source"],
                 "games": s["games"],
                 "config": flat,
-                "diff": {  # settings added to config.yaml after a run aren't differences for it
-                    k: [flat[k], current[k]] for k in sorted(set(flat) & set(current)) if flat[k] != current[k]
+                "diff": {  # settings added after a run count only where we know what the run effectively used
+                    k: [run_value(flat, k), current[k]]
+                    for k in sorted(set(current) & (set(flat) | set(ABSENT_MEANS)))
+                    if run_value(flat, k) != current[k]
                 },
                 "line_diff": line_diff,
                 "metrics": s["metrics"],

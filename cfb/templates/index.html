@@ -191,9 +191,12 @@ function init() {
   if (pre && pre.talent_weight) {
     const ex = pre.talent_exclude || [];
     items.splice(1, 0, ['Preseason', ': each team starts the season at last season\'s rating, pulled toward a level set by its roster talent instead of toward average. ' +
-      'Talent is the 247Sports team talent composite from ' + (pre.talent_lag ? 'the previous season' : 'this season') + ', as the team\'s standing among FBS teams' +
-      (ex.length ? '; ' + ex.join(', ') + ' count as average, because recruiting ratings barely cover their rosters' : '') +
-      '. Added in December 2026 after it improved predictions in every backtest season (2021–2024) and in a one-time check on the 2025 season.']);
+      'Talent is the 247Sports team talent composite from ' + (pre.talent_lag ? 'the previous season' : 'this season') + ', as the team\'s standing among FBS teams; ' +
+      'one standard deviation above average sets a target ' + Math.round(pre.talent_weight) + ' points above an average team. ' +
+      'Teams without a talent number count as average' + (ex.length ? ' (including ' + ex.join(', ') + ', because recruiting ratings barely cover academy rosters)' : '') +
+      ', and teams new to FBS start from the standard new-team rating. ' +
+      'Added in December 2026 after it improved predictions in every backtest season (2021–2024) and in a one-time check on the 2025 season; ' +
+      'the 2026 weeks shown were re-rated with the current model when it was added, which also widened the rating scale.']);
   }
   const ul = $('#explain');
   for (const [b, t] of items) ul.append(el('li', {}, el('strong', { text: b }), t));
