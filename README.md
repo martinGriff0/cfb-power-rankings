@@ -57,6 +57,7 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `model.blend.srs` / `model.blend.elo`: blend weights (normalized to sum to 1)
 - `srs.mov_cap`, `srs.hfa`, `srs.fit_hfa`, `srs.prior_games`, `srs.season_regression`
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
+- `preseason.talent_weight`, `preseason.returning_weight`: roster-based preseason priors (roadmap item 1; 0 = off)
 - `lines.providers`, `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
   `report.*` (metric definitions)
 
@@ -171,6 +172,19 @@ In order:
    - It costs one call per season per source, about 12 calls for 2021–2026.
 
    The line already prices this in, so the goal is closing the early-season gap, not beating the line.
+
+   **Status: built, switched off by default** (`preseason.*` in `config.yaml`; both weights at 0
+   reproduce v1 exactly). Tuned on 2021–2024 (runs r032–r048):
+
+   | Tuning seasons 2021–24 | Priors off (r032) | Talent weight 15 (r039) |
+   |---|---|---|
+   | MAE, all games | 13.16 | 12.81 (−0.35 ± 0.07, likely real) |
+   | MAE by season, 2021 / 22 / 23 / 24 | 13.41 / 13.01 / 13.12 / 13.10 | 13.11 / 12.51 / 12.80 / 12.81 |
+   | MAE, weeks 1–6 | 13.61 | 12.82 |
+   | ATS | 49.2% | 48.4% (within noise) |
+
+   Returning production added nothing on top of talent, whether measured by `usage` or `percentPPA`,
+   so its weight stays at 0. Next: a one-time check on the 2025 holdout, then turning it on.
 2. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
    fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
    so with equal prior weights on offense and defense the overall rating and ranking don't change.
