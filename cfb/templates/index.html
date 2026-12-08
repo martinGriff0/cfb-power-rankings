@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College football power rankings</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --text: #191919; --text-2: #666666;
+    --grid: #e7e7e7; --border: rgba(11, 11, 11, 0.10); --accent: #257de0;
+    --good: #006c10; --bad: #c62f30; --wash: rgba(37, 125, 224, 0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --text: #efefef; --text-2: #9c9c9c;
+      --grid: #303030; --border: rgba(255, 255, 255, 0.10); --accent: #338ced;
+      --good: #53c556; --bad: #f07070; --wash: rgba(51, 140, 237, 0.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 16px; margin: 0 0 6px; font-weight: 650; }
+  a { color: var(--accent); }
+  .sub { color: var(--text-2); font-size: 13.5px; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 10px; margin: 16px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 10px; font-size: 13.5px; color: var(--text-2); }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+  th { color: var(--text-2); font-size: 12px; font-weight: 600; }
+  tbody tr:hover { background: var(--wash); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .team { font-weight: 600; }
+  .conf { display: block; color: var(--text-2); font-size: 12px; font-weight: 400; }
+  .muted { color: var(--text-2); }
+  .up { color: var(--good); }
+  .down { color: var(--bad); }
+  .parts { display: none; }
+  table.show-parts .parts { display: table-cell; }
+  .hint { color: var(--text-2); font-size: 12.5px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  footer { color: var(--text-2); font-size: 12px; padding-bottom: 36px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">College football power rankings</h1>
+  <p class="sub" id="subtitle"></p>
+</header>
+<main>
+  <section class="card">
+    <div class="controls">
+      <label><input type="checkbox" id="show-all"> <span id="show-all-label">Show all FBS teams</span></label>
+      <label><input type="checkbox" id="show-parts"> Show the SRS and Elo parts</label>
+    </div>
+    <div class="table-wrap"><table id="rankings"></table></div>
+  </section>
+  <section class="card">
+    <h2>How to read this</h2>
+    <ul id="explain"></ul>
+    <p><a href="backtest.html">Backtest report &rarr;</a> how well these ratings predicted past games, compared with the betting line.</p>
+  </section>
+</main>
+<footer>Game data from CollegeFootballData.com. Updated automatically on Sunday and Monday mornings during the season.</footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+'use strict';
+const R = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+const signed = (x, d) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+const pct = x => Math.round(100 * x) + '%';
+
+function change(row) {
+  if (row.rank_change == null) return el('span', { class: 'muted', text: '–' });
+  if (row.rank_change === 0) return el('span', { class: 'muted', text: '–', title: 'no change' });
+  const up = row.rank_change > 0;
+  return el('span', { class: up ? 'up' : 'down', title: 'was #' + row.prev_rank }, (up ? '▲ ' : '▼ ') + Math.abs(row.rank_change));
+}
+
+function render() {
+  const showAll = $('#show-all').checked;
+  const rows = showAll ? R.teams : R.teams.slice(0, 25);
+  const table = $('#rankings'); table.textContent = '';
+  table.className = $('#show-parts').checked ? 'show-parts' : '';
+  const prevLabel = R.week === 1 ? 'preseason' : 'last week';
+  const head = el('tr', {},
+    el('th', { class: 'num', text: '#' }), el('th', { text: 'Team' }), el('th', { class: 'num', text: 'Record' }),
+    el('th', { class: 'num', text: 'Rating' }), el('th', { class: 'num parts', text: 'SRS' }), el('th', { class: 'num parts', text: 'Elo (pts)' }),
+    el('th', { class: 'num', text: 'Change' }), el('th', { class: 'num', text: 'SOS' }), el('th', { class: 'num', text: 'SOS rank' }));
+  head.children[6].title = 'Rank change since ' + prevLabel;
+  table.append(el('thead', {}, head));
+  const body = el('tbody');
+  for (const r of rows) {
+    body.append(el('tr', {},
+      el('td', { class: 'num', text: r.rank }),
+      el('td', {}, el('span', { class: 'team', text: r.team }), el('span', { class: 'conf', text: r.conference })),
+      el('td', { class: 'num', text: r.record }),
+      el('td', { class: 'num' }, el('strong', { text: signed(r.rating, 1) })),
+      el('td', { class: 'num parts muted', text: signed(r.srs, 1) }),
+      el('td', { class: 'num parts muted', text: signed(r.elo_points, 1) }),
+      el('td', { class: 'num' }, change(r)),
+      el('td', { class: 'num', text: signed(r.sos, 1) }),
+      el('td', { class: 'num muted', text: r.sos_rank == null ? '–' : r.sos_rank })));
+  }
+  table.append(body);
+}
+
+function init() {
+  const through = R.games_through ? ' · games through ' + R.games_through : '';
+  $('#title').textContent = 'College football power rankings: ' + R.season + ', ' + (R.week_label === 'Preseason' ? 'preseason' : 'after ' + R.week_label.toLowerCase().replace('postseason', 'the postseason'));
+  $('#subtitle').textContent = R.fbs_teams + ' FBS teams · ' + R.games_played + ' games played' + through + ' · updated ' + R.generated_at.slice(0, 10);
+  $('#show-all-label').textContent = 'Show all ' + R.fbs_teams + ' FBS teams';
+  const m = R.model;
+  const items = [
+    ['Rating', ': points better than an average FBS team on a neutral field. A blend of two models: SRS (' + pct(m.blend.srs) + '), a least-squares fit of capped scoring margins, and Elo (' + pct(m.blend.elo) + '), which updates after every game. The gap between two ratings is the predicted margin on a neutral field; add about ' + m.home_field.toFixed(1) + ' points for the home team.'],
+    ['Change', ': rank movement since ' + (R.week <= 1 ? 'the preseason ratings' : 'last week') + '. ▲ moved up, ▼ moved down.'],
+    ['SOS', ': strength of schedule, the average current rating of opponents played so far (non-FBS opponents share one rating, ' + signed(m.fcs_rating, 1) + '). SOS rank 1 = toughest schedule.'],
+    ['Record', ': all games played, including against non-FBS opponents. Ratings are predictive, not a résumé: a team can be ranked above one with a better record.'],
+  ];
+  const ul = $('#explain');
+  for (const [b, t] of items) ul.append(el('li', {}, el('strong', { text: b }), t));
+  $('#show-all').addEventListener('change', render);
+  $('#show-parts').addEventListener('change', render);
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 """Command line entry point:  python -m cfb <command> [options]
 
 Commands
+  update     fetch new results, rate every team, write output/ and docs/index.html (what CI runs)
   fetch      fetch and cache raw data (games, optionally betting lines) for seasons
   backtest   walk-forward backtest vs. results and the betting line; logs an experiment run
   compare    compare two experiment runs (config diffs, metric changes, flipped games)
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import sys
 import time
 
@@ -20,6 +22,7 @@ from .backtest import evaluation_rows
 from .cache import Fetcher, RawCache
 from .config import ROOT, ConfigError, load_config, parse_overrides, set_dotted, validate
 from .data import load_games, season_summary
+from .engine import Engine
 from .experiments import (
     LOG_PATH,
     append_log,
@@ -34,7 +37,11 @@ from .experiments import (
 )
 from .lines import load_lines, source_summary
 from .metrics import breakdown_table, compute, num, overview_table, pct, seasons_label
+from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
+from .site import render_rankings_page
 from .timeutil import current_season, iso, utcnow
+
+OUTPUT_DIR = ROOT / "output"
 
 
 def make_cache(cfg: dict) -> RawCache:
@@ -50,6 +57,55 @@ def finish_api(client: CFBDClient, command: str) -> None:
     print(client.summary())
     if client.calls:
         log_calls(client, command)
+
+
+# ---- update ----------------------------------------------------------------------------------
+def cmd_update(args, cfg) -> int:
+    now = utcnow()
+    season = args.season or current_season(now)
+    first = int(cfg["seasons"]["first"])
+    if season < first:
+        raise ConfigError(f"season {season} is before seasons.first ({first})")
+    cache, client = make_cache(cfg), make_client(cfg)
+    fetcher = Fetcher(cache, client, cfg["data"], now=now, verbose=False)
+    print(f"Updating {season} (history from {first}):")
+    try:
+        for year in range(first, season + 1):
+            fetcher.ensure("games", year)
+    finally:
+        finish_api(client, f"update {season}")
+
+    games = load_games(cache, range(first, season + 1))
+    _, timeline = Engine(cfg).run(games, record_season=season)
+    season_games = games.get(season, [])
+    last_regular = last_regular_week(season_games)
+    played_weeks = sorted({display_week(g, last_regular) for g in season_games if g.played})
+    latest = played_weeks[-1] if played_weeks else 0
+    if args.week is not None and args.week not in played_weeks + [0]:
+        raise ConfigError(f"no completed games in week {args.week} of {season} (weeks with results: {played_weeks})")
+    weeks = played_weeks if args.backfill else [args.week if args.week is not None else latest]
+
+    stamp = iso(now)
+    written = []
+    for week in weeks:
+        data = build_rankings(season, week, timeline, season_games, stamp)
+        if write_json_if_changed(OUTPUT_DIR / f"rankings_{season}_week{week}.json", data):
+            written.append(f"rankings_{season}_week{week}.json")
+    newest = build_rankings(season, max(weeks), timeline, season_games, stamp)
+    if write_json_if_changed(OUTPUT_DIR / "latest.json", newest):
+        written.append("latest.json")
+    with open(OUTPUT_DIR / "latest.json", encoding="utf-8") as fh:  # keeps the old timestamp if unchanged
+        page_changed = render_rankings_page(json.load(fh))
+
+    print(f"\n{season} {newest['week_label']} rankings ({newest['games_played']} games through {newest['games_through']}):")
+    print(f"{'#':>3}  {'team':24} {'record':>7} {'rating':>7} {'change':>7} {'SOS':>6} {'SOS#':>5}")
+    for row in newest["teams"][:25]:
+        chg = "-" if not row["rank_change"] else f"{row['rank_change']:+d}"
+        sos = "-" if row["sos"] is None else f"{row['sos']:+.1f}"
+        print(f"{row['rank']:>3}  {row['team']:24} {row['record']:>7} {row['rating']:>+7.1f} {chg:>7} {sos:>6} {row['sos_rank'] or '-':>5}")
+    print(f"\nWrote: {', '.join(written) if written else 'nothing (no changes)'}"
+          f"{'; docs/index.html' if page_changed else ''}")
+    return 0
 
 
 # ---- fetch -----------------------------------------------------------------------------------
@@ -228,6 +284,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     def add_set(p):
         p.add_argument("--set", action="append", metavar="KEY=VALUE", help="override a config value, e.g. elo.k=30 (repeatable)")
+
+    p = sub.add_parser("update", help="fetch new results and write rankings + docs/index.html")
+    p.add_argument("--season", type=int, help="season to rank (default: current season)")
+    p.add_argument("--week", type=int, help="rank as of this week (default: latest week with results)")
+    p.add_argument("--backfill", action="store_true", help="write a rankings file for every week of the season")
+    add_set(p)
+    p.set_defaults(func=cmd_update)
 
     p = sub.add_parser("fetch", help="fetch and cache raw data")
     p.add_argument("--season", type=int, nargs="+", help="season(s); default: current season")
