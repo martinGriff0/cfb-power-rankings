@@ -189,9 +189,33 @@ In order:
    **Astra review (2026-12-08): accepted as is, with follow-ups.** The cached 2025 talent numbers
    differ from 247's Aug 26 release (Georgia and Alabama were revised; the first game was Aug 23),
    and week 1 carries half the gain. So the holdout check waits until the talent inputs are shown to
-   be known before kickoff. Next: test lagged talent (each season uses the previous season's
-   composite, which is pre-kickoff by construction), fix the issues found, and fix the holdout pass
+   be known before kickoff. Next: test lagged talent, fix the issues found, and fix the holdout pass
    rule before spending any looks.
+
+   **Pre-registered lagged-talent test** (written 2026-12-08, before it was run):
+   - **Arms:** v1 (both weights 0) against `talent_weight` 15 with `talent_lag` 1. Season Y uses
+     season Y−1's composite; the 2020 composite serves only as the input to 2021. `returning_weight`
+     stays 0 and everything else stays at its default.
+   - **Data:** tuning seasons 2021–2024, the same FBS-vs-FBS games in both arms. The 2025 holdout
+     stays sealed.
+   - **Reported:** the paired MAE change (lagged arm minus v1) overall with a team-clustered 95%
+     interval, in each season, and in weeks 1–6.
+   - **"Most of the gain survives"** means all three hold: the overall change is at most −0.176
+     (half the same-season −0.352); the 95% interval is entirely below zero; MAE improves in each of
+     the four seasons.
+   - **If it passes:** prior-year talent carries real predictive value. It describes the previous
+     season's roster, so it can't contain information about the season being predicted. Before the
+     holdout look there must also be evidence that the cached numbers match what was published
+     before kickoff.
+   - **If it improves every season, with the interval below zero, but keeps less than half:** it's
+     a weaker candidate. I report it and we decide together before any holdout look.
+   - **Otherwise:** stop. The weights stay at 0, and from 2027 a talent snapshot is saved before each
+     season's first kickoff, so same-season talent can be tested honestly.
+
+   **Holdout pass rule** (fixed before any look): one run of the two frozen arms on 2025
+   FBS-vs-FBS games. Turn the prior on only if the upper end of the 95% interval for the paired MAE
+   change (mean ± 1.96 × team-clustered standard error) is below zero. Anything else is
+   inconclusive or a fail: the default stays 0, and 2025 results are never used to choose settings.
 2. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
    fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
    so with equal prior weights on offense and defense the overall rating and ranking don't change.
