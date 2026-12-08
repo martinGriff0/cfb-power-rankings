@@ -1,0 +1,136 @@
+# College football power rankings
+
+A self-updating FBS power rating: a blend of an **SRS / Massey** least-squares rating and an
+**Elo** rating, rebuilt from game results every Sunday and Monday morning during the season by
+GitHub Actions, and published as a static page with GitHub Pages.
+
+- Rankings: `docs/index.html`, served at https://martingriff0.github.io/cfb-power-rankings/ once Pages is on
+- Backtest report: `docs/backtest.html` (experiment log, error by week, predicted vs. actual, run comparison)
+
+## How it works
+
+| Piece | What it does |
+|---|---|
+| Data | [CollegeFootballData.com](https://collegefootballdata.com) API v2. Every game with at least one FBS team. Non-FBS opponents share one "FCS" pseudo-team rating and are never ranked. |
+| Cache | Raw API records in `data/raw/<kind>/<year>/<seasonType>_wNN.json`. A season is fetched with **one** call. After that, only weeks with a game that has kicked off and isn't final are fetched again. Every call is counted and logged to `data/api_calls.csv`. |
+| SRS | Least squares on margins capped at `srs.mov_cap`, with a home-field term (fitted, or fixed). A light prior (last season's rating, regressed) keeps week-1 ratings sane. |
+| Elo | 538-style margin-of-victory multiplier, home-field advantage, regression to the mean between seasons. |
+| Blend | Final rating = weighted average of the two, in points vs. an average FBS team on a neutral field. |
+| Walk-forward | Seasons from `seasons.first` (2019) onward are replayed week by week. Each game is predicted only from games in earlier weeks (postseason: earlier days). `tests/test_no_leak.py` proves it. |
+
+## Setup
+
+Python 3.11+.
+
+```powershell
+git clone https://github.com/martinGriff0/cfb-power-rankings.git
+cd cfb-power-rankings
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env            # macOS/Linux: cp .env.example .env
+```
+
+Put your key in `.env` (`CFBD_API_KEY=...`). `.env` is gitignored, so never commit the key.
+Commands that only need cached data run without a key.
+
+## Running locally
+
+```powershell
+python -m cfb update                   # fetch what's new, rank, write output/ and docs/index.html
+python -m cfb update --backfill        # write a rankings file for every week of the season
+python -m cfb update --season 2025 --week 10
+python -m cfb fetch --season 2026 --dry-run   # show what would be fetched, without calling the API
+python -m pytest                       # unit tests
+```
+
+Outputs: `output/rankings_<year>_week<N>.json` (one per week; the postseason is week
+last-regular-week+1, labeled "Postseason") and `output/latest.json`.
+
+**API budget.** The free tier allows 1,000 calls per month. A full backfill of 2019–2026 took 11 calls.
+An in-season update run usually makes 0–2. `data.max_calls_per_run` (40) is a hard stop in case of bugs.
+
+## Tuning the model (`config.yaml`)
+
+Every tunable lives in `config.yaml`, with a comment on each:
+
+- `model.blend.srs` / `model.blend.elo`: blend weights (normalized to sum to 1)
+- `srs.mov_cap`, `srs.hfa`, `srs.fit_hfa`, `srs.prior_games`, `srs.season_regression`
+- `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
+- `lines.providers`, `backtest.tune_seasons`, `backtest.holdout_seasons`, `report.*` (metric definitions)
+
+Try a value without editing the file with `--set key=value`, which is repeatable. Unknown keys are
+rejected, so a typo can't silently do nothing.
+
+## Backtesting and experiments
+
+```powershell
+python -m cfb backtest --note "HFA 2.5 -> 3.0" --set srs.hfa=3.0
+python -m cfb backtest --sweep elo.k=20,25,30,35 --note "K sweep"    # or elo.k=15:35:5
+python -m cfb runs                        # list runs
+python -m cfb compare r001 r031           # config diffs, metric changes, flipped games
+python -m cfb report                      # rebuild docs/backtest.html
+python -m cfb backtest --holdout --note "final check"   # rarely! see below
+```
+
+Every run gets an id (`r001`, ...) and appends one row to `experiments/log.csv`: timestamp, git
+commit (with `-dirty` if code or config had uncommitted changes), your note, the full config, and
+all metrics. Its per-game file is in `experiments/runs/<id>/games.csv`, with one row per game:
+
+| Column | Meaning |
+|---|---|
+| `model_margin`, `srs_margin`, `elo_margin` | Predicted home margin (home minus away) |
+| `line_margin`, `line_provider`, `line_kind` | The betting line's predicted home margin (`-spread`). Provider is Bovada first. Kind is closing or opening. |
+| `actual_margin`, `model_error`, `line_error` | Result, and each prediction's error (prediction minus actual) |
+| `model_pick`, `model_su`, `line_su` | Straight-up pick and whether it was right (1/0), for the model and for the line's favorite |
+| `edge`, `ats_pick`, `ats_result` | Model minus line, the side the model takes against the spread, and W/L/P |
+
+**Metrics** (overall and by season, weeks 1–6 vs. 7+ vs. postseason, conference vs. non-conference,
+and line size): model MAE vs. the line's MAE on the same games, straight-up %, and ATS W-L-push
+overall and when the model disagrees with the line by 3+, 7+ and 10+ points. The line's own
+numbers appear as a baseline row in every report.
+
+**Avoid fooling yourself.**
+- Tune on 2023–2024 (`backtest.tune_seasons`). 2025 is the holdout, evaluated only with
+  `--holdout`, reported in its own column, and counted. After 3 looks you get a loud warning.
+- Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
+  `compare` prints the paired MAE change with its standard error and says "likely real" or
+  "within noise".
+
+### v1 results (tuning seasons 2023–2024, 1,590 FBS-vs-FBS games, Bovada closing lines)
+
+| | MAE | Straight-up | ATS |
+|---|---|---|---|
+| Model (run r031) | 13.11 | 70.8% | 49.4% (767-786-35) |
+| Betting line (baseline) | **12.08** | **72.3%** | – |
+
+The line is about 1 point of MAE better. That's expected for a results-only model: the line also
+knows injuries, quarterback changes and roster turnover. The biggest gaps are in weeks 1–6 and in
+non-conference games, so better preseason priors are the obvious next step. Runs r002–r030 are the
+sweeps that set the v1 defaults. The holdout has not been looked at.
+
+## Automation (GitHub Actions + Pages)
+
+`.github/workflows/update-rankings.yml` runs at 13:00 UTC (9 AM EDT / 8 AM EST) on Sundays and
+Mondays, August through January, and on demand (Actions tab, then Update rankings, then Run workflow,
+with optional season and backfill inputs). It installs dependencies, runs the tests, runs
+`python -m cfb update`, and commits changed `data/`, `output/` and `docs/` as `github-actions[bot]`.
+
+- **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
+- **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.
+- GitHub turns off scheduled workflows after 60 days with no repository activity. If the Actions tab
+  says the workflow is disabled when August comes around, click **Enable workflow**.
+- If you run `update` locally too, `git pull` first: CI commits to the same files.
+
+## Layout
+
+```
+cfb/                 package: api, cache, data, models/{srs,elo}, engine, rankings,
+                     backtest, metrics, experiments, report, site, templates/
+config.yaml          every tunable
+data/raw/            cached API responses (committed)
+output/              rankings JSON
+experiments/         log.csv + runs/<id>/
+docs/                index.html (rankings), backtest.html (report), served by Pages
+tests/               SRS and Elo known answers, no-leak, fetch planning, grading, rankings
+```
