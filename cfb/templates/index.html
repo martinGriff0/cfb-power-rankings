@@ -117,6 +117,10 @@ const COLUMNS = [
     cell: r => el('strong', { text: signed(r.rating, 1) }) },
   { key: 'srs', label: 'SRS', num: true, parts: true, muted: true, first: 'desc', value: r => r.srs, cell: r => signed(r.srs, 1) },
   { key: 'elo', label: 'Elo (pts)', num: true, parts: true, muted: true, first: 'desc', value: r => r.elo_points, cell: r => signed(r.elo_points, 1) },
+  { key: 'offense', label: 'Offense', num: true, first: 'desc', title: 'Sort by offense (points above an average FBS offense)',
+    value: r => r.offense, cell: r => el('span', { title: r.offense_rank ? 'No. ' + r.offense_rank + ' offense' : null, text: signed(r.offense, 1) }) },
+  { key: 'defense', label: 'Defense', num: true, first: 'desc', title: 'Sort by defense (points fewer allowed than an average FBS defense)',
+    value: r => r.defense, cell: r => el('span', { title: r.defense_rank ? 'No. ' + r.defense_rank + ' defense' : null, text: signed(r.defense, 1) }) },
   { key: 'change', label: 'Change', num: true, first: 'desc', title: () => 'Sort by rank change since ' + (R.week <= 1 ? 'the preseason' : 'last week'),
     value: r => r.rank_change, cell: r => change(r) },
   { key: 'sos', label: 'SOS', num: true, first: 'desc', title: 'Sort by strength of schedule (higher = tougher)', value: r => r.sos, cell: r => signed(r.sos, 1) },
@@ -187,6 +191,12 @@ function init() {
     ['SOS', ': strength of schedule, the average current rating of opponents played so far (non-FBS opponents share one rating, ' + signed(m.fcs_rating, 1) + '). SOS rank 1 = toughest schedule.'],
     ['Record', ': all games played, including against non-FBS opponents. Ratings are predictive, not a résumé: a team can be ranked above one with a better record.'],
   ];
+  if (R.teams.length && R.teams[0].offense != null) {
+    items.splice(1, 0, ['Offense / Defense', ': the SRS part of the rating split into scoring and stopping, adjusted for opponents. ' +
+      'Offense: points more than an average FBS offense would score against the same defenses. Defense: points fewer than an average FBS defense would allow against the same offenses. ' +
+      'Offense + Defense = the SRS part (tick “Show the SRS and Elo parts”). An average FBS offense scores about ' + m.points_per_team.toFixed(1) + ' points against an average FBS defense. ' +
+      'Both come from final scores, so defense also absorbs return and defensive touchdowns. Margins are capped at 28 points but totals aren\'t, so a blowout\'s points beyond the cap count half toward each side: a 70–0 win counts like 49–21.']);
+  }
   const pre = m.preseason;
   if (pre && pre.talent_weight) {
     const ex = pre.talent_exclude || [];

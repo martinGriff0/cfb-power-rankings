@@ -13,6 +13,12 @@ Solved with numpy's least squares. Options:
 
 Ratings are always shifted so the anchor teams average 0: a rating is "points better than an
 average FBS team on a neutral field".
+
+Offense and defense (roadmap item 2) come from a second, separate fit of game totals
+(``solve_totals``). Fitting each team's points is the same as fitting margin and total with equal
+weight, and the two halves share no unknowns. So the margin half stays exactly this fit (capped
+margins), and offense = (rating + total effect) / 2, defense = (rating - total effect) / 2. That
+makes offense + defense = rating, and every margin, spread and ranking unchanged.
 """
 
 from __future__ import annotations
@@ -29,6 +35,7 @@ class SRSGame:
     away: str
     margin: float  # home points - away points
     neutral: bool
+    total: float | None = None  # home points + away points (the total fit only; the margin fit ignores it)
 
 
 @dataclass
@@ -111,3 +118,82 @@ def solve_srs(
     ratings = solution[:n] - np.mean([solution[idx[t]] for t in anchor_teams])
     fitted_hfa = float(solution[n]) if fit_hfa else float(hfa)
     return SRSResult({t: float(ratings[idx[t]]) for t in teams}, fitted_hfa)
+
+
+@dataclass
+class TotalsResult:
+    effects: dict[str, float]  # points a team adds to a game's total vs. an average FBS team
+    points: float  # points per team in a game between two average FBS teams
+
+    def predict(self, home: str, away: str) -> float:
+        return 2.0 * self.points + self.effects.get(home, 0.0) + self.effects.get(away, 0.0)
+
+
+def solve_totals(
+    games: Iterable[SRSGame],
+    *,
+    points: float,
+    points_prior_weight: float = 0.0,
+    prior: Mapping[str, float] | None = None,
+    prior_weight: float = 0.0,
+    anchor: Iterable[str] | None = None,
+) -> TotalsResult:
+    """The total half of the points model (roadmap item 2). For every game:
+
+        total = 2 * points + effect_home + effect_away + noise
+
+    a least-squares fit of the ACTUAL totals (no cap: the margin cap lives in the margin half). No
+    home-field term: home field moves points from one side to the other, not the total.
+      * ``points``: the league's points per team, pulled toward the given value by
+        ``points_prior_weight`` pseudo-games (with no games at all it is that value);
+      * ``prior`` + ``prior_weight``: each team's effect is pulled toward its prior by
+        ``prior_weight`` pseudo-games, exactly like the margin fit's prior. With ``prior_weight = 0``
+        the anchor teams' effects are constrained to sum to zero instead.
+    Effects are shifted so the anchor (FBS) teams average 0 and ``points`` absorbs the shift, so no
+    predicted total changes."""
+    games = [g for g in games if g.total is not None]
+    prior = dict(prior or {})
+    use_prior = prior_weight > 0
+    teams = sorted({g.home for g in games} | {g.away for g in games} | (set(prior) if use_prior else set()))
+    if not teams:
+        return TotalsResult({}, float(points))
+    idx = {t: i for i, t in enumerate(teams)}
+    n = len(teams)
+
+    rows: list[np.ndarray] = []
+    targets: list[float] = []
+    for g in games:
+        row = np.zeros(n + 1)
+        row[idx[g.home]] += 1.0
+        row[idx[g.away]] += 1.0
+        row[n] = 2.0
+        rows.append(row)
+        targets.append(float(g.total))
+
+    anchor_set = set(anchor) if anchor is not None else set(teams)
+    anchor_teams = [t for t in teams if t in anchor_set] or teams
+
+    if use_prior:
+        w = np.sqrt(prior_weight)
+        for t in teams:
+            row = np.zeros(n + 1)
+            row[idx[t]] = w
+            rows.append(row)
+            targets.append(w * prior.get(t, 0.0))
+    else:
+        row = np.zeros(n + 1)
+        for t in anchor_teams:
+            row[idx[t]] = 1.0
+        rows.append(row)
+        targets.append(0.0)
+
+    weight = points_prior_weight if games else max(points_prior_weight, 1.0)  # no games: the prior decides
+    if weight > 0:
+        row = np.zeros(n + 1)
+        row[n] = 2.0 * np.sqrt(weight)  # a pseudo-game's total counts 2 * points
+        rows.append(row)
+        targets.append(2.0 * np.sqrt(weight) * points)
+
+    solution, *_ = np.linalg.lstsq(np.vstack(rows), np.asarray(targets), rcond=None)
+    shift = float(np.mean([solution[idx[t]] for t in anchor_teams]))
+    return TotalsResult({t: float(solution[idx[t]]) - shift for t in teams}, float(solution[n]) + shift)

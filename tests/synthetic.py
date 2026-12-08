@@ -67,6 +67,16 @@ def make_league(seed: int = 7, seasons=(2021, 2022)) -> dict[int, list[Game]]:
     return {s: [g for g in games if g.season == s] for s in seasons}
 
 
+def make_blowout_league() -> dict[int, list[Game]]:
+    """``make_league()`` plus two blowouts far past the 28-point margin cap: a 70-0 home win in
+    2021 week 3 and a 3-66 road win in 2022 week 2 (the first FBS-vs-FBS game of each week)."""
+    league = make_league()
+    for season, week, score in ((2021, 3, (70, 0)), (2022, 2, (3, 66))):
+        target = next(g for g in league[season] if g.week == week and g.season_type == "regular" and g.fbs_vs_fbs)
+        league[season] = [replace(g, home_points=score[0], away_points=score[1]) if g is target else g for g in league[season]]
+    return league
+
+
 def scramble_from(league: dict[int, list[Game]], cutoff_slate: tuple, seed: int = 99) -> dict[int, list[Game]]:
     """Copy of ``league`` where every game at or after ``cutoff_slate`` gets a random new score."""
     rng = random.Random(seed)

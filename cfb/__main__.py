@@ -166,11 +166,12 @@ def cmd_update(args, cfg) -> int:
         page_changed = render_rankings_page(json.load(fh))
 
     print(f"\n{season} {newest['week_label']} rankings ({newest['games_played']} games through {newest['games_through']}):")
-    print(f"{'#':>3}  {'team':24} {'record':>7} {'rating':>7} {'change':>7} {'SOS':>6} {'SOS#':>5}")
+    print(f"{'#':>3}  {'team':24} {'record':>7} {'rating':>7} {'off':>6} {'def':>6} {'change':>7} {'SOS':>6} {'SOS#':>5}")
     for row in newest["teams"][:25]:
         chg = "-" if not row["rank_change"] else f"{row['rank_change']:+d}"
         sos = "-" if row["sos"] is None else f"{row['sos']:+.1f}"
-        print(f"{row['rank']:>3}  {row['team']:24} {row['record']:>7} {row['rating']:>+7.1f} {chg:>7} {sos:>6} {row['sos_rank'] or '-':>5}")
+        print(f"{row['rank']:>3}  {row['team']:24} {row['record']:>7} {row['rating']:>+7.1f} {row['offense']:>+6.1f} {row['defense']:>+6.1f}"
+              f" {chg:>7} {sos:>6} {row['sos_rank'] or '-':>5}")
     print(f"\nWrote: {', '.join(written) if written else 'nothing (no changes)'}"
           f"{'; docs/index.html' if page_changed else ''}")
     return 0

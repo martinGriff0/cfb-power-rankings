@@ -16,7 +16,7 @@ from types import MappingProxyType
 from typing import Callable, Mapping
 
 from .data import FCS, Game, fbs_teams
-from .models import Elo, SRSGame, solve_srs
+from .models import Elo, SRSGame, solve_srs, solve_totals
 from .preseason import RosterSignals, blend_prior, team_regression
 
 
@@ -35,9 +35,25 @@ class Snapshot:
     w_elo: float
     fbs: frozenset
     games_seen: int  # played games of this season included
+    totals: Mapping[str, float]  # SRS total half: points a team adds to a game's total (FBS average 0)
+    points: float  # SRS total half: points per team when two average FBS teams meet
 
     def srs_margin(self, home: str, away: str, neutral: bool) -> float:
         return self.srs.get(home, 0.0) - self.srs.get(away, 0.0) + (0.0 if neutral else self.srs_hfa)
+
+    def srs_total(self, home: str, away: str) -> float:
+        """Predicted total points (SRS total half). Home field shifts points between the teams, not
+        the total, so there is no home-field term."""
+        return 2.0 * self.points + self.totals.get(home, 0.0) + self.totals.get(away, 0.0)
+
+    def offense(self, team: str) -> float:
+        """Points more than an average FBS offense would score against the same defenses."""
+        return (self.srs.get(team, 0.0) + self.totals.get(team, 0.0)) / 2.0
+
+    def defense(self, team: str) -> float:
+        """Points fewer than an average FBS defense would allow against the same offenses.
+        offense + defense = the SRS rating."""
+        return (self.srs.get(team, 0.0) - self.totals.get(team, 0.0)) / 2.0
 
     def elo_margin(self, home: str, away: str, neutral: bool) -> float:
         diff = self.elo[home] - self.elo[away] + (0.0 if neutral else self.elo_hfa)
@@ -83,6 +99,9 @@ class Engine:
         self.fbs: frozenset = frozenset()
         self.srs_prior: dict[str, float] = {}
         self.srs_final: dict[str, float] | None = None  # previous season's final SRS
+        self.total_prior: dict[str, float] = {}
+        self.total_final: dict[str, float] | None = None  # previous season's final total effects
+        self.points_prior = float(cfg["srs"]["points_per_team"])  # then each season's final level
         self.played: list[SRSGame] = []
 
     # ---- season lifecycle -------------------------------------------------------------------
@@ -134,6 +153,13 @@ class Engine:
             prior = {t: keep * prev[t] if t in prev else float(s["new_team_prior"]) for t in fbs}
             prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
         self.srs_prior = prior
+
+        # Total half: regress last season's effects toward 0 (average); talent says nothing about
+        # whether a team's games are high- or low-scoring. The FCS pool carries over, as in the margin half.
+        prev_total = self.total_final or {}
+        keep_total = 1.0 - float(s["total_season_regression"])
+        self.total_prior = {t: keep_total * prev_total[t] if t in prev_total else 0.0 for t in fbs}
+        self.total_prior[FCS] = prev_total.get(FCS, 0.0)
         self.played = []
         self.season = season
         self.fbs = frozenset(fbs)
@@ -150,6 +176,14 @@ class Engine:
             prior_weight=float(s["prior_games"]),
             anchor=self.fbs,
         )
+        tot = solve_totals(
+            self.played,
+            points=self.points_prior,
+            points_prior_weight=float(s["points_prior_games"]),
+            prior=self.total_prior,
+            prior_weight=float(s["total_prior_games"]),
+            anchor=self.fbs,
+        )
         return Snapshot(
             season=self.season,
             srs=MappingProxyType(dict(res.ratings)),
@@ -162,15 +196,19 @@ class Engine:
             w_elo=self.w_elo,
             fbs=self.fbs,
             games_seen=len(self.played),
+            totals=MappingProxyType(dict(tot.effects)),
+            points=tot.points,
         )
 
     def apply(self, games: list[Game]) -> None:
         for g in sorted(games, key=lambda g: (g.start, g.id)):
             self.elo.update(g.home, g.away, g.margin, g.neutral)
-            self.played.append(SRSGame(g.home, g.away, g.margin, g.neutral))
+            self.played.append(SRSGame(g.home, g.away, g.margin, g.neutral, g.home_points + g.away_points))
 
     def end_season(self, final: Snapshot) -> None:
         self.srs_final = dict(final.srs)
+        self.total_final = dict(final.totals)
+        self.points_prior = final.points
 
     # ---- driver -----------------------------------------------------------------------------
     def run(

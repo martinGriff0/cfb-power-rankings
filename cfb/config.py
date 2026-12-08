@@ -95,10 +95,17 @@ def validate(cfg: dict) -> None:
         weights = model.get("blend", {})
         if any(float(w) < 0 for w in weights.values()) or sum(float(w) for w in weights.values()) <= 0:
             raise ConfigError("model.blend weights must be >= 0 and not all zero")
-    for section in ("srs", "elo"):
-        reg = (cfg.get(section) or {}).get("season_regression")
+    for section, key in (("srs", "season_regression"), ("elo", "season_regression"), ("srs", "total_season_regression")):
+        reg = (cfg.get(section) or {}).get(key)
         if reg is not None and not 0.0 <= float(reg) <= 1.0:
-            raise ConfigError(f"{section}.season_regression must be between 0 and 1")
+            raise ConfigError(f"{section}.{key} must be between 0 and 1")
+    srs = cfg.get("srs") or {}
+    for key in ("total_prior_games", "points_prior_games"):
+        if key in srs and (isinstance(srs[key], bool) or not isinstance(srs[key], (int, float)) or srs[key] < 0):
+            raise ConfigError(f"srs.{key} must be a number >= 0, got {srs[key]!r}")
+    ppt = srs.get("points_per_team")
+    if ppt is not None and (isinstance(ppt, bool) or not isinstance(ppt, (int, float)) or ppt <= 0):
+        raise ConfigError(f"srs.points_per_team must be a positive number, got {ppt!r}")
     pre = cfg.get("preseason") or {}
     if pre:
         from .preseason import RETURNING_METRICS, TALENT_LAGS  # local import: preseason imports config's callers

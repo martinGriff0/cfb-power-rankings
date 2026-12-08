@@ -1,4 +1,5 @@
-"""Weekly power rankings: rank, record, rating, change from last week, strength of schedule.
+"""Weekly power rankings: rank, record, rating, change from last week, strength of schedule, and
+the SRS part split into offense and defense.
 
 Week numbering follows CFBD's regular-season weeks; the postseason (bowls + CFP) is treated as
 one extra week after the last regular-season week and labeled "Postseason". Week 0 means
@@ -81,6 +82,9 @@ def build_rankings(
             opponents[team].append(opp)
     sos = {t: fmean(now.rating(o) for o in opponents[t]) for t in teams if opponents[t]}
     sos_rank = _rank(sos, rating)
+    offense = {t: now.offense(t) for t in teams}  # offense + defense = the SRS part (roadmap item 2)
+    defense = {t: now.defense(t) for t in teams}
+    offense_rank, defense_rank = _rank(offense, rating), _rank(defense, rating)
     conference = team_conferences(games)
 
     rows = []
@@ -102,6 +106,10 @@ def build_rankings(
                 "rating_change": _exact(rating[t] - prev_rating[t]) if t in prev_rating else None,
                 "sos": _exact(sos[t]) if t in sos else None,
                 "sos_rank": sos_rank.get(t),
+                "offense": _exact(offense[t]),
+                "offense_rank": offense_rank[t],
+                "defense": _exact(defense[t]),
+                "defense_rank": defense_rank[t],
             }
         )
     last_game = max((g.start for g in played), default=None)
@@ -118,6 +126,7 @@ def build_rankings(
             "home_field": round(now.w_srs * now.srs_hfa + now.w_elo * now.elo_hfa / now.elo_per_point, 2),
             "srs_hfa": round(now.srs_hfa, 2),
             "fcs_rating": round(now.rating(FCS), 2),
+            "points_per_team": round(now.points, 2),  # average FBS offense vs. average FBS defense
             **(model_info or {}),
         },
         "teams": rows,

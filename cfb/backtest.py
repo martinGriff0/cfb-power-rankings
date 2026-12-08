@@ -1,5 +1,6 @@
 """Walk-forward backtest: predict every game from earlier games only, then grade it against the
-actual result and against the betting line."""
+actual result and against the betting line. Each row also carries the pregame predicted total
+(SRS total half, roadmap item 2); grading totals against betting lines is roadmap item 3."""
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ COLUMNS = [
     "actual_margin", "model_error", "line_error",
     "model_pick", "model_su", "line_su",
     "edge", "ats_pick", "ats_result",
+    "model_total", "actual_total",
 ]  # fmt: skip
 
 
@@ -35,6 +37,7 @@ def make_row(
     elo: float,
     line: Line | None,
     split: str,
+    total: float | None = None,
 ) -> dict:
     """One graded game. Margins are home minus away; errors are prediction minus actual.
 
@@ -71,6 +74,8 @@ def make_row(
         "edge": None,
         "ats_pick": "",
         "ats_result": "",
+        "model_total": None if total is None else round(total, 2),
+        "actual_total": game.home_points + game.away_points,
     }
     if line is not None:
         edge = round(model - line.margin, 2)
@@ -118,6 +123,7 @@ def evaluation_rows(
                     snap.elo_margin(g.home, g.away, g.neutral),
                     lines.get(g.id),
                     "holdout" if g.season in holdout else "tune",
+                    snap.srs_total(g.home, g.away),
                 )
             )
 

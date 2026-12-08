@@ -1,0 +1,2197 @@
+{
+ "note": "Made by the code before roadmap item 2 (commit e30e3d1) on tests.synthetic.make_blowout_league() with tests.test_preseason.synthetic_roster(), under the live config below. Values are exact.",
+ "config": {
+  "model.blend.srs": 0.5,
+  "model.blend.elo": 0.5,
+  "srs.mov_cap": 28,
+  "srs.hfa": 2.5,
+  "srs.fit_hfa": true,
+  "srs.hfa_prior_games": 20,
+  "srs.prior_games": 1,
+  "srs.season_regression": 0.35,
+  "srs.new_team_prior": -10,
+  "srs.fcs_prior": -25,
+  "elo.k": 30,
+  "elo.hfa": 55,
+  "elo.mov_cap": 28,
+  "elo.autocorrelation": true,
+  "elo.mean": 1500,
+  "elo.season_regression": 0.33,
+  "elo.new_team_rating": 1300,
+  "elo.fcs_rating": 1000,
+  "elo.elo_per_point": 14,
+  "preseason.first_season": 2021,
+  "preseason.talent_weight": 15,
+  "preseason.returning_weight": 0.0,
+  "preseason.returning_metric": "usage",
+  "preseason.talent_exclude": "[\"Air Force\", \"Army\", \"Navy\"]",
+  "preseason.talent_lag": 1,
+  "preseason.require_pre_kickoff_snapshot": true,
+  "preseason.freeze_inputs_from_season": 2027,
+  "preseason.capture_snapshots": true,
+  "preseason.snapshot_min_coverage": 0.9
+ },
+ "capped_games": [
+  4,
+  9,
+  39,
+  40,
+  45,
+  53,
+  67
+ ],
+ "games": {
+  "1": {
+   "slate": [
+    2021,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 2.5,
+   "elo_margin": 3.9285714285714284,
+   "predict": 3.2142857142857144
+  },
+  "2": {
+   "slate": [
+    2021,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 2.5,
+   "elo_margin": 3.9285714285714284,
+   "predict": 3.2142857142857144
+  },
+  "3": {
+   "slate": [
+    2021,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 27.5,
+   "elo_margin": 39.642857142857146,
+   "predict": 33.57142857142857
+  },
+  "4": {
+   "slate": [
+    2021,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 27.5,
+   "elo_margin": 39.642857142857146,
+   "predict": 33.57142857142857
+  },
+  "5": {
+   "slate": [
+    2021,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": 7.562992125984238,
+   "elo_margin": 6.9762011830149175,
+   "predict": 7.269596654499578
+  },
+  "6": {
+   "slate": [
+    2021,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": -2.2992125984251994,
+   "elo_margin": 0.6674398390764021,
+   "predict": -0.8158863796743987
+  },
+  "7": {
+   "slate": [
+    2021,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": -3.1614173228346414,
+   "elo_margin": 0.44456177615536163,
+   "predict": -1.35842777333964
+  },
+  "8": {
+   "slate": [
+    2021,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": 9.700787401574807,
+   "elo_margin": 6.765017311458418,
+   "predict": 8.232902356516613
+  },
+  "9": {
+   "slate": [
+    2021,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": 9.772870662460571,
+   "elo_margin": 10.548416034368318,
+   "predict": 10.160643348414444
+  },
+  "10": {
+   "slate": [
+    2021,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": -7.030283911671901,
+   "elo_margin": -1.677326145724383,
+   "predict": -4.353805028698142
+  },
+  "11": {
+   "slate": [
+    2021,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": 1.7621451104100876,
+   "elo_margin": 9.79629475973385,
+   "predict": 5.7792199350719695
+  },
+  "12": {
+   "slate": [
+    2021,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": -16.184858044164034,
+   "elo_margin": -10.530555166848378,
+   "predict": -13.357706605506205
+  },
+  "13": {
+   "slate": [
+    2021,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": 17.042113469034213,
+   "elo_margin": 13.948392677786972,
+   "predict": 15.495253073410591
+  },
+  "14": {
+   "slate": [
+    2021,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": -0.5840970116933981,
+   "elo_margin": 0.9828426182762898,
+   "predict": 0.19937280329144585
+  },
+  "15": {
+   "slate": [
+    2021,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": -14.267371156344744,
+   "elo_margin": -2.542867965890163,
+   "predict": -8.405119561117454
+  },
+  "16": {
+   "slate": [
+    2021,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": 16.45833694239931,
+   "elo_margin": 10.430712463454158,
+   "predict": 13.444524702926735
+  },
+  "17": {
+   "slate": [
+    2021,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": -2.3188166125561978,
+   "elo_margin": -5.143940281612117,
+   "predict": -3.7313784470841576
+  },
+  "18": {
+   "slate": [
+    2021,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": 2.2485982552547004,
+   "elo_margin": 1.6372435320630043,
+   "predict": 1.9429208936588522
+  },
+  "19": {
+   "slate": [
+    2021,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": -0.5163751288075602,
+   "elo_margin": 1.0967279972201303,
+   "predict": 0.290176434206285
+  },
+  "20": {
+   "slate": [
+    2021,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": -2.3853624644235945,
+   "elo_margin": 0.02723196583844713,
+   "predict": -1.1790652492925737
+  },
+  "21": {
+   "slate": [
+    2021,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -5.514333147395627,
+   "elo_margin": -3.444519260540525,
+   "predict": -4.479426203968076
+  },
+  "22": {
+   "slate": [
+    2021,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -0.557515564307419,
+   "elo_margin": -2.3211028153604047,
+   "predict": -1.4393091898339119
+  },
+  "23": {
+   "slate": [
+    2021,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -1.062563311906593,
+   "elo_margin": -4.255085780395883,
+   "predict": -2.658824546151238
+  },
+  "24": {
+   "slate": [
+    2021,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -8.511289551127032,
+   "elo_margin": -3.5113599448301005,
+   "predict": -6.011324747978566
+  },
+  "25": {
+   "slate": [
+    2021,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": 12.679060999297914,
+   "elo_margin": 12.508205778608938,
+   "predict": 12.593633388953425
+  },
+  "26": {
+   "slate": [
+    2021,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": 3.297022297202533,
+   "elo_margin": 3.8936134010864083,
+   "predict": 3.595317849144471
+  },
+  "27": {
+   "slate": [
+    2021,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": -4.775210294808829,
+   "elo_margin": -4.377743347753429,
+   "predict": -4.57647682128113
+  },
+  "28": {
+   "slate": [
+    2021,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": -2.833357797549346,
+   "elo_margin": -2.732976421978638,
+   "predict": -2.7831671097639923
+  },
+  "29": {
+   "slate": [
+    2021,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": -18.30661855056725,
+   "elo_margin": -17.638328907438027,
+   "predict": -17.972473729002637
+  },
+  "30": {
+   "slate": [
+    2021,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": 14.31327513529953,
+   "elo_margin": 9.752667919074595,
+   "predict": 12.032971527187062
+  },
+  "31": {
+   "slate": [
+    2021,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": -6.1316993548778145,
+   "elo_margin": -4.21263610097003,
+   "predict": -5.172167727923922
+  },
+  "32": {
+   "slate": [
+    2021,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": 19.057621131248,
+   "elo_margin": 16.49542629508148,
+   "predict": 17.77652371316474
+  },
+  "33": {
+   "slate": [
+    2021,
+    1,
+    1,
+    738144
+   ],
+   "srs_margin": -9.194414034161417,
+   "elo_margin": -9.456258455148047,
+   "predict": -9.325336244654732
+  },
+  "34": {
+   "slate": [
+    2021,
+    1,
+    1,
+    738147
+   ],
+   "srs_margin": 6.495718017715776,
+   "elo_margin": 11.186049589027302,
+   "predict": 8.84088380337154
+  },
+  "35": {
+   "slate": [
+    2021,
+    1,
+    1,
+    738150
+   ],
+   "srs_margin": 15.239690597662728,
+   "elo_margin": 18.8315893965542,
+   "predict": 17.035639997108465
+  },
+  "36": {
+   "slate": [
+    2022,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": -5.627587428525652,
+   "elo_margin": -2.493853150301285,
+   "predict": -4.060720289413469
+  },
+  "37": {
+   "slate": [
+    2022,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 13.305970699645114,
+   "elo_margin": 17.374562550521187,
+   "predict": 15.34026662508315
+  },
+  "38": {
+   "slate": [
+    2022,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 37.55878801511258,
+   "elo_margin": 51.83601717279024,
+   "predict": 44.69740259395141
+  },
+  "39": {
+   "slate": [
+    2022,
+    0,
+    1,
+    0
+   ],
+   "srs_margin": 16.606631541139443,
+   "elo_margin": 29.916500031139112,
+   "predict": 23.26156578613928
+  },
+  "40": {
+   "slate": [
+    2022,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": -6.909975054912687,
+   "elo_margin": -17.575222999978774,
+   "predict": -12.242599027445731
+  },
+  "41": {
+   "slate": [
+    2022,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": 4.209124460387316,
+   "elo_margin": 3.159244865107342,
+   "predict": 3.684184662747329
+  },
+  "42": {
+   "slate": [
+    2022,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": -7.675089667947942,
+   "elo_margin": -4.3367497562933135,
+   "predict": -6.005919712120628
+  },
+  "43": {
+   "slate": [
+    2022,
+    0,
+    2,
+    0
+   ],
+   "srs_margin": -7.03559329518481,
+   "elo_margin": -9.79283846058578,
+   "predict": -8.414215877885296
+  },
+  "44": {
+   "slate": [
+    2022,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": -8.912877745556035,
+   "elo_margin": -14.020731618943794,
+   "predict": -11.466804682249915
+  },
+  "45": {
+   "slate": [
+    2022,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": 14.497945623270574,
+   "elo_margin": 27.03381908011446,
+   "predict": 20.765882351692518
+  },
+  "46": {
+   "slate": [
+    2022,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": 5.1231527276313615,
+   "elo_margin": 10.02469561737254,
+   "predict": 7.57392417250195
+  },
+  "47": {
+   "slate": [
+    2022,
+    0,
+    3,
+    0
+   ],
+   "srs_margin": -13.87979437996206,
+   "elo_margin": -4.771149039865837,
+   "predict": -9.325471709913948
+  },
+  "48": {
+   "slate": [
+    2022,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": 16.02268904080002,
+   "elo_margin": 10.647871106089822,
+   "predict": 13.33528007344492
+  },
+  "49": {
+   "slate": [
+    2022,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": -12.286883948957263,
+   "elo_margin": -13.037285350626055,
+   "predict": -12.662084649791659
+  },
+  "50": {
+   "slate": [
+    2022,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": 6.322097885174285,
+   "elo_margin": 17.010129877677514,
+   "predict": 11.6661138814259
+  },
+  "51": {
+   "slate": [
+    2022,
+    0,
+    4,
+    0
+   ],
+   "srs_margin": 7.8776310617083904,
+   "elo_margin": 13.210898769636287,
+   "predict": 10.54426491567234
+  },
+  "52": {
+   "slate": [
+    2022,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": -17.33104744411677,
+   "elo_margin": -18.97735589533399,
+   "predict": -18.15420166972538
+  },
+  "53": {
+   "slate": [
+    2022,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": 17.528044256599088,
+   "elo_margin": 21.389559829543877,
+   "predict": 19.458802043071483
+  },
+  "54": {
+   "slate": [
+    2022,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": -8.451368699169576,
+   "elo_margin": 0.37359837313865035,
+   "predict": -4.038885163015463
+  },
+  "55": {
+   "slate": [
+    2022,
+    0,
+    5,
+    0
+   ],
+   "srs_margin": 0.47183957996352843,
+   "elo_margin": -6.5836050217474495,
+   "predict": -3.055882720891961
+  },
+  "56": {
+   "slate": [
+    2022,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -4.463262542551405,
+   "elo_margin": -9.169890876753827,
+   "predict": -6.816576709652616
+  },
+  "57": {
+   "slate": [
+    2022,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -7.558344364407247,
+   "elo_margin": -3.8090803676668332,
+   "predict": -5.6837123660370406
+  },
+  "58": {
+   "slate": [
+    2022,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": -5.951964935444673,
+   "elo_margin": 1.3457270529708174,
+   "predict": -2.303118941236928
+  },
+  "59": {
+   "slate": [
+    2022,
+    0,
+    6,
+    0
+   ],
+   "srs_margin": 6.173061589444394,
+   "elo_margin": 5.827400389882671,
+   "predict": 6.000230989663533
+  },
+  "60": {
+   "slate": [
+    2022,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": 11.24172073360516,
+   "elo_margin": 15.65115257196695,
+   "predict": 13.446436652786055
+  },
+  "61": {
+   "slate": [
+    2022,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": -18.620354942009467,
+   "elo_margin": -24.43609954761965,
+   "predict": -21.52822724481456
+  },
+  "62": {
+   "slate": [
+    2022,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": 4.745068699386554,
+   "elo_margin": 12.37028039795197,
+   "predict": 8.557674548669262
+  },
+  "63": {
+   "slate": [
+    2022,
+    0,
+    7,
+    0
+   ],
+   "srs_margin": -16.961726325314416,
+   "elo_margin": -10.950804966618794,
+   "predict": -13.956265645966605
+  },
+  "64": {
+   "slate": [
+    2022,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": -5.730030560469246,
+   "elo_margin": -8.512568728564313,
+   "predict": -7.12129964451678
+  },
+  "65": {
+   "slate": [
+    2022,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": 6.944463005198143,
+   "elo_margin": 8.926590674337215,
+   "predict": 7.935526839767679
+  },
+  "66": {
+   "slate": [
+    2022,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": 18.037707040134702,
+   "elo_margin": 32.792240754034815,
+   "predict": 25.414973897084757
+  },
+  "67": {
+   "slate": [
+    2022,
+    0,
+    8,
+    0
+   ],
+   "srs_margin": 9.369136513726776,
+   "elo_margin": 12.107405288524351,
+   "predict": 10.738270901125563
+  },
+  "68": {
+   "slate": [
+    2022,
+    1,
+    1,
+    738509
+   ],
+   "srs_margin": 11.800801541013408,
+   "elo_margin": 23.159761530868472,
+   "predict": 17.48028153594094
+  },
+  "69": {
+   "slate": [
+    2022,
+    1,
+    1,
+    738512
+   ],
+   "srs_margin": -5.824646899249332,
+   "elo_margin": -14.411047822481464,
+   "predict": -10.117847360865397
+  },
+  "70": {
+   "slate": [
+    2022,
+    1,
+    1,
+    738515
+   ],
+   "srs_margin": -5.645981606915207,
+   "elo_margin": -8.343735833063826,
+   "predict": -6.994858719989517
+  }
+ },
+ "rankings": {
+  "0": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": 13.857517,
+    "srs": 12.543933,
+    "elo": 1712.904358,
+    "elo_points": 15.171101,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 2,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": 11.988069,
+    "srs": 12.253392,
+    "elo": 1664.627373,
+    "elo_points": 11.722745,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 3,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": 1.731536,
+    "srs": 1.737962,
+    "elo": 1524.660482,
+    "elo_points": 1.72511,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 4,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": 0.510245,
+    "srs": -0.848455,
+    "elo": 1526.674173,
+    "elo_points": 1.868945,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 5,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": -2.590609,
+    "srs": -1.772114,
+    "elo": 1452.781468,
+    "elo_points": -3.409105,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 6,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": -6.183375,
+    "srs": -5.316254,
+    "elo": 1401.801989,
+    "elo_points": -7.050496,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 7,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": -9.447768,
+    "srs": -8.698764,
+    "elo": 1357.754133,
+    "elo_points": -10.196772,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 8,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": -9.865615,
+    "srs": -9.899701,
+    "elo": 1362.867524,
+    "elo_points": -9.83153,
+    "prev_rank": null,
+    "rank_change": null,
+    "rating_change": null,
+    "sos": null,
+    "sos_rank": null
+   }
+  ],
+  "1": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 0,
+    "record": "1-0",
+    "rating": 12.140439,
+    "srs": 8.762542,
+    "elo": 1718.773912,
+    "elo_points": 15.518335,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": -1.717078,
+    "sos": 3.385895,
+    "sos_rank": 2
+   },
+   {
+    "rank": 2,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 0,
+    "record": "1-0",
+    "rating": 9.109198,
+    "srs": 6.487451,
+    "elo": 1665.750447,
+    "elo_points": 11.730945,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": -2.878871,
+    "sos": -29.777285,
+    "sos_rank": 5
+   },
+   {
+    "rank": 3,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 1,
+    "record": "0-1",
+    "rating": 3.385895,
+    "srs": 5.537954,
+    "elo": 1518.790928,
+    "elo_points": 1.233836,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": 1.654359,
+    "sos": 12.140439,
+    "sos_rank": 1
+   },
+   {
+    "rank": 4,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": 0.478885,
+    "srs": -0.839154,
+    "elo": 1526.674173,
+    "elo_points": 1.796925,
+    "prev_rank": 4,
+    "rank_change": 0,
+    "rating_change": -0.03136,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 5,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 0,
+    "record": "1-0",
+    "rating": -5.867362,
+    "srs": -4.703239,
+    "elo": 1403.076432,
+    "elo_points": -7.031485,
+    "prev_rank": 8,
+    "rank_change": 3,
+    "rating_change": 3.998253,
+    "sos": -6.651582,
+    "sos_rank": 4
+   },
+   {
+    "rank": 6,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 0,
+    "record": "0-0",
+    "rating": -6.214735,
+    "srs": -5.306953,
+    "elo": 1401.801989,
+    "elo_points": -7.122517,
+    "prev_rank": 6,
+    "rank_change": 0,
+    "rating_change": -0.03136,
+    "sos": null,
+    "sos_rank": null
+   },
+   {
+    "rank": 7,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 0,
+    "record": "1-0",
+    "rating": -6.380739,
+    "srs": -2.988627,
+    "elo": 1364.697325,
+    "elo_points": -9.77285,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": 3.067029,
+    "sos": -29.777285,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 1,
+    "record": "0-1",
+    "rating": -6.651582,
+    "srs": -6.949974,
+    "elo": 1412.57256,
+    "elo_points": -6.35319,
+    "prev_rank": 5,
+    "rank_change": -3,
+    "rating_change": -4.060973,
+    "sos": -5.867362,
+    "sos_rank": 3
+   }
+  ],
+  "2": [
+   {
+    "rank": 1,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 0,
+    "record": "2-0",
+    "rating": 12.365928,
+    "srs": 11.733926,
+    "elo": 1683.488248,
+    "elo_points": 12.997931,
+    "prev_rank": 2,
+    "rank_change": 1,
+    "rating_change": 3.25673,
+    "sos": -19.726901,
+    "sos_rank": 8
+   },
+   {
+    "rank": 2,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 1,
+    "record": "1-1",
+    "rating": 8.167422,
+    "srs": 4.269432,
+    "elo": 1670.432992,
+    "elo_points": 12.065412,
+    "prev_rank": 1,
+    "rank_change": -1,
+    "rating_change": -3.973017,
+    "sos": 2.671166,
+    "sos_rank": 3
+   },
+   {
+    "rank": 3,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 0,
+    "record": "1-0",
+    "rating": 4.938586,
+    "srs": 4.627323,
+    "elo": 1575.015093,
+    "elo_points": 5.249848,
+    "prev_rank": 4,
+    "rank_change": 1,
+    "rating_change": 4.4597,
+    "sos": 8.167422,
+    "sos_rank": 1
+   },
+   {
+    "rank": 4,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 2,
+    "record": "0-2",
+    "rating": 0.403747,
+    "srs": 1.65377,
+    "elo": 1489.669355,
+    "elo_points": -0.846276,
+    "prev_rank": 3,
+    "rank_change": -1,
+    "rating_change": -2.982148,
+    "sos": 3.01373,
+    "sos_rank": 2
+   },
+   {
+    "rank": 5,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 1,
+    "record": "1-1",
+    "rating": -0.905894,
+    "srs": 0.576205,
+    "elo": 1468.085318,
+    "elo_points": -2.387993,
+    "prev_rank": 8,
+    "rank_change": 3,
+    "rating_change": 5.745688,
+    "sos": -7.705207,
+    "sos_rank": 6
+   },
+   {
+    "rank": 6,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 0,
+    "record": "2-0",
+    "rating": -2.139962,
+    "srs": 0.671448,
+    "elo": 1432.198006,
+    "elo_points": -4.951373,
+    "prev_rank": 5,
+    "rank_change": -1,
+    "rating_change": 3.727399,
+    "sos": -0.251074,
+    "sos_rank": 4
+   },
+   {
+    "rank": 7,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 1,
+    "record": "1-1",
+    "rating": -9.559374,
+    "srs": -8.078914,
+    "elo": 1346.959525,
+    "elo_points": -11.039835,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": -3.178636,
+    "sos": -8.764249,
+    "sos_rank": 7
+   },
+   {
+    "rank": 8,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 1,
+    "record": "0-1",
+    "rating": -13.270452,
+    "srs": -15.45319,
+    "elo": 1346.289231,
+    "elo_points": -11.087714,
+    "prev_rank": 6,
+    "rank_change": -2,
+    "rating_change": -7.055717,
+    "sos": -0.905894,
+    "sos_rank": 5
+   }
+  ],
+  "3": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 1,
+    "record": "2-1",
+    "rating": 9.738098,
+    "srs": 6.784775,
+    "elo": 1679.19712,
+    "elo_points": 12.691421,
+    "prev_rank": 2,
+    "rank_change": 1,
+    "rating_change": 1.570676,
+    "sos": -1.88529,
+    "sos_rank": 4
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 0,
+    "record": "2-0",
+    "rating": 7.097305,
+    "srs": 7.351661,
+    "elo": 1597.318515,
+    "elo_points": 6.84295,
+    "prev_rank": 3,
+    "rank_change": 1,
+    "rating_change": 2.15872,
+    "sos": 4.856315,
+    "sos_rank": 2
+   },
+   {
+    "rank": 3,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 1,
+    "record": "2-1",
+    "rating": 6.660894,
+    "srs": 4.885092,
+    "elo": 1619.630952,
+    "elo_points": 8.436695,
+    "prev_rank": 1,
+    "rank_change": -2,
+    "rating_change": -5.705035,
+    "sos": -14.345891,
+    "sos_rank": 8
+   },
+   {
+    "rank": 4,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 0,
+    "record": "3-0",
+    "rating": 1.493476,
+    "srs": 3.377089,
+    "elo": 1496.055302,
+    "elo_points": -0.390137,
+    "prev_rank": 6,
+    "rank_change": 2,
+    "rating_change": 3.633438,
+    "sos": 1.273836,
+    "sos_rank": 3
+   },
+   {
+    "rank": 5,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 3,
+    "record": "0-3",
+    "rating": -0.025468,
+    "srs": 2.388441,
+    "elo": 1467.365933,
+    "elo_points": -2.439378,
+    "prev_rank": 4,
+    "rank_change": -1,
+    "rating_change": -0.429216,
+    "sos": 6.109626,
+    "sos_rank": 1
+   },
+   {
+    "rank": 6,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 2,
+    "record": "1-2",
+    "rating": -2.813917,
+    "srs": -0.681288,
+    "elo": 1432.265592,
+    "elo_points": -4.946545,
+    "prev_rank": 5,
+    "rank_change": -1,
+    "rating_change": -1.908023,
+    "sos": -5.783963,
+    "sos_rank": 7
+   },
+   {
+    "rank": 7,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 1,
+    "record": "1-1",
+    "rating": -9.422682,
+    "srs": -10.316203,
+    "elo": 1382.108957,
+    "elo_points": -8.529162,
+    "prev_rank": 8,
+    "rank_change": 1,
+    "rating_change": 3.847769,
+    "sos": -2.813917,
+    "sos_rank": 5
+   },
+   {
+    "rank": 8,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 2,
+    "record": "1-2",
+    "rating": -12.727705,
+    "srs": -13.789566,
+    "elo": 1338.195396,
+    "elo_points": -11.665845,
+    "prev_rank": 7,
+    "rank_change": -1,
+    "rating_change": -3.168331,
+    "sos": -5.134817,
+    "sos_rank": 6
+   }
+  ],
+  "4": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 1,
+    "record": "3-1",
+    "rating": 11.083352,
+    "srs": 8.615047,
+    "elo": 1691.240419,
+    "elo_points": 13.551657,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": 1.345254,
+    "sos": 0.060809,
+    "sos_rank": 4
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 0,
+    "record": "3-0",
+    "rating": 8.713979,
+    "srs": 9.28495,
+    "elo": 1615.519324,
+    "elo_points": 8.143007,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": 1.616674,
+    "sos": 3.003518,
+    "sos_rank": 2
+   },
+   {
+    "rank": 3,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 1,
+    "record": "3-1",
+    "rating": 6.489084,
+    "srs": 3.716365,
+    "elo": 1631.182473,
+    "elo_points": 9.261804,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": -0.171809,
+    "sos": -12.220236,
+    "sos_rank": 8
+   },
+   {
+    "rank": 4,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 1,
+    "record": "3-1",
+    "rating": 0.537071,
+    "srs": 2.324514,
+    "elo": 1484.012003,
+    "elo_points": -1.250373,
+    "prev_rank": 4,
+    "rank_change": 0,
+    "rating_change": -0.956405,
+    "sos": 2.171836,
+    "sos_rank": 3
+   },
+   {
+    "rank": 5,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 0,
+    "losses": 4,
+    "record": "0-4",
+    "rating": -1.036399,
+    "srs": 1.666638,
+    "elo": 1449.165124,
+    "elo_points": -3.739435,
+    "prev_rank": 5,
+    "rank_change": 0,
+    "rating_change": -1.01093,
+    "sos": 7.262095,
+    "sos_rank": 1
+   },
+   {
+    "rank": 6,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 3,
+    "record": "1-3",
+    "rating": -7.848692,
+    "srs": -6.379403,
+    "elo": 1371.065486,
+    "elo_points": -9.317981,
+    "prev_rank": 6,
+    "rank_change": 0,
+    "rating_change": -5.034775,
+    "sos": -6.842076,
+    "sos_rank": 7
+   },
+   {
+    "rank": 7,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 2,
+    "record": "2-2",
+    "rating": -7.971415,
+    "srs": -8.648421,
+    "elo": 1399.395502,
+    "elo_points": -7.294409,
+    "prev_rank": 8,
+    "rank_change": 1,
+    "rating_change": 4.756291,
+    "sos": -5.438969,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 2,
+    "record": "1-2",
+    "rating": -9.96698,
+    "srs": -10.579691,
+    "elo": 1370.557436,
+    "elo_points": -9.35427,
+    "prev_rank": 7,
+    "rank_change": -1,
+    "rating_change": -0.544298,
+    "sos": -3.069433,
+    "sos_rank": 5
+   }
+  ],
+  "5": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 1,
+    "record": "4-1",
+    "rating": 11.942944,
+    "srs": 9.297613,
+    "elo": 1705.753069,
+    "elo_points": 14.588275,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": 0.859592,
+    "sos": -1.515223,
+    "sos_rank": 5
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 0,
+    "record": "4-0",
+    "rating": 10.066791,
+    "srs": 11.029119,
+    "elo": 1628.9797,
+    "elo_points": 9.104463,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": 1.352812,
+    "sos": 0.489825,
+    "sos_rank": 3
+   },
+   {
+    "rank": 3,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 2,
+    "record": "3-2",
+    "rating": 4.755586,
+    "srs": 2.989554,
+    "elo": 1592.819879,
+    "elo_points": 6.521618,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": -1.733498,
+    "sos": -9.29662,
+    "sos_rank": 8
+   },
+   {
+    "rank": 4,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 1,
+    "record": "4-1",
+    "rating": 2.118282,
+    "srs": 2.74675,
+    "elo": 1522.374597,
+    "elo_points": 1.489813,
+    "prev_rank": 4,
+    "rank_change": 0,
+    "rating_change": 1.581211,
+    "sos": 2.380217,
+    "sos_rank": 2
+   },
+   {
+    "rank": 5,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 4,
+    "record": "1-4",
+    "rating": -0.430616,
+    "srs": 1.680553,
+    "elo": 1465.932234,
+    "elo_points": -2.541785,
+    "prev_rank": 5,
+    "rank_change": 0,
+    "rating_change": 0.605783,
+    "sos": 5.205119,
+    "sos_rank": 1
+   },
+   {
+    "rank": 6,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 3,
+    "record": "2-3",
+    "rating": -8.169214,
+    "srs": -7.846368,
+    "elo": 1382.628392,
+    "elo_points": -8.492059,
+    "prev_rank": 7,
+    "rank_change": 1,
+    "rating_change": -0.197799,
+    "sos": -4.848718,
+    "sos_rank": 7
+   },
+   {
+    "rank": 7,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 4,
+    "record": "1-4",
+    "rating": -9.122414,
+    "srs": -7.965391,
+    "elo": 1357.605109,
+    "elo_points": -10.279437,
+    "prev_rank": 6,
+    "rank_change": -1,
+    "rating_change": -1.273722,
+    "sos": -3.661372,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 3,
+    "record": "1-3",
+    "rating": -11.161359,
+    "srs": -11.93183,
+    "elo": 1356.044786,
+    "elo_points": -10.390888,
+    "prev_rank": 8,
+    "rank_change": 0,
+    "rating_change": -1.194378,
+    "sos": -0.386574,
+    "sos_rank": 4
+   }
+  ],
+  "6": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 5,
+    "losses": 1,
+    "record": "5-1",
+    "rating": 13.317412,
+    "srs": 10.274321,
+    "elo": 1730.564248,
+    "elo_points": 16.360502,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": 1.374468,
+    "sos": -1.37011,
+    "sos_rank": 4
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 1,
+    "record": "4-1",
+    "rating": 8.930702,
+    "srs": 9.860806,
+    "elo": 1613.525593,
+    "elo_points": 8.000598,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": -1.136089,
+    "sos": 1.734261,
+    "sos_rank": 3
+   },
+   {
+    "rank": 3,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 2,
+    "record": "4-2",
+    "rating": 5.629564,
+    "srs": 3.633645,
+    "elo": 1608.273987,
+    "elo_points": 7.625483,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": 0.873978,
+    "sos": -6.639626,
+    "sos_rank": 8
+   },
+   {
+    "rank": 4,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 2,
+    "record": "4-2",
+    "rating": 0.866624,
+    "srs": 2.015663,
+    "elo": 1497.563418,
+    "elo_points": -0.282414,
+    "prev_rank": 4,
+    "rank_change": 0,
+    "rating_change": -1.251657,
+    "sos": 4.637712,
+    "sos_rank": 1
+   },
+   {
+    "rank": 5,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 4,
+    "record": "2-4",
+    "rating": -0.207989,
+    "srs": 0.400247,
+    "elo": 1490.090061,
+    "elo_points": -0.816226,
+    "prev_rank": 5,
+    "rank_change": 0,
+    "rating_change": 0.222626,
+    "sos": 1.875802,
+    "sos_rank": 2
+   },
+   {
+    "rank": 6,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 3,
+    "record": "2-3",
+    "rating": -7.745685,
+    "srs": -8.612591,
+    "elo": 1405.214323,
+    "elo_points": -6.878778,
+    "prev_rank": 8,
+    "rank_change": 2,
+    "rating_change": 3.415674,
+    "sos": -2.340669,
+    "sos_rank": 5
+   },
+   {
+    "rank": 7,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 1,
+    "losses": 5,
+    "record": "1-5",
+    "rating": -9.859691,
+    "srs": -7.714387,
+    "elo": 1333.447282,
+    "elo_points": -12.004996,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": -0.737277,
+    "sos": -2.805495,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 4,
+    "record": "2-4",
+    "rating": -10.930937,
+    "srs": -9.857704,
+    "elo": 1333.458855,
+    "elo_points": -12.004169,
+    "prev_rank": 6,
+    "rank_change": -2,
+    "rating_change": -2.761723,
+    "sos": -5.115246,
+    "sos_rank": 7
+   }
+  ],
+  "7": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 6,
+    "losses": 1,
+    "record": "6-1",
+    "rating": 12.524048,
+    "srs": 8.438095,
+    "elo": 1734.057237,
+    "elo_points": 16.610001,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": -0.793364,
+    "sos": -2.863706,
+    "sos_rank": 7
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 2,
+    "record": "4-2",
+    "rating": 5.180734,
+    "srs": 6.539895,
+    "elo": 1555.019237,
+    "elo_points": 3.821573,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": -3.749968,
+    "sos": 1.853082,
+    "sos_rank": 2
+   },
+   {
+    "rank": 3,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 4,
+    "record": "3-4",
+    "rating": 3.703523,
+    "srs": 2.896056,
+    "elo": 1564.6711,
+    "elo_points": 4.510991,
+    "prev_rank": 5,
+    "rank_change": 2,
+    "rating_change": 3.911513,
+    "sos": 0.745144,
+    "sos_rank": 3
+   },
+   {
+    "rank": 4,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 3,
+    "record": "4-3",
+    "rating": 1.270349,
+    "srs": 0.242433,
+    "elo": 1533.692948,
+    "elo_points": 2.298266,
+    "prev_rank": 3,
+    "rank_change": -1,
+    "rating_change": -4.359214,
+    "sos": -5.996132,
+    "sos_rank": 8
+   },
+   {
+    "rank": 5,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 3,
+    "record": "4-3",
+    "rating": -2.631156,
+    "srs": -0.905051,
+    "elo": 1440.515563,
+    "elo_points": -4.357261,
+    "prev_rank": 4,
+    "rank_change": -1,
+    "rating_change": -3.49778,
+    "sos": 2.657715,
+    "sos_rank": 1
+   },
+   {
+    "rank": 6,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 3,
+    "record": "3-3",
+    "rating": -3.738796,
+    "srs": -4.77784,
+    "elo": 1463.720679,
+    "elo_points": -2.699753,
+    "prev_rank": 6,
+    "rank_change": 0,
+    "rating_change": 4.006888,
+    "sos": -0.612955,
+    "sos_rank": 4
+   },
+   {
+    "rank": 7,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 5,
+    "record": "2-5",
+    "rating": -6.344157,
+    "srs": -4.758166,
+    "elo": 1390.495138,
+    "elo_points": -7.930149,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": 3.515534,
+    "sos": -1.974313,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 5,
+    "record": "2-5",
+    "rating": -9.964545,
+    "srs": -7.675422,
+    "elo": 1329.965866,
+    "elo_points": -12.253668,
+    "prev_rank": 8,
+    "rank_change": 0,
+    "rating_change": 0.966392,
+    "sos": -1.707502,
+    "sos_rank": 5
+   }
+  ],
+  "8": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 7,
+    "losses": 1,
+    "record": "7-1",
+    "rating": 12.798252,
+    "srs": 8.627897,
+    "elo": 1739.077711,
+    "elo_points": 16.968606,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": 0.274204,
+    "sos": -3.557654,
+    "sos_rank": 7
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 5,
+    "losses": 2,
+    "record": "5-2",
+    "rating": 7.194168,
+    "srs": 8.732869,
+    "elo": 1580.69375,
+    "elo_points": 5.655466,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": 2.013434,
+    "sos": 1.088819,
+    "sos_rank": 2
+   },
+   {
+    "rank": 3,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 4,
+    "record": "4-4",
+    "rating": 4.562107,
+    "srs": 2.98074,
+    "elo": 1587.525867,
+    "elo_points": 6.143475,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": 0.858584,
+    "sos": -0.567217,
+    "sos_rank": 5
+   },
+   {
+    "rank": 4,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 3,
+    "record": "4-3",
+    "rating": -0.09207,
+    "srs": -1.982915,
+    "elo": 1526.700062,
+    "elo_points": 1.798774,
+    "prev_rank": 6,
+    "rank_change": 2,
+    "rating_change": 3.646726,
+    "sos": -1.330663,
+    "sos_rank": 6
+   },
+   {
+    "rank": 5,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 4,
+    "record": "4-4",
+    "rating": -2.264768,
+    "srs": -2.329276,
+    "elo": 1470.713566,
+    "elo_points": -2.200261,
+    "prev_rank": 4,
+    "rank_change": -1,
+    "rating_change": -3.535118,
+    "sos": -5.066002,
+    "sos_rank": 8
+   },
+   {
+    "rank": 6,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 4,
+    "record": "4-4",
+    "rating": -4.68203,
+    "srs": -3.172905,
+    "elo": 1414.841049,
+    "elo_points": -6.191155,
+    "prev_rank": 5,
+    "rank_change": -1,
+    "rating_change": -2.050874,
+    "sos": 2.287439,
+    "sos_rank": 1
+   },
+   {
+    "rank": 7,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 6,
+    "record": "2-6",
+    "rating": -7.261865,
+    "srs": -4.961099,
+    "elo": 1367.64037,
+    "elo_points": -9.562632,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": -0.917708,
+    "sos": -0.435451,
+    "sos_rank": 4
+   },
+   {
+    "rank": 8,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 6,
+    "record": "2-6",
+    "rating": -10.253792,
+    "srs": -7.895311,
+    "elo": 1324.945392,
+    "elo_points": -12.612273,
+    "prev_rank": 8,
+    "rank_change": 0,
+    "rating_change": -0.289247,
+    "sos": 0.106982,
+    "sos_rank": 3
+   }
+  ],
+  "9": [
+   {
+    "rank": 1,
+    "team": "Golf",
+    "conference": "Test",
+    "wins": 8,
+    "losses": 1,
+    "record": "8-1",
+    "rating": 13.428305,
+    "srs": 9.179218,
+    "elo": 1749.000718,
+    "elo_points": 17.677393,
+    "prev_rank": 1,
+    "rank_change": 0,
+    "rating_change": 0.630054,
+    "sos": -3.476662,
+    "sos_rank": 7
+   },
+   {
+    "rank": 2,
+    "team": "Bravo",
+    "conference": "Test",
+    "wins": 5,
+    "losses": 2,
+    "record": "5-2",
+    "rating": 7.077556,
+    "srs": 8.499646,
+    "elo": 1580.69375,
+    "elo_points": 5.655466,
+    "prev_rank": 2,
+    "rank_change": 0,
+    "rating_change": -0.116611,
+    "sos": 0.403506,
+    "sos_rank": 2
+   },
+   {
+    "rank": 3,
+    "team": "Foxtrot",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 5,
+    "record": "4-5",
+    "rating": 2.330011,
+    "srs": 1.808474,
+    "elo": 1541.438892,
+    "elo_points": 2.851548,
+    "prev_rank": 3,
+    "rank_change": 0,
+    "rating_change": -2.232096,
+    "sos": -0.027412,
+    "sos_rank": 3
+   },
+   {
+    "rank": 4,
+    "team": "Hotel",
+    "conference": "Test",
+    "wins": 5,
+    "losses": 4,
+    "record": "5-4",
+    "rating": -0.089337,
+    "srs": -1.270339,
+    "elo": 1516.800541,
+    "elo_points": 1.091666,
+    "prev_rank": 5,
+    "rank_change": 1,
+    "rating_change": 2.175432,
+    "sos": -4.81592,
+    "sos_rank": 8
+   },
+   {
+    "rank": 5,
+    "team": "Delta",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 4,
+    "record": "4-4",
+    "rating": -2.56547,
+    "srs": -2.981866,
+    "elo": 1471.430197,
+    "elo_points": -2.149073,
+    "prev_rank": 4,
+    "rank_change": -1,
+    "rating_change": -2.473399,
+    "sos": -1.219719,
+    "sos_rank": 5
+   },
+   {
+    "rank": 6,
+    "team": "Charlie",
+    "conference": "Test",
+    "wins": 4,
+    "losses": 5,
+    "record": "4-5",
+    "rating": -5.138594,
+    "srs": -3.377248,
+    "elo": 1404.918042,
+    "elo_points": -6.899941,
+    "prev_rank": 6,
+    "rank_change": 0,
+    "rating_change": -0.456564,
+    "sos": 3.84145,
+    "sos_rank": 1
+   },
+   {
+    "rank": 7,
+    "team": "Echo",
+    "conference": "Test",
+    "wins": 2,
+    "losses": 6,
+    "record": "2-6",
+    "rating": -7.470383,
+    "srs": -5.378133,
+    "elo": 1367.64037,
+    "elo_points": -9.562632,
+    "prev_rank": 7,
+    "rank_change": 0,
+    "rating_change": -0.208517,
+    "sos": -1.40533,
+    "sos_rank": 6
+   },
+   {
+    "rank": 8,
+    "team": "Alpha",
+    "conference": "Test",
+    "wins": 3,
+    "losses": 6,
+    "record": "3-6",
+    "rating": -7.57209,
+    "srs": -6.479754,
+    "elo": 1380.215257,
+    "elo_points": -8.664426,
+    "prev_rank": 8,
+    "rank_change": 0,
+    "rating_change": 2.681702,
+    "sos": -0.241819,
+    "sos_rank": 4
+   }
+  ]
+ }
+}

@@ -28,6 +28,13 @@ srs: # least-squares fit of capped margins, re-solved before every week
   season_regression: 0.35 # prior = (1 - regression) * last season's final rating
   new_team_prior: -10 # prior for a team new to FBS (points vs. an average FBS team)
   fcs_prior: -25 # first-season prior for the shared FCS pseudo-team
+  # Offense/defense (roadmap item 2): a second fit, of game TOTALS (uncapped), re-solved alongside the
+  # margin fit. Each team gets a total effect (points it adds to a game's total); offense = (rating +
+  # effect) / 2, defense = (rating - effect) / 2. The margin fit above is untouched by these settings.
+  total_prior_games: 1 # pseudo-games pulling each total effect toward its prior (= prior_games: equal priors on offense and defense)
+  total_season_regression: 0.35 # total-effect prior = (1 - regression) * last season's final effect (new teams: 0)
+  points_prior_games: 20 # pseudo-games pulling the league's points per team toward last season's final level
+  points_per_team: 28.0 # league points per team per game before the first replayed season's first game
 
 elo:
   k: 30 # update size

@@ -62,8 +62,28 @@ def test_backtest_rows_ignore_results_from_the_same_and_later_slates(cfg):
     early = [gid for gid in base if slate_of[gid] <= cutoff]
     assert early
     for gid in early:
-        for col in ("model_margin", "srs_margin", "elo_margin"):
+        for col in ("model_margin", "srs_margin", "elo_margin", "model_total"):
             assert scrambled[gid][col] == base[gid][col]
+
+
+@pytest.mark.parametrize("cutoff", [(2021, 0, 1, 0), (2022, 0, 4, 0)])
+def test_predicted_totals_only_use_earlier_slates(cfg, cutoff):
+    def totals(league):
+        out = {}
+
+        def record(slate, games, snapshot):
+            for g in games:
+                out[g.id] = (g.slate, snapshot.srs_total(g.home, g.away))
+
+        Engine(cfg).run(league, on_slate=record)
+        return out
+
+    league = make_league()
+    base, scrambled = totals(league), totals(scramble_from(league, cutoff))
+    early = [gid for gid, (slate, _) in base.items() if slate <= cutoff]
+    assert early and all(scrambled[gid][1] == base[gid][1] for gid in early)
+    later = [gid for gid, (slate, _) in base.items() if slate > cutoff]
+    assert any(scrambled[gid][1] != base[gid][1] for gid in later)  # sanity: the scramble does reach later totals
 
 
 def test_dropping_all_future_games_gives_the_same_predictions(cfg):

@@ -17,8 +17,8 @@ EXP_DIR = ROOT / "experiments"
 LOG_PATH = EXP_DIR / "log.csv"
 RUNS_DIR = EXP_DIR / "runs"
 
-INT_FIELDS = {"game_id", "season", "week", "neutral", "conference_game", "actual_margin", "model_su", "line_su"}
-FLOAT_FIELDS = {"model_margin", "srs_margin", "elo_margin", "line_margin", "model_error", "line_error", "edge"}
+INT_FIELDS = {"game_id", "season", "week", "neutral", "conference_game", "actual_margin", "model_su", "line_su", "actual_total"}
+FLOAT_FIELDS = {"model_margin", "srs_margin", "elo_margin", "line_margin", "model_error", "line_error", "edge", "model_total"}
 
 
 # ---- run ids, git --------------------------------------------------------------------------
