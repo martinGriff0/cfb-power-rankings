@@ -1,0 +1,656 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2021,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T15:49:22Z",
+  "week_end": "2021-12-06T04:00:00Z",
+  "records": 11,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401282156,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T00:00:00.000Z",
+   "homeTeamId": 2636,
+   "homeTeam": "UTSA",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 49,
+   "awayTeamId": 98,
+   "awayTeam": "Western Kentucky",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3.5,
+     "formattedSpread": "Western Kentucky -3.5",
+     "spreadOpen": 1,
+     "overUnder": 74.5,
+     "overUnderOpen": 72,
+     "homeMoneyline": 105,
+     "awayMoneyline": -120
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Western Kentucky -3",
+     "spreadOpen": null,
+     "overUnder": 74.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3.5,
+     "formattedSpread": "Western Kentucky -3.5",
+     "spreadOpen": null,
+     "overUnder": 74.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Western Kentucky -3",
+     "spreadOpen": null,
+     "overUnder": 74.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331159,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T01:00:00.000Z",
+   "homeTeamId": 254,
+   "homeTeam": "Utah",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 38,
+   "awayTeamId": 2483,
+   "awayTeam": "Oregon",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -3,
+     "formattedSpread": "Utah -3.0",
+     "spreadOpen": -3,
+     "overUnder": 57.5,
+     "overUnderOpen": 60,
+     "homeMoneyline": -145,
+     "awayMoneyline": 125
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -3,
+     "formattedSpread": "Utah -3",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3,
+     "formattedSpread": "Utah -3",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3,
+     "formattedSpread": "Utah -3",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401287953,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T17:00:00.000Z",
+   "homeTeamId": 197,
+   "homeTeam": "Oklahoma State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 16,
+   "awayTeamId": 239,
+   "awayTeam": "Baylor",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -7,
+     "formattedSpread": "Oklahoma State -7.0",
+     "spreadOpen": -6.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 48,
+     "homeMoneyline": -275,
+     "awayMoneyline": 225
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -7,
+     "formattedSpread": "Oklahoma State -7",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "Oklahoma State -7",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -7,
+     "formattedSpread": "Oklahoma State -7",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331160,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T17:00:00.000Z",
+   "homeTeamId": 2459,
+   "homeTeam": "Northern Illinois",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 2309,
+   "awayTeam": "Kent State",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 23,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 4,
+     "formattedSpread": "Kent State -4.0",
+     "spreadOpen": 2,
+     "overUnder": 75.5,
+     "overUnderOpen": 72,
+     "homeMoneyline": 135,
+     "awayMoneyline": -160
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3.5,
+     "formattedSpread": "Kent State -3.5",
+     "spreadOpen": null,
+     "overUnder": 75.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4,
+     "formattedSpread": "Kent State -4",
+     "spreadOpen": null,
+     "overUnder": 75.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3.5,
+     "formattedSpread": "Kent State -3.5",
+     "spreadOpen": null,
+     "overUnder": 75.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401310676,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T20:00:00.000Z",
+   "homeTeamId": 21,
+   "homeTeam": "San Diego State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 328,
+   "awayTeam": "Utah State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 46,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "San Diego State -6.0",
+     "spreadOpen": -4,
+     "overUnder": 49.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": -230,
+     "awayMoneyline": 190
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -6.5,
+     "formattedSpread": "San Diego State -6.5",
+     "spreadOpen": null,
+     "overUnder": 49.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -6.5,
+     "formattedSpread": "San Diego State -6.5",
+     "spreadOpen": null,
+     "overUnder": 49.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -6.5,
+     "formattedSpread": "San Diego State -6.5",
+     "spreadOpen": null,
+     "overUnder": 49.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331161,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T20:30:00.000Z",
+   "homeTeamId": 309,
+   "homeTeam": "Louisiana",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 2026,
+   "awayTeam": "App State",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 2.5,
+     "formattedSpread": "App State -2.5",
+     "spreadOpen": 2,
+     "overUnder": 52,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 115,
+     "awayMoneyline": -135
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "App State -2.5",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 2.5,
+     "formattedSpread": "App State -2.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 2.5,
+     "formattedSpread": "App State -2.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401282154,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T21:00:00.000Z",
+   "homeTeamId": 333,
+   "homeTeam": "Alabama",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 61,
+   "awayTeam": "Georgia",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 6.5,
+     "formattedSpread": "Georgia -6.5",
+     "spreadOpen": 4,
+     "overUnder": 48.5,
+     "overUnderOpen": 52,
+     "homeMoneyline": 195,
+     "awayMoneyline": -235
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 6,
+     "formattedSpread": "Georgia -6",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 6.5,
+     "formattedSpread": "Georgia -6.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 6,
+     "formattedSpread": "Georgia -6",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331162,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-04T21:00:00.000Z",
+   "homeTeamId": 2132,
+   "homeTeam": "Cincinnati",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 248,
+   "awayTeam": "Houston",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -10.5,
+     "formattedSpread": "Cincinnati -10.5",
+     "spreadOpen": -10,
+     "overUnder": 52.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": -415,
+     "awayMoneyline": 310
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -10.5,
+     "formattedSpread": "Cincinnati -10.5",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -10.5,
+     "formattedSpread": "Cincinnati -10.5",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -10.5,
+     "formattedSpread": "Cincinnati -10.5",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331163,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-05T01:00:00.000Z",
+   "homeTeamId": 154,
+   "homeTeam": "Wake Forest",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 221,
+   "awayTeam": "Pittsburgh",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3.5,
+     "formattedSpread": "Pittsburgh -3.5",
+     "spreadOpen": 3,
+     "overUnder": 73,
+     "overUnderOpen": 72,
+     "homeMoneyline": -160,
+     "awayMoneyline": 135
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3.5,
+     "formattedSpread": "Pittsburgh -3.5",
+     "spreadOpen": null,
+     "overUnder": 72.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3.5,
+     "formattedSpread": "Pittsburgh -3.5",
+     "spreadOpen": null,
+     "overUnder": 72.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3.5,
+     "formattedSpread": "Pittsburgh -3.5",
+     "spreadOpen": null,
+     "overUnder": 72.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401331447,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-05T01:00:00.000Z",
+   "homeTeamId": 2294,
+   "homeTeam": "Iowa",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 3,
+   "awayTeamId": 130,
+   "awayTeam": "Michigan",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -12,
+     "formattedSpread": "Iowa -12.0",
+     "spreadOpen": -10.5,
+     "overUnder": 44,
+     "overUnderOpen": 44,
+     "homeMoneyline": -520,
+     "awayMoneyline": 375
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 12,
+     "formattedSpread": "Michigan -12",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 12,
+     "formattedSpread": "Michigan -12",
+     "spreadOpen": null,
+     "overUnder": 44,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 12,
+     "formattedSpread": "Michigan -12",
+     "spreadOpen": null,
+     "overUnder": 44,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401387250,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2021-12-05T04:00:00.000Z",
+   "homeTeamId": 25,
+   "homeTeam": "California",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 30,
+   "awayTeam": "USC",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -4.5,
+     "formattedSpread": "California -4.5",
+     "spreadOpen": -2.5,
+     "overUnder": 57.5,
+     "overUnderOpen": 57.5,
+     "homeMoneyline": -195,
+     "awayMoneyline": 165
+    },
+    {
+     "provider": "consensus",
+     "spread": -4.5,
+     "formattedSpread": "California -4.5",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -4.5,
+     "formattedSpread": "California -4.5",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

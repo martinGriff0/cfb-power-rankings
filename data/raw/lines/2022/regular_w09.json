@@ -1,0 +1,4568 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2022,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T15:49:22Z",
+  "week_end": "2022-10-31T03:59:00Z",
+  "records": 99,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401411146,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-27T23:30:00.000Z",
+   "homeTeamId": 152,
+   "homeTeam": "NC State",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 22,
+   "awayTeamId": 259,
+   "awayTeam": "Virginia Tech",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -13,
+     "formattedSpread": "NC State -13.0",
+     "spreadOpen": -13.5,
+     "overUnder": 39,
+     "overUnderOpen": 40,
+     "homeMoneyline": -585,
+     "awayMoneyline": 410
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -13,
+     "formattedSpread": "NC State -13",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -13.5,
+     "formattedSpread": "NC State -13.5",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -13.5,
+     "formattedSpread": "NC State -13.5",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426359,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-27T23:30:00.000Z",
+   "homeTeamId": 2572,
+   "homeTeam": "Southern Miss",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 39,
+   "awayTeamId": 309,
+   "awayTeam": "Louisiana",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 2.5,
+     "formattedSpread": "Louisiana -2.5",
+     "spreadOpen": 2,
+     "overUnder": 42.5,
+     "overUnderOpen": 43.5,
+     "homeMoneyline": -125,
+     "awayMoneyline": 105
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "Louisiana -2.5",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 2.5,
+     "formattedSpread": "Louisiana -2.5",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 2.5,
+     "formattedSpread": "Louisiana -2.5",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404026,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-28T02:00:00.000Z",
+   "homeTeamId": 265,
+   "homeTeam": "Washington State",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 254,
+   "awayTeam": "Utah",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 7.5,
+     "formattedSpread": "Utah -7.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": null,
+     "awayMoneyline": -330
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 7,
+     "formattedSpread": "Utah -7",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 7,
+     "formattedSpread": "Utah -7",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "Utah -7.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415202,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-28T22:30:00.000Z",
+   "homeTeamId": 171,
+   "homeTeam": "Columbia",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 16,
+   "awayTeamId": 43,
+   "awayTeam": "Yale",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 5,
+     "formattedSpread": "Yale -5",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Yale -3",
+     "spreadOpen": null,
+     "overUnder": 41.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415645,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T00:00:00.000Z",
+   "homeTeamId": 252,
+   "homeTeam": "BYU",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 151,
+   "awayTeam": "East Carolina",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -3,
+     "formattedSpread": "BYU -3",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "BYU -3.5",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3,
+     "formattedSpread": "BYU -3",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": -3,
+     "formattedSpread": "BYU -3.0",
+     "spreadOpen": -3,
+     "overUnder": 64,
+     "overUnderOpen": 60.5,
+     "homeMoneyline": -150,
+     "awayMoneyline": 130
+    }
+   ]
+  },
+  {
+   "id": 401426594,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T00:00:00.000Z",
+   "homeTeamId": 2229,
+   "homeTeam": "Florida International",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 2348,
+   "awayTeam": "Louisiana Tech",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 34,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 6.5,
+     "formattedSpread": "Louisiana Tech -6.5",
+     "spreadOpen": 9.5,
+     "overUnder": 57,
+     "overUnderOpen": 58.5,
+     "homeMoneyline": 200,
+     "awayMoneyline": -240
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 6.5,
+     "formattedSpread": "Louisiana Tech -6.5",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 6.5,
+     "formattedSpread": "Louisiana Tech -6.5",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 6,
+     "formattedSpread": "Louisiana Tech -6",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401403927,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2,
+   "homeTeam": "Auburn",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 8,
+   "awayTeam": "Arkansas",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 4,
+     "formattedSpread": "Arkansas -4.0",
+     "spreadOpen": 4,
+     "overUnder": 60,
+     "overUnderOpen": 60.5,
+     "homeMoneyline": 160,
+     "awayMoneyline": -185
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 4,
+     "formattedSpread": "Arkansas -4",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4,
+     "formattedSpread": "Arkansas -4",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 4,
+     "formattedSpread": "Arkansas -4",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404100,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 66,
+   "homeTeam": "Iowa State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 201,
+   "awayTeam": "Oklahoma",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 2,
+     "formattedSpread": "Oklahoma -2.0",
+     "spreadOpen": 2.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": null,
+     "awayMoneyline": -120
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 1.5,
+     "formattedSpread": "Oklahoma -1.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 1.5,
+     "formattedSpread": "Oklahoma -1.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 1.5,
+     "formattedSpread": "Oklahoma -1.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404103,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 277,
+   "homeTeam": "West Virginia",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2628,
+   "awayTeam": "TCU",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 7,
+     "formattedSpread": "TCU -7.0",
+     "spreadOpen": 6.5,
+     "overUnder": 70.5,
+     "overUnderOpen": 70,
+     "homeMoneyline": 255,
+     "awayMoneyline": -310
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 7,
+     "formattedSpread": "TCU -7",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 7,
+     "formattedSpread": "TCU -7",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7,
+     "formattedSpread": "TCU -7",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404129,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 183,
+   "homeTeam": "Syracuse",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 87,
+   "awayTeam": "Notre Dame",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -1,
+     "formattedSpread": "Syracuse -1.0",
+     "spreadOpen": -2,
+     "overUnder": 48,
+     "overUnderOpen": 46,
+     "homeMoneyline": -140,
+     "awayMoneyline": 120
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 0,
+     "formattedSpread": "Notre Dame -0",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 1,
+     "formattedSpread": "Notre Dame -1",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 1,
+     "formattedSpread": "Notre Dame -1",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404154,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 41,
+   "homeTeam": "UConn",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 103,
+   "awayTeam": "Boston College",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 8,
+     "formattedSpread": "Boston College -8.0",
+     "spreadOpen": 9,
+     "overUnder": 44,
+     "overUnderOpen": 46,
+     "homeMoneyline": 275,
+     "awayMoneyline": -350
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 7.5,
+     "formattedSpread": "Boston College -7.5",
+     "spreadOpen": null,
+     "overUnder": 44,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 8,
+     "formattedSpread": "Boston College -8",
+     "spreadOpen": null,
+     "overUnder": 44,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 8,
+     "formattedSpread": "Boston College -8",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401405126,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 213,
+   "homeTeam": "Penn State",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 194,
+   "awayTeam": "Ohio State",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 44,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 15.5,
+     "formattedSpread": "Ohio State -15.5",
+     "spreadOpen": 15,
+     "overUnder": 61,
+     "overUnderOpen": 61.5,
+     "homeMoneyline": 475,
+     "awayMoneyline": -700
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 15.5,
+     "formattedSpread": "Ohio State -15.5",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 15.5,
+     "formattedSpread": "Ohio State -15.5",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 16,
+     "formattedSpread": "Ohio State -16",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401411147,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 52,
+   "homeTeam": "Florida State",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 59,
+   "awayTeam": "Georgia Tech",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -24,
+     "formattedSpread": "Florida State -24.0",
+     "spreadOpen": -20.5,
+     "overUnder": 48,
+     "overUnderOpen": 48,
+     "homeMoneyline": -2800,
+     "awayMoneyline": 1100
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -23.5,
+     "formattedSpread": "Florida State -23.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -23.5,
+     "formattedSpread": "Florida State -23.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -23.5,
+     "formattedSpread": "Florida State -23.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415643,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 248,
+   "homeTeam": "Houston",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 58,
+   "awayTeam": "South Florida",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -17,
+     "formattedSpread": "Houston -17",
+     "spreadOpen": null,
+     "overUnder": 59,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -17.5,
+     "formattedSpread": "Houston -17.5",
+     "spreadOpen": null,
+     "overUnder": 59,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -17.5,
+     "formattedSpread": "Houston -17.5",
+     "spreadOpen": null,
+     "overUnder": 59,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": -17.5,
+     "formattedSpread": "Houston -17.5",
+     "spreadOpen": -18,
+     "overUnder": 59.5,
+     "overUnderOpen": 62,
+     "homeMoneyline": -1100,
+     "awayMoneyline": 650
+    }
+   ]
+  },
+  {
+   "id": 401416630,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2199,
+   "homeTeam": "Eastern Michigan",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 2649,
+   "awayTeam": "Toledo",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 4,
+     "formattedSpread": "Toledo -4.0",
+     "spreadOpen": 8.5,
+     "overUnder": 54,
+     "overUnderOpen": 58,
+     "homeMoneyline": 265,
+     "awayMoneyline": -330
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 4,
+     "formattedSpread": "Toledo -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4,
+     "formattedSpread": "Toledo -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 4.5,
+     "formattedSpread": "Toledo -4.5",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401416631,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2006,
+   "homeTeam": "Akron",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 9,
+   "awayTeamId": 193,
+   "awayTeam": "Miami (OH)",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 9.5,
+     "formattedSpread": "Miami (OH) -9.5",
+     "spreadOpen": 9,
+     "overUnder": 51.5,
+     "overUnderOpen": 46,
+     "homeMoneyline": 270,
+     "awayMoneyline": -340
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 9,
+     "formattedSpread": "Miami (OH) -9",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 9,
+     "formattedSpread": "Miami (OH) -9",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 9,
+     "formattedSpread": "Miami (OH) -9",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420784,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2415,
+   "homeTeam": "Morgan State",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 41,
+   "awayTeamId": 2569,
+   "awayTeam": "South Carolina State",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 10.5,
+     "formattedSpread": "South Carolina State -10.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 10.5,
+     "formattedSpread": "South Carolina State -10.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423141,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2086,
+   "homeTeam": "Butler",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 56,
+   "awayTeamId": 2413,
+   "awayTeam": "Morehead State",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -8.5,
+     "formattedSpread": "Butler -8.5",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -8.5,
+     "formattedSpread": "Butler -8.5",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423421,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2529,
+   "homeTeam": "Sacred Heart",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 2598,
+   "awayTeam": "Saint Francis",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 44,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 6,
+     "formattedSpread": "Saint Francis -6",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 6,
+     "formattedSpread": "Saint Francis -6",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423436,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2115,
+   "homeTeam": "Central Connecticut",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2681,
+   "awayTeam": "Wagner",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -8.5,
+     "formattedSpread": "Central Connecticut -8.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -9,
+     "formattedSpread": "Central Connecticut -9",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401431406,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2368,
+   "homeTeam": "Marist",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 37,
+   "awayTeamId": 2506,
+   "awayTeam": "Presbyterian",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -13,
+     "formattedSpread": "Marist -13",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401432242,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:00:00.000Z",
+   "homeTeamId": 2184,
+   "homeTeam": "Duquesne",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 48,
+   "awayTeamId": 2341,
+   "awayTeam": "Long Island University",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 50,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -13,
+     "formattedSpread": "Duquesne -13",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401411150,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:30:00.000Z",
+   "homeTeamId": 258,
+   "homeTeam": "Virginia",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 12,
+   "awayTeamId": 2390,
+   "awayTeam": "Miami",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3,
+     "formattedSpread": "Miami -3.0",
+     "spreadOpen": 2.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": 120,
+     "awayMoneyline": -140
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Miami -3",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Miami -3",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Miami -3",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415192,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:30:00.000Z",
+   "homeTeamId": 225,
+   "homeTeam": "Brown",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 219,
+   "awayTeam": "Pennsylvania",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 13,
+     "formattedSpread": "Pennsylvania -13",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 13,
+     "formattedSpread": "Pennsylvania -13",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401422992,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T16:30:00.000Z",
+   "homeTeamId": 322,
+   "homeTeam": "Lafayette",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 20,
+   "awayTeamId": 46,
+   "awayTeam": "Georgetown",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 30,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -10.5,
+     "formattedSpread": "Lafayette -10.5",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -10,
+     "formattedSpread": "Lafayette -10",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401421099,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2900,
+   "homeTeam": "St. Thomas (MN)",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 49,
+   "awayTeamId": 301,
+   "awayTeam": "San Diego",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -6.5,
+     "formattedSpread": "St. Thomas (MN) -6.5",
+     "spreadOpen": null,
+     "overUnder": 44,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401421108,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2168,
+   "homeTeam": "Dayton",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2674,
+   "awayTeam": "Valparaiso",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -3,
+     "formattedSpread": "Dayton -3",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3,
+     "formattedSpread": "Dayton -3",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401422983,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2083,
+   "homeTeam": "Bucknell",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 7,
+   "awayTeamId": 2142,
+   "awayTeam": "Colgate",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 7.5,
+     "formattedSpread": "Colgate -7.5",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "Colgate -7.5",
+     "spreadOpen": null,
+     "overUnder": 42,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423156,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 56,
+   "homeTeam": "Stetson",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 17,
+   "awayTeamId": 2181,
+   "awayTeam": "Drake",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -7,
+     "formattedSpread": "Stetson -7",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424390,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2729,
+   "homeTeam": "William & Mary",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 227,
+   "awayTeam": "Rhode Island",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 30,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -6.5,
+     "formattedSpread": "William & Mary -6.5",
+     "spreadOpen": null,
+     "overUnder": 59.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -6.5,
+     "formattedSpread": "William & Mary -6.5",
+     "spreadOpen": null,
+     "overUnder": 59.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424409,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2405,
+   "homeTeam": "Monmouth",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 48,
+   "awayTeamId": 119,
+   "awayTeam": "Towson",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "Caesars Sportsbook (Colorado)",
+     "spread": -19.5,
+     "formattedSpread": "Monmouth -19.5",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424440,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 399,
+   "homeTeam": "UAlbany",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 59,
+   "awayTeamId": 2619,
+   "awayTeam": "Stony Brook",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -9.5,
+     "formattedSpread": "UAlbany -9.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424441,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 222,
+   "homeTeam": "Villanova",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 2261,
+   "awayTeam": "Hampton",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -22.5,
+     "formattedSpread": "Villanova -22.5",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424442,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 311,
+   "homeTeam": "Maine",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 257,
+   "awayTeam": "Richmond",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 14.5,
+     "formattedSpread": "Richmond -14.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401425415,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 107,
+   "homeTeam": "Holy Cross",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 53,
+   "awayTeamId": 2230,
+   "awayTeam": "Fordham",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -10.5,
+     "formattedSpread": "Holy Cross -10.5",
+     "spreadOpen": null,
+     "overUnder": 68.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -10,
+     "formattedSpread": "Holy Cross -10",
+     "spreadOpen": null,
+     "overUnder": 68.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401428193,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:00:00.000Z",
+   "homeTeamId": 2448,
+   "homeTeam": "North Carolina A&T",
+   "homeConference": "Big South",
+   "homeClassification": "fcs",
+   "homeScore": 45,
+   "awayTeamId": 2097,
+   "awayTeam": "Campbell",
+   "awayConference": "Big South",
+   "awayClassification": "fcs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Campbell -3",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Campbell -3",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413209,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:30:00.000Z",
+   "homeTeamId": 2747,
+   "homeTeam": "Wofford",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 48,
+   "awayTeamId": 2193,
+   "awayTeam": "East Tennessee State",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 7.5,
+     "formattedSpread": "East Tennessee State -7.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "East Tennessee State -7.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418600,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:30:00.000Z",
+   "homeTeamId": 159,
+   "homeTeam": "Dartmouth",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 13,
+   "awayTeamId": 108,
+   "awayTeam": "Harvard",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 2.5,
+     "formattedSpread": "Harvard -2.5",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401422926,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:30:00.000Z",
+   "homeTeamId": 2678,
+   "homeTeam": "VMI",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 2382,
+   "awayTeam": "Mercer",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 55,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 27.5,
+     "formattedSpread": "Mercer -27.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401428220,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T17:30:00.000Z",
+   "homeTeamId": 2241,
+   "homeTeam": "Gardner-Webb",
+   "homeConference": "Big South",
+   "homeClassification": "fcs",
+   "homeScore": 48,
+   "awayTeamId": 2803,
+   "awayTeam": "Bryant",
+   "awayConference": "Big South",
+   "awayClassification": "fcs",
+   "awayScore": 40,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -17,
+     "formattedSpread": "Gardner-Webb -17",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418641,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2546,
+   "homeTeam": "Southeast Missouri State",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 23,
+   "awayTeamId": 2198,
+   "awayTeam": "Eastern Kentucky",
+   "awayConference": "Atlantic Sun",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -6,
+     "formattedSpread": "Southeast Missouri State -6",
+     "spreadOpen": null,
+     "overUnder": 71.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420793,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2450,
+   "homeTeam": "Norfolk State",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 47,
+   "awayTeam": "Howard",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 49,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 7,
+     "formattedSpread": "Howard -7",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7,
+     "formattedSpread": "Howard -7",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420803,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2169,
+   "homeTeam": "Delaware State",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 2428,
+   "awayTeam": "North Carolina Central",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 13,
+     "formattedSpread": "North Carolina Central -13",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420826,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2754,
+   "homeTeam": "Youngstown State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 45,
+   "awayTeamId": 233,
+   "awayTeam": "South Dakota",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3.5,
+     "formattedSpread": "Youngstown State -3.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401421133,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 231,
+   "homeTeam": "Furman",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 236,
+   "awayTeam": "Chattanooga",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7,
+     "formattedSpread": "Chattanooga -7",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401421143,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2643,
+   "homeTeam": "The Citadel",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 3,
+   "awayTeamId": 2535,
+   "awayTeam": "Samford",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 15.5,
+     "formattedSpread": "Samford -15.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423950,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 2296,
+   "homeTeam": "Jackson State",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2582,
+   "awayTeam": "Southern",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -17.5,
+     "formattedSpread": "Jackson State -17.5",
+     "spreadOpen": null,
+     "overUnder": 56,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -18,
+     "formattedSpread": "Jackson State -18",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426593,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:00:00.000Z",
+   "homeTeamId": 242,
+   "homeTeam": "Rice",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 23,
+   "awayTeamId": 2429,
+   "awayTeam": "Charlotte",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 56,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -15,
+     "formattedSpread": "Rice -15.0",
+     "spreadOpen": -16.5,
+     "overUnder": 61.5,
+     "overUnderOpen": 63,
+     "homeMoneyline": -900,
+     "awayMoneyline": 575
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -15,
+     "formattedSpread": "Rice -15",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -15.5,
+     "formattedSpread": "Rice -15.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -15,
+     "formattedSpread": "Rice -15",
+     "spreadOpen": null,
+     "overUnder": 61.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401405123,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T18:30:00.000Z",
+   "homeTeamId": 135,
+   "homeTeam": "Minnesota",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 164,
+   "awayTeam": "Rutgers",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14.0",
+     "spreadOpen": -14,
+     "overUnder": 40.5,
+     "overUnderOpen": 41,
+     "homeMoneyline": -600,
+     "awayMoneyline": 425
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 40.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 40.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars Sportsbook (Colorado)",
+     "spread": -14.5,
+     "formattedSpread": "Minnesota -14.5",
+     "spreadOpen": null,
+     "overUnder": 40.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413338,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2692,
+   "homeTeam": "Weber State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 149,
+   "awayTeam": "Montana",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "Weber State -3.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3.5,
+     "formattedSpread": "Weber State -3.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418798,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2277,
+   "homeTeam": "Houston Christian",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 28,
+   "awayTeamId": 2630,
+   "awayTeam": "UT Martin",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 24,
+     "formattedSpread": "UT Martin -24",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 24,
+     "formattedSpread": "UT Martin -24",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418841,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2571,
+   "homeTeam": "South Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 49,
+   "awayTeamId": 282,
+   "awayTeam": "Indiana State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -26.5,
+     "formattedSpread": "South Dakota State -26.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -26.5,
+     "formattedSpread": "South Dakota State -26.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420812,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2623,
+   "homeTeam": "Missouri State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 64,
+   "awayTeamId": 2710,
+   "awayTeam": "Western Illinois",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -17.5,
+     "formattedSpread": "Missouri State -17.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424932,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2755,
+   "homeTeam": "Grambling",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2016,
+   "awayTeam": "Alcorn State",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 8,
+     "formattedSpread": "Alcorn State -8",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424941,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2504,
+   "homeTeam": "Prairie View A&M",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 58,
+   "awayTeamId": 2065,
+   "awayTeam": "Bethune-Cookman",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 48,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -16.5,
+     "formattedSpread": "Prairie View A&M -16.5",
+     "spreadOpen": null,
+     "overUnder": 56,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401425425,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 93,
+   "homeTeam": "Murray State",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 19,
+   "awayTeamId": 2634,
+   "awayTeam": "Tennessee State",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 14,
+     "formattedSpread": "Tennessee State -14",
+     "spreadOpen": null,
+     "overUnder": 50,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401425520,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 79,
+   "homeTeam": "Southern Illinois",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 36,
+   "awayTeamId": 2460,
+   "awayTeam": "Northern Iowa",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 37,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -5.5,
+     "formattedSpread": "Southern Illinois -5.5",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -5.5,
+     "formattedSpread": "Southern Illinois -5.5",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426361,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:00:00.000Z",
+   "homeTeamId": 2247,
+   "homeTeam": "Georgia State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 295,
+   "awayTeam": "Old Dominion",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -3.5,
+     "formattedSpread": "Georgia State -3.5",
+     "spreadOpen": -4,
+     "overUnder": 53.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -180,
+     "awayMoneyline": 155
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -3.5,
+     "formattedSpread": "Georgia State -3.5",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "Georgia State -3.5",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -4,
+     "formattedSpread": "Georgia State -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401403928,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 61,
+   "homeTeam": "Georgia",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 57,
+   "awayTeam": "Florida",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -23,
+     "formattedSpread": "Georgia -23.0",
+     "spreadOpen": -22,
+     "overUnder": 56.5,
+     "overUnderOpen": 57,
+     "homeMoneyline": -2500,
+     "awayMoneyline": 1050
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -23,
+     "formattedSpread": "Georgia -23",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -23,
+     "formattedSpread": "Georgia -23",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -23,
+     "formattedSpread": "Georgia -23",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404024,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 25,
+   "homeTeam": "California",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 2483,
+   "awayTeam": "Oregon",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 16.5,
+     "formattedSpread": "Oregon -16.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 16.5,
+     "formattedSpread": "Oregon -16.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 17,
+     "formattedSpread": "Oregon -17",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": 17,
+     "formattedSpread": "Oregon -17.0",
+     "spreadOpen": 15,
+     "overUnder": 56.5,
+     "overUnderOpen": 57,
+     "homeMoneyline": 525,
+     "awayMoneyline": -800
+    }
+   ]
+  },
+  {
+   "id": 401404102,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2306,
+   "homeTeam": "Kansas State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 48,
+   "awayTeamId": 197,
+   "awayTeam": "Oklahoma State",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "Kansas State -2.5",
+     "spreadOpen": 1,
+     "overUnder": 57.5,
+     "overUnderOpen": 58,
+     "homeMoneyline": -130,
+     "awayMoneyline": 110
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -2.5,
+     "formattedSpread": "Kansas State -2.5",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -2.5,
+     "formattedSpread": "Kansas State -2.5",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -2,
+     "formattedSpread": "Kansas State -2",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401405122,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2294,
+   "homeTeam": "Iowa",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 33,
+   "awayTeamId": 77,
+   "awayTeam": "Northwestern",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -11.5,
+     "formattedSpread": "Iowa -11.5",
+     "spreadOpen": -11,
+     "overUnder": 37.5,
+     "overUnderOpen": 35.5,
+     "homeMoneyline": -430,
+     "awayMoneyline": 320
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -11.5,
+     "formattedSpread": "Iowa -11.5",
+     "spreadOpen": null,
+     "overUnder": 37,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -11.5,
+     "formattedSpread": "Iowa -11.5",
+     "spreadOpen": null,
+     "overUnder": 37.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -11.5,
+     "formattedSpread": "Iowa -11.5",
+     "spreadOpen": null,
+     "overUnder": 37.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401405124,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 158,
+   "homeTeam": "Nebraska",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 9,
+   "awayTeamId": 356,
+   "awayTeam": "Illinois",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 7.5,
+     "formattedSpread": "Illinois -7.5",
+     "spreadOpen": 6,
+     "overUnder": 51,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": 230,
+     "awayMoneyline": -280
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 7.5,
+     "formattedSpread": "Illinois -7.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 7.5,
+     "formattedSpread": "Illinois -7.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "Illinois -7.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401409242,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 113,
+   "homeTeam": "Massachusetts",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 166,
+   "awayTeam": "New Mexico State",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 23,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 1,
+     "formattedSpread": "New Mexico State -1.0",
+     "spreadOpen": 3,
+     "overUnder": 39,
+     "overUnderOpen": 37,
+     "homeMoneyline": 125,
+     "awayMoneyline": -145
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 1,
+     "formattedSpread": "New Mexico State -1",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 1,
+     "formattedSpread": "New Mexico State -1",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 1,
+     "formattedSpread": "New Mexico State -1",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401411148,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 97,
+   "homeTeam": "Louisville",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 48,
+   "awayTeamId": 154,
+   "awayTeam": "Wake Forest",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3,
+     "formattedSpread": "Wake Forest -3.0",
+     "spreadOpen": 5,
+     "overUnder": 66.5,
+     "overUnderOpen": 62.5,
+     "homeMoneyline": 180,
+     "awayMoneyline": -220
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Wake Forest -3",
+     "spreadOpen": null,
+     "overUnder": 66.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Wake Forest -3",
+     "spreadOpen": null,
+     "overUnder": 66,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Wake Forest -3",
+     "spreadOpen": null,
+     "overUnder": 66,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415644,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2116,
+   "homeTeam": "UCF",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 25,
+   "awayTeamId": 2132,
+   "awayTeam": "Cincinnati",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -1.5,
+     "formattedSpread": "UCF -1.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -1.5,
+     "formattedSpread": "UCF -1.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -1.5,
+     "formattedSpread": "UCF -1.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": -1.5,
+     "formattedSpread": "UCF -1.5",
+     "spreadOpen": 0,
+     "overUnder": 56,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": -110,
+     "awayMoneyline": -110
+    }
+   ]
+  },
+  {
+   "id": 401415646,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2426,
+   "homeTeam": "Navy",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 218,
+   "awayTeam": "Temple",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -14.5,
+     "formattedSpread": "Navy -14.5",
+     "spreadOpen": null,
+     "overUnder": 41.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -14.5,
+     "formattedSpread": "Navy -14.5",
+     "spreadOpen": null,
+     "overUnder": 41.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -14.5,
+     "formattedSpread": "Navy -14.5",
+     "spreadOpen": null,
+     "overUnder": 41.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": -14.5,
+     "formattedSpread": "Navy -14.5",
+     "spreadOpen": -13.5,
+     "overUnder": 41,
+     "overUnderOpen": 39.5,
+     "homeMoneyline": -600,
+     "awayMoneyline": 425
+    }
+   ]
+  },
+  {
+   "id": 401415647,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 202,
+   "homeTeam": "Tulsa",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 2567,
+   "awayTeam": "SMU",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 1.5,
+     "formattedSpread": "SMU -1.5",
+     "spreadOpen": 3,
+     "overUnder": 63.5,
+     "overUnderOpen": 66.5,
+     "homeMoneyline": 135,
+     "awayMoneyline": -160
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 1,
+     "formattedSpread": "SMU -1",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 1,
+     "formattedSpread": "SMU -1",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 1,
+     "formattedSpread": "SMU -1",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418834,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2449,
+   "homeTeam": "North Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 2287,
+   "awayTeam": "Illinois State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -18,
+     "formattedSpread": "North Dakota State -18",
+     "spreadOpen": null,
+     "overUnder": 41,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401423444,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2011,
+   "homeTeam": "Alabama State",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 2010,
+   "awayTeam": "Alabama A&M",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 2.5,
+     "formattedSpread": "Alabama A&M -2.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 2.5,
+     "formattedSpread": "Alabama A&M -2.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424399,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2210,
+   "homeTeam": "Elon",
+   "homeConference": "CAA",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 48,
+   "awayTeam": "Delaware",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Delaware -3",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426360,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 2026,
+   "homeTeam": "App State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 2523,
+   "awayTeam": "Robert Morris",
+   "awayConference": "Big South",
+   "awayClassification": "fcs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -50,
+     "formattedSpread": "App State -50",
+     "spreadOpen": null,
+     "overUnder": 59.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -50,
+     "formattedSpread": "App State -50",
+     "spreadOpen": null,
+     "overUnder": 59.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426597,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T19:30:00.000Z",
+   "homeTeamId": 98,
+   "homeTeam": "Western Kentucky",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 249,
+   "awayTeam": "North Texas",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 40,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -10,
+     "formattedSpread": "Western Kentucky -10.0",
+     "spreadOpen": -9.5,
+     "overUnder": 70,
+     "overUnderOpen": 71.5,
+     "homeMoneyline": -360,
+     "awayMoneyline": 280
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -10,
+     "formattedSpread": "Western Kentucky -10",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -10,
+     "formattedSpread": "Western Kentucky -10",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -10,
+     "formattedSpread": "Western Kentucky -10",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401403929,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 2579,
+   "homeTeam": "South Carolina",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 142,
+   "awayTeam": "Missouri",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 23,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -3.5,
+     "formattedSpread": "South Carolina -3.5",
+     "spreadOpen": -6,
+     "overUnder": 45,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -200,
+     "awayMoneyline": 170
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -3.5,
+     "formattedSpread": "South Carolina -3.5",
+     "spreadOpen": null,
+     "overUnder": 45.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "South Carolina -3.5",
+     "spreadOpen": null,
+     "overUnder": 45.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3.5,
+     "formattedSpread": "South Carolina -3.5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413221,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 2046,
+   "homeTeam": "Austin Peay",
+   "homeConference": "Atlantic Sun",
+   "homeClassification": "fcs",
+   "homeScore": 16,
+   "awayTeamId": 55,
+   "awayTeam": "Jacksonville State",
+   "awayConference": "Atlantic Sun",
+   "awayClassification": "fcs",
+   "awayScore": 40,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -4.5,
+     "formattedSpread": "Austin Peay -4.5",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -4.5,
+     "formattedSpread": "Austin Peay -4.5",
+     "spreadOpen": null,
+     "overUnder": 59,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413240,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 331,
+   "homeTeam": "Eastern Washington",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2502,
+   "awayTeam": "Portland State",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -10.5,
+     "formattedSpread": "Eastern Washington -10.5",
+     "spreadOpen": null,
+     "overUnder": 66,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401418789,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 155,
+   "homeTeam": "North Dakota",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2000,
+   "awayTeam": "Abilene Christian",
+   "awayConference": "Western Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -11.5,
+     "formattedSpread": "North Dakota -11.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -11.5,
+     "formattedSpread": "North Dakota -11.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401420867,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 2320,
+   "homeTeam": "Lamar",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 2447,
+   "awayTeam": "Nicholls",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "Nicholls -7.5",
+     "spreadOpen": null,
+     "overUnder": 59,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401424944,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 50,
+   "homeTeam": "Florida A&M",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 2029,
+   "awayTeam": "Arkansas-Pine Bluff",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -18.5,
+     "formattedSpread": "Florida A&M -18.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426363,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T20:00:00.000Z",
+   "homeTeamId": 2032,
+   "homeTeam": "Arkansas State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 3,
+   "awayTeamId": 6,
+   "awayTeam": "South Alabama",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 9,
+     "formattedSpread": "South Alabama -9.0",
+     "spreadOpen": 10,
+     "overUnder": 52,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": 305,
+     "awayMoneyline": -410
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 9,
+     "formattedSpread": "South Alabama -9",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 9,
+     "formattedSpread": "South Alabama -9",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 9,
+     "formattedSpread": "South Alabama -9",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401403930,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 2633,
+   "homeTeam": "Tennessee",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 44,
+   "awayTeamId": 96,
+   "awayTeam": "Kentucky",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -10.5,
+     "formattedSpread": "Tennessee -10.5",
+     "spreadOpen": -13,
+     "overUnder": 63,
+     "overUnderOpen": 63,
+     "homeMoneyline": -525,
+     "awayMoneyline": 375
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -10.5,
+     "formattedSpread": "Tennessee -10.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -10.5,
+     "formattedSpread": "Tennessee -10.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -11.5,
+     "formattedSpread": "Tennessee -11.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404022,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 12,
+   "homeTeam": "Arizona",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 37,
+   "awayTeamId": 30,
+   "awayTeam": "USC",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 14.5,
+     "formattedSpread": "USC -14.5",
+     "spreadOpen": 15.5,
+     "overUnder": 73.5,
+     "overUnderOpen": 77.5,
+     "homeMoneyline": 500,
+     "awayMoneyline": -750
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 14,
+     "formattedSpread": "USC -14",
+     "spreadOpen": null,
+     "overUnder": 74,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 14,
+     "formattedSpread": "USC -14",
+     "spreadOpen": null,
+     "overUnder": 74,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 14,
+     "formattedSpread": "USC -14",
+     "spreadOpen": null,
+     "overUnder": 74,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413231,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 302,
+   "homeTeam": "UC Davis",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 59,
+   "awayTeamId": 13,
+   "awayTeam": "Cal Poly",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -24.5,
+     "formattedSpread": "UC Davis -24.5",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -24.5,
+     "formattedSpread": "UC Davis -24.5",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415246,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 68,
+   "homeTeam": "Boise State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 49,
+   "awayTeamId": 36,
+   "awayTeam": "Colorado State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -25,
+     "formattedSpread": "Boise State -25.0",
+     "spreadOpen": -28,
+     "overUnder": 42.5,
+     "overUnderOpen": 44,
+     "homeMoneyline": -8000,
+     "awayMoneyline": 1450
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -25,
+     "formattedSpread": "Boise State -25",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -25,
+     "formattedSpread": "Boise State -25",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -25,
+     "formattedSpread": "Boise State -25",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426362,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 276,
+   "homeTeam": "Marshall",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 324,
+   "awayTeam": "Coastal Carolina",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "Marshall -2.5",
+     "spreadOpen": -2,
+     "overUnder": 54,
+     "overUnderOpen": 55,
+     "homeMoneyline": -140,
+     "awayMoneyline": 120
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -2.5,
+     "formattedSpread": "Marshall -2.5",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -2.5,
+     "formattedSpread": "Marshall -2.5",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -2.5,
+     "formattedSpread": "Marshall -2.5",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426595,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:00:00.000Z",
+   "homeTeamId": 2226,
+   "homeTeam": "Florida Atlantic",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 5,
+   "awayTeam": "UAB",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 5,
+     "formattedSpread": "UAB -5.0",
+     "spreadOpen": 5,
+     "overUnder": 45,
+     "overUnderOpen": 48,
+     "homeMoneyline": 200,
+     "awayMoneyline": -240
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 5,
+     "formattedSpread": "UAB -5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4.5,
+     "formattedSpread": "UAB -4.5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 4.5,
+     "formattedSpread": "UAB -4.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401403931,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:30:00.000Z",
+   "homeTeamId": 245,
+   "homeTeam": "Texas A&M",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 28,
+   "awayTeamId": 145,
+   "awayTeam": "Ole Miss",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3,
+     "formattedSpread": "Ole Miss -3.0",
+     "spreadOpen": 3,
+     "overUnder": 55,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": 130,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Ole Miss -3",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Ole Miss -3",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 3,
+     "formattedSpread": "Ole Miss -3",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404023,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:30:00.000Z",
+   "homeTeamId": 38,
+   "homeTeam": "Colorado",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 9,
+   "awayTeam": "Arizona State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 13,
+     "formattedSpread": "Arizona State -13.0",
+     "spreadOpen": 13,
+     "overUnder": 48.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": 375,
+     "awayMoneyline": -525
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 13,
+     "formattedSpread": "Arizona State -13",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 13,
+     "formattedSpread": "Arizona State -13",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 13,
+     "formattedSpread": "Arizona State -13",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404101,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:30:00.000Z",
+   "homeTeamId": 2641,
+   "homeTeam": "Texas Tech",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 239,
+   "awayTeam": "Baylor",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -1.5,
+     "formattedSpread": "Texas Tech -1.5",
+     "spreadOpen": -2,
+     "overUnder": 61,
+     "overUnderOpen": 61.5,
+     "homeMoneyline": -145,
+     "awayMoneyline": 125
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -1.5,
+     "formattedSpread": "Texas Tech -1.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -1.5,
+     "formattedSpread": "Texas Tech -1.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -1.5,
+     "formattedSpread": "Texas Tech -1.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401405125,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-29T23:30:00.000Z",
+   "homeTeamId": 130,
+   "homeTeam": "Michigan",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 29,
+   "awayTeamId": 127,
+   "awayTeam": "Michigan State",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -22,
+     "formattedSpread": "Michigan -22.0",
+     "spreadOpen": -22.5,
+     "overUnder": 55,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -2500,
+     "awayMoneyline": 1050
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -22,
+     "formattedSpread": "Michigan -22",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -22.5,
+     "formattedSpread": "Michigan -22.5",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -23,
+     "formattedSpread": "Michigan -23",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401411149,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T00:00:00.000Z",
+   "homeTeamId": 153,
+   "homeTeam": "North Carolina",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 221,
+   "awayTeam": "Pittsburgh",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "North Carolina -2.5",
+     "spreadOpen": -4,
+     "overUnder": 65.5,
+     "overUnderOpen": 64,
+     "homeMoneyline": -180,
+     "awayMoneyline": 155
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -2.5,
+     "formattedSpread": "North Carolina -2.5",
+     "spreadOpen": null,
+     "overUnder": 65.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -2.5,
+     "formattedSpread": "North Carolina -2.5",
+     "spreadOpen": null,
+     "overUnder": 65.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -3,
+     "formattedSpread": "North Carolina -3",
+     "spreadOpen": null,
+     "overUnder": 65.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401462225,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T00:00:00.000Z",
+   "homeTeamId": 2377,
+   "homeTeam": "McNeese",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 2545,
+   "awayTeam": "SE Louisiana",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 18,
+     "formattedSpread": "SE Louisiana -18",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 18,
+     "formattedSpread": "SE Louisiana -18",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401462518,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T00:00:00.000Z",
+   "homeTeamId": 2627,
+   "homeTeam": "Tarleton State",
+   "homeConference": "Western Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 2534,
+   "awayTeam": "Sam Houston",
+   "awayConference": "Western Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 40,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": 7.5,
+     "formattedSpread": "Sam Houston -7.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 7.5,
+     "formattedSpread": "Sam Houston -7.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401413251,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T01:00:00.000Z",
+   "homeTeamId": 16,
+   "homeTeam": "Sacramento State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 70,
+   "awayTeam": "Idaho",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "consensus",
+     "spread": -14,
+     "formattedSpread": "Sacramento State -14",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -13.5,
+     "formattedSpread": "Sacramento State -13.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401426596,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T01:00:00.000Z",
+   "homeTeamId": 2638,
+   "homeTeam": "UTEP",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 2393,
+   "awayTeam": "Middle Tennessee",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "UTEP -2.5",
+     "spreadOpen": -1.5,
+     "overUnder": 52,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": -115,
+     "awayMoneyline": -105
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -2.5,
+     "formattedSpread": "UTEP -2.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -2.5,
+     "formattedSpread": "UTEP -2.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -2.5,
+     "formattedSpread": "UTEP -2.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401404025,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T02:30:00.000Z",
+   "homeTeamId": 26,
+   "homeTeam": "UCLA",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 38,
+   "awayTeamId": 24,
+   "awayTeam": "Stanford",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -16.5,
+     "formattedSpread": "UCLA -16.5",
+     "spreadOpen": -16,
+     "overUnder": 64.5,
+     "overUnderOpen": 63.5,
+     "homeMoneyline": -800,
+     "awayMoneyline": 525
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -16.5,
+     "formattedSpread": "UCLA -16.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -16.5,
+     "formattedSpread": "UCLA -16.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -16.5,
+     "formattedSpread": "UCLA -16.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415248,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T02:30:00.000Z",
+   "homeTeamId": 278,
+   "homeTeam": "Fresno State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 32,
+   "awayTeamId": 21,
+   "awayTeam": "San Diego State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -11,
+     "formattedSpread": "Fresno State -11.0",
+     "spreadOpen": -8,
+     "overUnder": 44.5,
+     "overUnderOpen": 39.5,
+     "homeMoneyline": -390,
+     "awayMoneyline": 295
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -10,
+     "formattedSpread": "Fresno State -10",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -10.5,
+     "formattedSpread": "Fresno State -10.5",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -11,
+     "formattedSpread": "Fresno State -11",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415249,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T02:30:00.000Z",
+   "homeTeamId": 23,
+   "homeTeam": "San José State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 2440,
+   "awayTeam": "Nevada",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -24.5,
+     "formattedSpread": "San José State -24.5",
+     "spreadOpen": -25,
+     "overUnder": 44.5,
+     "overUnderOpen": 44,
+     "homeMoneyline": -4000,
+     "awayMoneyline": 1200
+    },
+    {
+     "provider": "teamrankings",
+     "spread": -24.5,
+     "formattedSpread": "San José State -24.5",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -24.5,
+     "formattedSpread": "San José State -24.5",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": -24,
+     "formattedSpread": "San José State -24",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401415247,
+   "season": 2022,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2022-10-30T03:59:00.000Z",
+   "homeTeamId": 62,
+   "homeTeam": "Hawai'i",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 2751,
+   "awayTeam": "Wyoming",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 12,
+     "formattedSpread": "Wyoming -12.0",
+     "spreadOpen": 11,
+     "overUnder": 51,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": 325,
+     "awayMoneyline": -435
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 11.5,
+     "formattedSpread": "Wyoming -11.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 11.5,
+     "formattedSpread": "Wyoming -11.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "William Hill (New Jersey)",
+     "spread": 11.5,
+     "formattedSpread": "Wyoming -11.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

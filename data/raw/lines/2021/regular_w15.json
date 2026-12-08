@@ -1,0 +1,76 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2021,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T15:49:22Z",
+  "week_end": "2021-12-12T20:00:00Z",
+  "records": 1,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401301056,
+   "season": 2021,
+   "seasonType": "regular",
+   "week": 15,
+   "startDate": "2021-12-11T20:00:00.000Z",
+   "homeTeamId": 349,
+   "homeTeam": "Army",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 2426,
+   "awayTeam": "Navy",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -7,
+     "formattedSpread": "Army -7.0",
+     "spreadOpen": -8.5,
+     "overUnder": 35.5,
+     "overUnderOpen": 36,
+     "homeMoneyline": -300,
+     "awayMoneyline": 250
+    },
+    {
+     "provider": "teamrankings",
+     "spread": 7,
+     "formattedSpread": "Navy -7",
+     "spreadOpen": null,
+     "overUnder": 35.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 7,
+     "formattedSpread": "Navy -7",
+     "spreadOpen": null,
+     "overUnder": 35.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars (Pennsylvania)",
+     "spread": 7,
+     "formattedSpread": "Navy -7",
+     "spreadOpen": null,
+     "overUnder": 35.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}
