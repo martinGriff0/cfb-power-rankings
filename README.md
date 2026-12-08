@@ -187,9 +187,14 @@ v1 ships as is, and none of these require changing its design.
 | 2025 | 112 | 84.8% | +19.8 ± 1.8 |
 
 2016–19 average about +16.7 and 2023–25 about +19.3. That gap of about 2.6 points is about 1.8
-standard errors: suggestive, not proven. 2021 still looks like the older seasons, so the widening shows
-from about 2022–23, after the 2021 rule change. Caveats: head-to-head margins depend on which G5 teams
-get scheduled, and the 2.5-point home adjustment is a fixed assumption. 2020 is never graded, but it is
+standard errors: suggestive, not proven. Most of the gap also comes from the last two rows:
+- **Without 2025:** 2016–19 against 2021–24 is only +0.95 points.
+- **2024 depends on classification:** it drops from +20.0 to +18.1 if the two remaining Pac-12 teams
+  count as Power.
+- **2025 is the holdout season,** so its row must not be used to choose a future cutoff.
+
+For now, 2021 stays in the decision set. Caveats: head-to-head margins depend on which G5 teams get
+scheduled, and the 2.5-point home adjustment is a fixed assumption. 2020 is never graded, but it is
 still replayed, so it carries the ratings into 2021.
 
 In order:
@@ -278,8 +283,8 @@ In order:
      [UW Dawg Pound, Aug 23](https://www.uwdawgpound.com/2024/8/23/24226223/bigten-talent-comparison);
      checked by Astra).
 
-   That's about 40 of the 131 teams the holdout used: strong but partial evidence, since the full
-   ordering wasn't verified. The holdout's numerical pass and the provenance of its inputs are
+   That's 36 of the 131 teams the holdout used (the top ten plus every SEC and Big Ten team, after
+   overlap): strong but partial evidence, since the full ordering wasn't verified. The holdout's numerical pass and the provenance of its inputs are
    separate questions.
 
    **2025 holdout check** (runs r051 vs r052: one decision, using 2 of the 3 counted looks):

@@ -82,7 +82,8 @@ def capture_preseason_snapshots(fetcher: Fetcher, cache: RawCache, cfg: dict, se
     fbs = {r[f"{side}Team"] for r in records for side in ("home", "away") if r.get(f"{side}Classification") == "fbs"}
     notes = []
     for kind in ("talent", "returning"):
-        note = fetcher.capture_snapshot(kind, season, fbs, kickoff, float(pre.get("snapshot_min_coverage", 0.9)))
+        field = "talent" if kind == "talent" else pre.get("returning_metric", "usage")
+        note = fetcher.capture_snapshot(kind, season, fbs, kickoff, float(pre.get("snapshot_min_coverage", 0.9)), field)
         if note:
             notes.append(note)
     return notes

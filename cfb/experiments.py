@@ -281,13 +281,25 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
                 f"  (moved {moved(gid):4.1f})  actual {x['actual_margin']:+4d}  line {line}"
             )
 
-    su_rw = [g for g in common if ra[g]["model_su"] == 1 and rb[g]["model_su"] == 0]
-    su_wr = [g for g in common if ra[g]["model_su"] == 0 and rb[g]["model_su"] == 1]
-    ats_rw = [g for g in common if ra[g]["ats_result"] == "W" and rb[g]["ats_result"] == "L"]
-    ats_wr = [g for g in common if ra[g]["ats_result"] == "L" and rb[g]["ats_result"] == "W"]
-    show("Straight-up: right -> wrong", su_rw)
-    show("Straight-up: wrong -> right", su_wr)
-    show("Against the spread: right -> wrong", ats_rw)
-    show("Against the spread: wrong -> right", ats_wr)
-    out(f"\nNet change: straight-up {len(su_wr) - len(su_rw):+d}, against the spread {len(ats_wr) - len(ats_rw):+d} "
-        f"(over {len(common)} shared games)")
+    for split in SPLITS:  # never mix extra data (or the holdout) into the tuning flip totals
+        ids = [g for g in common if ra[g]["split"] == split]
+        if not ids:
+            continue
+        f = pick_flips(ra, rb, ids)
+        out(f"\n=== Flipped picks: {SPLIT_TITLES[split]} ({len(ids)} shared games) ===")
+        show("Straight-up: right -> wrong", f["su_rw"])
+        show("Straight-up: wrong -> right", f["su_wr"])
+        show("Against the spread: right -> wrong", f["ats_rw"])
+        show("Against the spread: wrong -> right", f["ats_wr"])
+        out(f"\nNet change ({split}): straight-up {len(f['su_wr']) - len(f['su_rw']):+d}, "
+            f"against the spread {len(f['ats_wr']) - len(f['ats_rw']):+d} (over {len(ids)} shared games)")
+
+
+def pick_flips(ra: dict, rb: dict, ids: list) -> dict[str, list]:
+    """Games whose straight-up or against-the-spread result changed between runs A and B."""
+    return {
+        "su_rw": [g for g in ids if ra[g]["model_su"] == 1 and rb[g]["model_su"] == 0],
+        "su_wr": [g for g in ids if ra[g]["model_su"] == 0 and rb[g]["model_su"] == 1],
+        "ats_rw": [g for g in ids if ra[g]["ats_result"] == "W" and rb[g]["ats_result"] == "L"],
+        "ats_wr": [g for g in ids if ra[g]["ats_result"] == "L" and rb[g]["ats_result"] == "W"],
+    }

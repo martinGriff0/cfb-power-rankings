@@ -220,6 +220,41 @@ def test_pre_kickoff_snapshot_capture_retries_until_coverage_then_stops(tmp_path
     assert client.calls == 2
 
 
+def test_snapshot_coverage_counts_usable_values_not_listed_teams(tmp_path):
+    from datetime import timedelta
+
+    from cfb.cache import Fetcher
+    from cfb.timeutil import utcnow
+
+    fbs = {f"Team {i}" for i in range(10)}
+    blanks = [{"team": f"Team {i}", "talent": None} for i in range(10)]  # every team listed, no values
+    client = _SnapshotClient([blanks])
+    fetcher = Fetcher(RawCache(tmp_path), client, {}, log=lambda _: None)
+    note = fetcher.capture_snapshot("talent", 2027, fbs, utcnow() + timedelta(days=20), min_coverage=0.9)
+    assert "not improved" in note
+    assert fetcher.cache.read(fetcher.cache.season_path("talent", 2027)) is None  # nothing frozen
+
+
+def test_a_response_arriving_after_kickoff_never_replaces_the_pre_kickoff_copy(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    from cfb.cache import Fetcher
+
+    kickoff = datetime(2027, 8, 28, 16, tzinfo=timezone.utc)
+    before, after = kickoff - timedelta(hours=1), kickoff + timedelta(minutes=1)
+    ticks = iter([before, before, before, after])  # call 1: check, receipt; call 2: check, then a late receipt
+    fbs = {f"Team {i}" for i in range(10)}
+    partial = [{"team": f"Team {i}", "talent": 500 + i} for i in range(5)]
+    full = [{"team": f"Team {i}", "talent": 500 + i} for i in range(10)]
+    fetcher = Fetcher(RawCache(tmp_path), _SnapshotClient([partial, full]), {}, log=lambda _: None, clock=lambda: next(ticks))
+
+    assert "saved pre-kickoff snapshot" in fetcher.capture_snapshot("talent", 2027, fbs, kickoff)
+    note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff)
+    assert "arrived after kickoff" in note and "kept the earlier pre-kickoff copy" in note
+    saved = fetcher.cache.read(fetcher.cache.season_path("talent", 2027))
+    assert saved["meta"]["snapshot"] == "pre-kickoff" and len(saved["data"]) == 5  # the eligible copy survives
+
+
 def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():
     from cfb.preseason import roster_fetch_plan
 

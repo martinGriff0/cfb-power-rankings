@@ -171,6 +171,23 @@ def test_extra_replay_warms_up_and_applies_the_prior_from_the_first_extra_season
     assert cfg["seasons"]["first"] == 2019  # the live config is untouched
 
 
+def test_compare_keeps_flip_totals_separate_by_split(monkeypatch):
+    import cfb.experiments as ex
+    from cfb.config import load_config
+
+    # Game 1 (tuning): run A picked the winner, run B didn't. Game 2 (extra data): the reverse.
+    rows_a = [make_row(game(28, 20, 1), 3.0, 0, 0, line(1.0), "tune"), make_row(game(28, 20, 2), -3.0, 0, 0, line(1.0), "extra")]
+    rows_b = [make_row(game(28, 20, 1), -3.0, 0, 0, line(1.0), "tune"), make_row(game(28, 20, 2), 3.0, 0, 0, line(1.0), "extra")]
+    summary = {"note": "", "git_commit": "x", "timestamp": "t", "config": {}, "metrics": {}}
+    monkeypatch.setattr(ex, "load_summary", lambda run: {**summary, "run_id": run})
+    monkeypatch.setattr(ex, "load_rows", lambda run: rows_a if run == "A" else rows_b)
+    lines = []
+    ex.compare_runs("A", "B", load_config(), out=lines.append)
+    text = "\n".join(lines)
+    assert "Net change (tune): straight-up -1" in text
+    assert "Net change (extra): straight-up +1" in text  # not netted against the tuning flip
+
+
 def test_parse_sweep():
     assert parse_sweep("elo.k=15,20,25") == ("elo.k", [15, 20, 25])
     assert parse_sweep("elo.k=15:30:5") == ("elo.k", [15, 20, 25, 30])

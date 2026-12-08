@@ -650,19 +650,24 @@ function renderCompare() {
   }
 
   const pa = D.preds[A.id], pb = D.preds[B.id];
-  const common = [];
-  for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null) common.push(i);
   const su = (p, i) => ((p[i] >= 0) === (G.actual[i] > 0));
   const ats = (run, p, i) => { const line = lineOf(run, i); if (line == null) return null; const e = p[i] - line; if (e === 0 || G.actual[i] === line) return null; return (G.actual[i] > line) === (e > 0); };
-  const suRW = common.filter(i => su(pa, i) && !su(pb, i)), suWR = common.filter(i => !su(pa, i) && su(pb, i));
-  const atsRW = common.filter(i => ats(A, pa, i) === true && ats(B, pb, i) === false), atsWR = common.filter(i => ats(A, pa, i) === false && ats(B, pb, i) === true);
-  body.append(el('p', { class: 'verdict' }, 'Flipped picks on ' + common.length + ' shared games: straight-up net ',
-    el('strong', { text: signed(suWR.length - suRW.length, 0) }), ', against the spread net ', el('strong', { text: signed(atsWR.length - atsRW.length, 0) }),
-    '. Sorted by how far the predicted margin moved (home − away).'));
-  const grid = el('div', { class: 'flips' });
-  grid.append(flipsTable('Straight-up: right → wrong', suRW, A, B), flipsTable('Straight-up: wrong → right', suWR, A, B),
-    flipsTable('Against the spread: right → wrong', atsRW, A, B), flipsTable('Against the spread: wrong → right', atsWR, A, B));
-  body.append(grid);
+  const splitLabel = { tune: 'tuning seasons', holdout: 'holdout', extra: 'extra data (pre-2021, robustness only)' };
+  for (const split of ['tune', 'holdout', 'extra']) {  // never mix extra data or the holdout into the tuning totals
+    const common = [];
+    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) common.push(i);
+    if (!common.length) continue;
+    const suRW = common.filter(i => su(pa, i) && !su(pb, i)), suWR = common.filter(i => !su(pa, i) && su(pb, i));
+    const atsRW = common.filter(i => ats(A, pa, i) === true && ats(B, pb, i) === false), atsWR = common.filter(i => ats(A, pa, i) === false && ats(B, pb, i) === true);
+    body.append(el('h3', { text: 'Flipped picks · ' + splitLabel[split] }));
+    body.append(el('p', { class: 'verdict' }, common.length + ' shared games: straight-up net ',
+      el('strong', { text: signed(suWR.length - suRW.length, 0) }), ', against the spread net ', el('strong', { text: signed(atsWR.length - atsRW.length, 0) }),
+      '. Sorted by how far the predicted margin moved (home − away).'));
+    const grid = el('div', { class: 'flips' });
+    grid.append(flipsTable('Straight-up: right → wrong', suRW, A, B), flipsTable('Straight-up: wrong → right', suWR, A, B),
+      flipsTable('Against the spread: right → wrong', atsRW, A, B), flipsTable('Against the spread: wrong → right', atsWR, A, B));
+    body.append(grid);
+  }
 }
 
 // ---------- wiring ----------
