@@ -150,13 +150,34 @@ ratings going into 2021; they are never graded.
 
 In order:
 
-1. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
+1. **Preseason priors from roster data.** Today a team starts each season at last season's rating
+   pulled toward average, so the model knows nothing about who left or arrived. It trails the line
+   most in weeks 1–6 (+1.65 MAE, against +0.53 from week 7 on). Blend that prior with two roster
+   measures:
+   - **team talent** (`/talent`): every rostered player's recruiting rating, incoming transfers
+     included;
+   - **returning production** (`/player/returning`): the share of last season's production that's
+     back.
+
+   Guidelines:
+   - Measure the roster the market produced, not the market itself. Use each team's standing among
+     that season's FBS teams (rank or percentile), not raw portal rankings or transfer counts, whose
+     meaning drifts as the market changes (NIL in 2021; revenue sharing and 105-man rosters in 2025).
+   - Keep it to one to three weights, tuned on 2021-or-later seasons. Keep them only if they help in
+     each tuning season separately, not just on average. The 2025 holdout, the first season of
+     revenue sharing, then tests whether they survive a market shift.
+   - Use only what was known before kickoff. Portal entries carry a transfer date; check when talent
+     numbers are published.
+   - It costs one call per season per source, about 12 calls for 2021–2026.
+
+   The line already prices this in, so the goal is closing the early-season gap, not beating the line.
+2. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
    fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
    so with equal prior weights on offense and defense the overall rating and ranking don't change.
    The total half gives offense and defense ratings and a predicted total for every game.
    Caveat: points-based "defense" is opponent-adjusted points allowed, so it also absorbs pick-sixes,
    return touchdowns and pace.
-2. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads
+3. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads
    are graded:
    - total MAE vs. the line;
    - over/under record overall and at 3+/7+/10+ points of disagreement;
@@ -167,7 +188,7 @@ In order:
    (792 + 798), so this needs no new API calls. The 2025 totals come with the holdout lines fetch.
    `log.csv` is rewritten with the union of columns, so existing runs stay intact. A scores-only model
    should trail the closing total by more than it trails the spread (weather, pace, quarterback news).
-3. **Play-based offense/defense, then special teams.** Use `/stats/game/advanced` or `/drives`, about one
+4. **Play-based offense/defense, then special teams.** Use `/stats/game/advanced` or `/drives`, about one
    call per season each. `/plays` needs one call per week, about 16 per season. Use `/ratings/sp`
    (SP+ splits) only as a benchmark, never as an input. Special teams come last: they're the noisiest
    and smallest component.
