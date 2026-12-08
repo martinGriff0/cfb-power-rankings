@@ -19,6 +19,14 @@ returns:
 
 The same rule sets the SRS prior (points) and the Elo preseason rating (target converted with
 ``elo.elo_per_point``). With both weights at 0 it is exactly the v1 prior.
+
+Input timing (Astra review, 2026-12-08). CFBD serves the latest version of each season's numbers,
+which can be revised after that season kicks off. So:
+  * ``talent_lag: 1`` uses the PREVIOUS season's composite. It describes last season's roster, so it
+    cannot contain information about the season being predicted, whenever it was downloaded.
+  * Same-season data (``talent_lag: 0`` and returning production) is used only from a file saved
+    before that season's first kickoff (``require_pre_kickoff_snapshot``); otherwise it counts as
+    unknown (average) and the coverage notes say so.
 """
 
 from __future__ import annotations
@@ -29,6 +37,10 @@ from typing import Iterable, Mapping
 
 from .cache import RawCache
 from .data import FCS, canonical_names
+from .timeutil import parse_time
+
+RETURNING_METRICS = ("usage", "percentPPA")
+TALENT_LAGS = (0, 1)
 
 
 def normal_scores(values: Mapping[str, float]) -> dict[str, float]:
@@ -72,44 +84,88 @@ class RosterSignals:
         return self.returning.get(team, 0.0)
 
 
-def weights_active(cfg: dict) -> bool:
+def _weights(cfg: dict) -> tuple[float, float]:
     p = cfg.get("preseason") or {}
-    return bool(float(p.get("talent_weight", 0) or 0) or float(p.get("returning_weight", 0) or 0))
+    return float(p.get("talent_weight", 0) or 0), float(p.get("returning_weight", 0) or 0)
+
+
+def weights_active(cfg: dict) -> bool:
+    return any(_weights(cfg))
+
+
+def roster_fetch_plan(cfgs: Iterable[dict], last_season: int) -> dict[str, set[int]]:
+    """Seasons of talent / returning-production files that any of these configs (e.g. every arm of a
+    sweep) needs, so a sweep that moves first_season or the lag still fetches what it uses."""
+    plan: dict[str, set[int]] = {"talent": set(), "returning": set()}
+    for cfg in cfgs:
+        w_talent, w_return = _weights(cfg)
+        if not (w_talent or w_return):
+            continue
+        p = cfg["preseason"]
+        seasons = range(int(p["first_season"]), last_season + 1)
+        if w_talent:
+            plan["talent"] |= {y - int(p.get("talent_lag", 0)) for y in seasons}
+        if w_return:
+            plan["returning"] |= set(seasons)
+    return plan
 
 
 def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> tuple[dict[int, RosterSignals], list[str]]:
-    """Signals for every season in ``seasons`` that has cached roster data. Returns the signals and
-    a coverage note per season (how many FBS teams had each signal)."""
+    """Signals for every season in ``seasons`` from ``preseason.first_season`` on. Returns the signals
+    and one coverage note per season (teams with each signal, which file, and anything not used)."""
     p = cfg["preseason"]
-    seasons = sorted(seasons)
-    raw = {y: cache.records("games", y) for y in seasons}
-    names = canonical_names(raw)  # same canonical names load_games uses for these seasons
+    lag = int(p.get("talent_lag", 0))
+    require_snapshot = bool(p.get("require_pre_kickoff_snapshot", True))
     exclude = set(p.get("talent_exclude") or [])
     metric = p.get("returning_metric", "usage")
+    seasons = sorted(seasons)
+    wanted = [y for y in seasons if y >= int(p["first_season"])]
+    raw = {y: cache.records("games", y) for y in sorted(set(seasons) | {y - lag for y in wanted})}
+    names = canonical_names({y: recs for y, recs in raw.items() if y <= seasons[-1]})
     signals: dict[int, RosterSignals] = {}
     notes: list[str] = []
-    for y in seasons:
-        if y < int(p["first_season"]):
-            continue
-        talent_raw, returning_raw = cache.season_records("talent", y), cache.season_records("returning", y)
-        if not talent_raw and not returning_raw:
-            continue
-        local = {}
-        for r in raw[y]:  # this season's spelling of each team -> canonical name
-            local[r["homeTeam"]] = names[r["homeId"]]
-            local[r["awayTeam"]] = names[r["awayId"]]
-        fbs = {t for t in _season_fbs(raw[y], names)}
+    for y in wanted:
+        fbs = _season_fbs(raw[y], names)
+        kickoff = min((parse_time(r["startDate"]) for r in raw[y] if r.get("startDate")), default=None)
+        note = [f"{y}:"]
+
+        def usable(kind: str, file_season: int, same_season: bool) -> list[dict]:
+            obj = cache.read(cache.season_path(kind, file_season))
+            if not obj or not obj["data"]:
+                note.append(f"{kind} ({file_season}) missing")
+                return []
+            fetched = parse_time(obj["meta"].get("fetched_at"))
+            if same_season and require_snapshot and kickoff and (fetched is None or fetched >= kickoff):
+                note.append(f"{kind} ({file_season}) not used: saved {obj['meta'].get('fetched_at', '?')[:10]}, after the first kickoff")
+                return []
+            return obj["data"]
+
+        talent_season = y - lag
+        talent_raw = usable("talent", talent_season, same_season=(lag == 0))
+        returning_raw = usable("returning", y, same_season=True)
+        talent_names = _local_names(raw.get(talent_season, []), names)
+        returning_names = _local_names(raw[y], names)
         talent = {
-            local.get(r["team"], r["team"]): float(r["talent"]) for r in talent_raw if r.get("talent") is not None
-        }
-        returning = {
-            local.get(r["team"], r["team"]): float(r[metric]) for r in returning_raw if r.get(metric) is not None
+            talent_names.get(r["team"], r["team"]): float(r["talent"]) for r in talent_raw if r.get("talent") is not None
         }
         talent = {t: v for t, v in talent.items() if t in fbs and t not in exclude}
+        returning = {
+            returning_names.get(r["team"], r["team"]): float(r[metric]) for r in returning_raw if r.get(metric) is not None
+        }
         returning = {t: v for t, v in returning.items() if t in fbs}
         signals[y] = RosterSignals(normal_scores(talent), normal_scores(returning))
-        notes.append(f"{y}: talent {len(talent)}/{len(fbs)}, returning {len(returning)}/{len(fbs)}")
+        note.insert(1, f"talent ({talent_season} composite) {len(talent)}/{len(fbs)}, returning {len(returning)}/{len(fbs)}")
+        notes.append(" ".join(note[:2]) + ("; " + "; ".join(note[2:]) if len(note) > 2 else ""))
     return signals, notes
+
+
+def _local_names(records: list[dict], names: dict[int, str]) -> dict[str, str]:
+    """A season's spelling of each team -> its canonical (latest) name."""
+    local: dict[str, str] = {}
+    for r in records:
+        local[r["homeTeam"]] = names.get(r["homeId"], r["homeTeam"])
+        local[r["awayTeam"]] = names.get(r["awayId"], r["awayTeam"])
+    return local
 
 
 def _season_fbs(records: list[dict], names: dict[int, str]) -> set[str]:

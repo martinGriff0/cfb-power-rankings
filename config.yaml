@@ -46,6 +46,8 @@ preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = of
   returning_weight: 0.0 # cut in between-season regression per SD of returning production (more back = less regression)
   returning_metric: usage # /player/returning field: usage = share of last season's offensive touches still on the roster
   talent_exclude: [Air Force, Army, Navy] # recruiting ratings barely cover academy rosters (talent reads ~0): treat as average
+  talent_lag: 1 # 1 = previous season's composite (can't contain info about the season being predicted); 0 = same season
+  require_pre_kickoff_snapshot: true # same-season data counts only from a file saved before that season's first kickoff
 
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game

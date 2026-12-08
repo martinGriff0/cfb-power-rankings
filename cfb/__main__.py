@@ -37,7 +37,7 @@ from .experiments import (
 )
 from .lines import load_lines, source_summary
 from .metrics import breakdown_table, compute, num, overview_table, pct, seasons_label
-from .preseason import load_roster_signals, weights_active
+from .preseason import load_roster_signals, roster_fetch_plan, weights_active
 from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
 from .site import render_rankings_page
 from .timeutil import current_season, iso, utcnow
@@ -53,11 +53,19 @@ def make_client(cfg: dict) -> CFBDClient:
     return CFBDClient(load_api_key(), max_calls=int(cfg["data"]["max_calls_per_run"]))
 
 
-def ensure_roster(fetcher: Fetcher, cfg: dict, last_season: int) -> None:
-    """Fetch talent/returning production (once per season) for the seasons the priors use."""
-    for season in range(int(cfg["preseason"]["first_season"]), last_season + 1):
-        for kind in ("talent", "returning"):
+def ensure_roster(fetcher: Fetcher, cfgs: list[dict], last_season: int) -> None:
+    """Fetch talent/returning production (once per season) for every season any of these configs
+    uses, e.g. all arms of a sweep, including the previous season when talent is lagged."""
+    for kind, seasons in roster_fetch_plan(cfgs, last_season).items():
+        for season in sorted(seasons):
             fetcher.ensure_season_file(kind, season)
+
+
+def roster_for(cache: RawCache, seasons: range, cfg: dict) -> tuple[dict | None, list[str]]:
+    """Roster signals and coverage notes for a config, or (None, []) when both weights are 0."""
+    if not weights_active(cfg):
+        return None, []
+    return load_roster_signals(cache, seasons, cfg)
 
 
 def finish_api(client: CFBDClient, command: str) -> None:
@@ -81,12 +89,14 @@ def cmd_update(args, cfg) -> int:
         for year in range(first, season + 1):
             fetcher.ensure("games", year)
         if weights_active(cfg):
-            ensure_roster(fetcher, cfg, season)
+            ensure_roster(fetcher, [cfg], season)
     finally:
         finish_api(client, f"update {season}")
 
     games = load_games(cache, range(first, season + 1))
-    roster = load_roster_signals(cache, range(first, season + 1), cfg)[0] if weights_active(cfg) else None
+    roster, notes = roster_for(cache, range(first, season + 1), cfg)
+    for note in notes:
+        print(f"  roster {note}")
     _, timeline = Engine(cfg, roster).run(games, record_season=season)
     season_games = games.get(season, [])
     last_regular = last_regular_week(season_games)
@@ -188,7 +198,7 @@ def cmd_backtest(args, cfg) -> int:
         for season in eval_seasons:
             fetcher.ensure("lines", season)
         if any(weights_active(c) for c in run_cfgs):
-            ensure_roster(fetcher, cfg, last)
+            ensure_roster(fetcher, run_cfgs, last)
     finally:
         finish_api(client, "backtest" + (" --holdout" if holdout else ""))
 
@@ -198,7 +208,7 @@ def cmd_backtest(args, cfg) -> int:
         if sweep_key is not None and sweep_key.startswith("seasons."):
             games = load_games(cache, range(int(run_cfg["seasons"]["first"]), last + 1))
         run_first = int(run_cfg["seasons"]["first"])
-        roster = load_roster_signals(cache, range(run_first, last + 1), run_cfg)[0] if weights_active(run_cfg) else None
+        roster, roster_notes = roster_for(cache, range(run_first, last + 1), run_cfg)
         lines = load_lines(cache, eval_seasons, run_cfg["lines"])
         started = time.perf_counter()
         rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster)
@@ -213,6 +223,7 @@ def cmd_backtest(args, cfg) -> int:
             "holdout_seasons": holdout,
             "holdout_evaluated": bool(holdout),
             "line_source": source_summary(rows),
+            "roster_notes": roster_notes,
             "games": len(rows),
             "seconds": round(time.perf_counter() - started, 2),
             "config": run_cfg,
@@ -232,7 +243,10 @@ def cmd_backtest(args, cfg) -> int:
 
 def print_run(s: dict, cfg: dict) -> None:
     print(f"\nRun {s['run_id']} logged  note={s['note']!r}  commit {s['git_commit']}  ({s['seconds']}s)")
-    print(f"Lines used: {s['line_source']}\n")
+    print(f"Lines used: {s['line_source']}")
+    for note in s.get("roster_notes") or []:
+        print(f"Roster {note}")
+    print()
     seasons = {"tune": s["tune_seasons"], "holdout": s["holdout_seasons"]}
     print(overview_table(s["metrics"], cfg, seasons))
     for split in ("tune", "holdout"):

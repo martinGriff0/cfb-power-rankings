@@ -99,6 +99,14 @@ def validate(cfg: dict) -> None:
         reg = (cfg.get(section) or {}).get("season_regression")
         if reg is not None and not 0.0 <= float(reg) <= 1.0:
             raise ConfigError(f"{section}.season_regression must be between 0 and 1")
+    pre = cfg.get("preseason") or {}
+    if pre:
+        from .preseason import RETURNING_METRICS, TALENT_LAGS  # local import: preseason imports config's callers
+
+        if pre.get("returning_metric", "usage") not in RETURNING_METRICS:
+            raise ConfigError(f"preseason.returning_metric must be one of {list(RETURNING_METRICS)}")
+        if int(pre.get("talent_lag", 0)) not in TALENT_LAGS:
+            raise ConfigError(f"preseason.talent_lag must be one of {list(TALENT_LAGS)}")
     bt = cfg.get("backtest") or {}
     if bt.get("oldest_season") is not None:
         oldest = int(bt["oldest_season"])

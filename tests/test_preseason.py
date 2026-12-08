@@ -90,6 +90,7 @@ def _game(gid, season, home, home_id, away, away_id, away_class="fbs"):
 def test_loader_maps_names_drops_fcs_and_treats_academies_as_average(tmp_path):
     cache = RawCache(tmp_path)
     meta = {"fetched_at": "2026-01-01T00:00:00Z", "records": 1}
+    same_season = {"preseason.talent_lag": 0, "preseason.require_pre_kickoff_snapshot": False}
     # team id 7 is "Old Name" in 2021 and "New Name" in 2022 (a rename between seasons)
     cache.write(cache.week_path("games", 2021, ("regular", 1)), meta, [_game(1, 2021, "Alpha", 1, "Old Name", 7)])
     cache.write(
@@ -105,7 +106,7 @@ def test_loader_maps_names_drops_fcs_and_treats_academies_as_average(tmp_path):
         [{"year": 2022, "team": t, "talent": v} for t, v in [("Alpha", 900), ("New Name", 650), ("Bravo", 600), ("Charlie", 300), ("Navy", 0), ("FCS U", 100)]],
     )
     cache.write(cache.season_path("returning", 2022), meta, [{"season": 2022, "team": "Alpha", "usage": 0.5}, {"season": 2022, "team": "Navy", "usage": 0.9}, {"season": 2022, "team": "FCS U", "usage": 0.2}])
-    cfg = load_config(overrides={"preseason.first_season": 2021, "preseason.talent_exclude": ["Navy"]})
+    cfg = load_config(overrides={"preseason.first_season": 2021, "preseason.talent_exclude": ["Navy"], **same_season})
     signals, notes = load_roster_signals(cache, [2021, 2022], cfg)
     assert set(signals[2021].talent) == {"Alpha", "New Name"}  # 2021's "Old Name" mapped to the current name
     s = signals[2022]
@@ -113,4 +114,78 @@ def test_loader_maps_names_drops_fcs_and_treats_academies_as_average(tmp_path):
     assert s.talent_z("Alpha") > s.talent_z("Bravo") > s.talent_z("Charlie")
     assert s.talent_z("Navy") == 0.0  # treated as average
     assert set(s.returning) == {"Alpha", "Navy"}  # academies only skip the talent signal
-    assert notes == ["2021: talent 2/2, returning 0/2", "2022: talent 4/5, returning 2/5"]
+    assert notes[0].startswith("2021: talent (2021 composite) 2/2, returning 0/2")
+    assert notes[1].startswith("2022: talent (2022 composite) 4/5, returning 2/5")
+
+
+def _two_season_cache(tmp_path, talent_2022_saved="2026-01-01T00:00:00Z"):
+    """2021 and 2022 games (team 7 renamed between them) and talent files with OPPOSITE orders, so a
+    test can tell which season's file was used."""
+    cache = RawCache(tmp_path)
+    meta = {"fetched_at": "2026-01-01T00:00:00Z", "records": 1}
+    teams = [("Alpha", 1), ("Bravo", 2), ("Charlie", 3), ("Delta", 4)]
+    for season, renamed in ((2021, "Old Name"), (2022, "New Name")):
+        games = [_game(10 * season, season, renamed, 7, "Alpha", 1)] + [
+            _game(10 * season + k, season, home, hid, "Navy", 9) for k, (home, hid) in enumerate(teams[1:], 1)
+        ]
+        cache.write(cache.week_path("games", season, ("regular", 1)), meta, games)
+    order_2021 = [("Old Name", 900), ("Alpha", 700), ("Bravo", 500), ("Charlie", 300), ("Delta", 100), ("Navy", 0)]
+    cache.write(cache.season_path("talent", 2021), meta, [{"year": 2021, "team": t, "talent": v} for t, v in order_2021])
+    order_2022 = [(t if t != "Old Name" else "New Name", 1000 - v) for t, v in order_2021]
+    cache.write(
+        cache.season_path("talent", 2022),
+        {"fetched_at": talent_2022_saved, "records": 6},
+        [{"year": 2022, "team": t, "talent": v} for t, v in order_2022],
+    )
+    return cache
+
+
+def test_lagged_talent_uses_the_previous_seasons_file_and_spelling(tmp_path):
+    cache = _two_season_cache(tmp_path)
+    cfg = load_config(overrides={"preseason.first_season": 2022, "preseason.talent_lag": 1})
+    signals, notes = load_roster_signals(cache, [2021, 2022], cfg)
+    s = signals[2022]
+    # the 2021 file's order (its "Old Name" mapped to today's "New Name"), not the reversed 2022 order
+    assert [t for t in sorted(s.talent, key=s.talent_z, reverse=True)] == ["New Name", "Alpha", "Bravo", "Charlie", "Delta"]
+    assert 2021 not in signals  # 2021 is only an input
+    assert notes[0].startswith("2022: talent (2021 composite) 5/6")
+
+
+def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
+    rule = {"preseason.first_season": 2022, "preseason.talent_lag": 0, "preseason.require_pre_kickoff_snapshot": True}
+    late = _two_season_cache(tmp_path / "late", talent_2022_saved="2022-09-10T00:00:00Z")  # kickoff was 09-05
+    signals, notes = load_roster_signals(late, [2021, 2022], load_config(overrides=rule))
+    assert dict(signals[2022].talent) == {}
+    assert "talent (2022) not used: saved 2022-09-10, after the first kickoff" in notes[0]
+
+    early = _two_season_cache(tmp_path / "early", talent_2022_saved="2022-08-15T00:00:00Z")
+    signals, _ = load_roster_signals(early, [2021, 2022], load_config(overrides=rule))
+    assert signals[2022].talent_z("Delta") > signals[2022].talent_z("New Name")  # the 2022 file's own order
+
+    research = {**rule, "preseason.require_pre_kickoff_snapshot": False}  # explicit opt-out, logged in config
+    signals, _ = load_roster_signals(late, [2021, 2022], load_config(overrides=research))
+    assert len(signals[2022].talent) == 5
+
+
+def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():
+    from cfb.preseason import roster_fetch_plan
+
+    off = load_config()
+    lagged = load_config(overrides={"preseason.talent_weight": 15, "preseason.talent_lag": 1, "preseason.first_season": 2021})
+    returning = load_config(overrides={"preseason.returning_weight": 0.1, "preseason.first_season": 2023})
+    assert roster_fetch_plan([off, lagged, returning], 2024) == {"talent": {2020, 2021, 2022, 2023}, "returning": {2023, 2024}}
+    assert roster_fetch_plan([off], 2024) == {"talent": set(), "returning": set()}  # weights 0: no API calls
+
+
+def test_zero_weights_match_pinned_v1_output():
+    """Unlike the test above (new engine vs new engine), this compares against predictions made by
+    the v1 code itself (commit aa69b96), stored in tests/fixtures."""
+    import json
+    from pathlib import Path
+
+    fixture = json.loads((Path(__file__).parent / "fixtures" / "v1_synthetic_predictions.json").read_text(encoding="utf-8"))
+    cfg = load_config(overrides={**fixture["config"], "preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0})
+    preds = predictions(cfg, synthetic_roster())
+    assert set(preds) == {int(g) for g in fixture["predictions"]}
+    for gid, expected in fixture["predictions"].items():
+        assert preds[int(gid)] == pytest.approx(expected, abs=1e-6)

@@ -24,6 +24,13 @@ def test_seasons_before_2021_may_still_warm_up_the_ratings():
     assert cfg["seasons"]["first"] < cfg["backtest"]["oldest_season"] <= min(cfg["backtest"]["tune_seasons"])
 
 
+def test_invalid_preseason_settings_are_refused():
+    with pytest.raises(ConfigError, match="returning_metric"):
+        load_config(overrides={"preseason.returning_metric": "usge"})  # a typo used to mean "everyone average"
+    with pytest.raises(ConfigError, match="talent_lag"):
+        load_config(overrides={"preseason.talent_lag": 2})
+
+
 def test_unknown_keys_are_rejected():
     with pytest.raises(ConfigError, match="unknown config key"):
         load_config(overrides={"elo.K": 30})

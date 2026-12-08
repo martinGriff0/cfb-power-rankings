@@ -109,6 +109,22 @@ def test_line_bucket_names_and_labels():
     assert group_label("early", CFG) == "Weeks 1-6" and group_label("s2024", CFG) == "Season 2024"
 
 
+def test_paired_change_team_clustered_known_answer():
+    from cfb.experiments import paired_change
+
+    # Changes in absolute error (B - A): 0, -2, -4 -> mean -2, residuals +2, 0, -2.
+    # Team sums: A 2, B 2, C 0, D -2, E -2 -> squares 16; pair sums {A,B} 2, {A,C} 0, {D,E} -2 -> 8.
+    # Clustered variance (16 - 8) / 3^2 -> SE sqrt(8)/3; independent SE sqrt(8 / 2 / 3).
+    a = {1: {"model_error": 3.0, "home": "A", "away": "B"}, 2: {"model_error": 5.0, "home": "A", "away": "C"},
+         3: {"model_error": -6.0, "home": "D", "away": "E"}}  # fmt: skip
+    b = {1: {"model_error": -3.0}, 2: {"model_error": 3.0}, 3: {"model_error": 2.0}}
+    p = paired_change(a, b, [1, 2, 3])
+    assert p["mean"] == pytest.approx(-2.0)
+    assert p["se_team"] == pytest.approx(8**0.5 / 3)
+    assert p["se"] == pytest.approx((8 / 2 / 3) ** 0.5)
+    assert (p["low"], p["high"]) == pytest.approx((-2 - 1.96 * 8**0.5 / 3, -2 + 1.96 * 8**0.5 / 3))
+
+
 def test_parse_sweep():
     assert parse_sweep("elo.k=15,20,25") == ("elo.k", [15, 20, 25])
     assert parse_sweep("elo.k=15:30:5") == ("elo.k", [15, 20, 25, 30])

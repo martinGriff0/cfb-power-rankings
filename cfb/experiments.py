@@ -160,6 +160,32 @@ def parse_sweep(spec: str) -> tuple[str, list]:
 
 
 # ---- compare ---------------------------------------------------------------------------------
+def paired_change(ra: dict, rb: dict, ids: list) -> dict:
+    """Mean change in absolute error (run B minus run A) over shared games, with two standard errors:
+      * ``se``: as if every game were independent;
+      * ``se_team``: team-clustered. Games that share a team may be correlated, so each game counts
+        toward both of its teams; the games between the same two teams are subtracted once so they
+        aren't counted twice. The 95% interval (``low``, ``high``) uses this one.
+    """
+    n = len(ids)
+    d = {g: abs(rb[g]["model_error"]) - abs(ra[g]["model_error"]) for g in ids}
+    mean = sum(d.values()) / n
+    resid = {g: d[g] - mean for g in ids}
+    se = (sum(v * v for v in resid.values()) / (n - 1) / n) ** 0.5 if n > 1 else 0.0
+    team: dict[str, float] = {}
+    pair: dict[frozenset, float] = {}
+    for g in ids:
+        home, away = ra[g]["home"], ra[g]["away"]
+        team[home] = team.get(home, 0.0) + resid[g]
+        team[away] = team.get(away, 0.0) + resid[g]
+        key = frozenset((home, away))
+        pair[key] = pair.get(key, 0.0) + resid[g]
+    var = (sum(s * s for s in team.values()) - sum(s * s for s in pair.values())) / n**2
+    se_team = var**0.5 if var > 0 else se
+    return {"n": n, "mean": mean, "se": se, "se_team": se_team, "low": mean - 1.96 * se_team, "high": mean + 1.96 * se_team}
+
+
+
 COMPARE_METRICS = [
     ("model_mae", "model MAE", "num", -1),  # -1: lower is better
     ("su_pct", "SU%", "pct", 1),
@@ -218,11 +244,14 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         ids = [g for g in common if ra[g]["split"] == split]
         if len(ids) < 2:
             continue
-        diffs = [abs(rb[g]["model_error"]) - abs(ra[g]["model_error"]) for g in ids]
-        mean = sum(diffs) / len(diffs)
-        se = (sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1) / len(diffs)) ** 0.5
-        verdict = "likely real" if abs(mean) > 2 * se else "within noise"
-        out(f"\nPaired MAE change, {split} games ({len(ids)}): {mean:+.3f} +/- {se:.3f} (1 SE) -> {verdict}")
+        p = paired_change(ra, rb, ids)
+        verdict = (
+            "likely a real improvement" if p["high"] < 0 else "likely a real regression" if p["low"] > 0 else "within noise"
+        )
+        out(
+            f"\nPaired MAE change, {split} games ({p['n']}): {p['mean']:+.3f}, 95% interval [{p['low']:+.3f}, {p['high']:+.3f}]"
+            f" (team-clustered SE {p['se_team']:.3f}; {p['se']:.3f} if games were independent) -> {verdict}"
+        )
 
     def moved(gid):
         return abs(rb[gid]["model_margin"] - ra[gid]["model_margin"])

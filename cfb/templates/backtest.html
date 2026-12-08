@@ -619,16 +619,23 @@ function renderCompare() {
       el('td', { class: 'num', text: f2(la.line_mae) }), el('td', { class: 'num', text: pct(la.line_su_pct) }), el('td', { class: 'num', text: '–' }), ...D.edges.map(() => el('td', { class: 'num', text: '–' }))));
     t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
 
-    // paired change: is it bigger than game-to-game noise?
-    const pa = D.preds[A.id], pb = D.preds[B.id], diffs = [];
-    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) diffs.push(Math.abs(pb[i] - G.actual[i]) - Math.abs(pa[i] - G.actual[i]));
-    if (diffs.length > 1) {
-      const mean = diffs.reduce((s, v) => s + v, 0) / diffs.length;
-      const se = Math.sqrt(diffs.reduce((s, v) => s + (v - mean) ** 2, 0) / (diffs.length - 1) / diffs.length);
-      const real = Math.abs(mean) > 2 * se;
-      body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + diffs.length + ' shared games: ',
-        el('strong', { text: signed(mean, 3) + ' ± ' + se.toFixed(3) }), ' (1 SE) → ',
-        el('span', { class: real ? (mean < 0 ? 'good' : 'bad') : 'muted', text: real ? (mean < 0 ? 'likely a real improvement' : 'likely a real regression') : 'within noise' })));
+    // paired change: is it bigger than game-to-game noise? (team-clustered, as in `python -m cfb compare`)
+    const pa = D.preds[A.id], pb = D.preds[B.id], idx = [];
+    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) idx.push(i);
+    if (idx.length > 1) {
+      const d = idx.map(i => Math.abs(pb[i] - G.actual[i]) - Math.abs(pa[i] - G.actual[i]));
+      const n = d.length, mean = d.reduce((s, v) => s + v, 0) / n;
+      const se = Math.sqrt(d.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) / n);
+      const team = new Map(), pair = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+      idx.forEach((i, k) => { const e = d[k] - mean; add(team, G.home[i], e); add(team, G.away[i], e); add(pair, [G.home[i], G.away[i]].sort().join('|'), e); });
+      let v = 0;
+      for (const s of team.values()) v += s * s;
+      for (const s of pair.values()) v -= s * s;
+      const seTeam = v > 0 ? Math.sqrt(v) / n : se, lo = mean - 1.96 * seTeam, hi = mean + 1.96 * seTeam;
+      const verdict = hi < 0 ? ['good', 'likely a real improvement'] : lo > 0 ? ['bad', 'likely a real regression'] : ['muted', 'within noise'];
+      body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + n + ' shared games: ', el('strong', { text: signed(mean, 3) }),
+        ', 95% interval ' + signed(lo, 3) + ' to ' + signed(hi, 3) + ' (team-clustered SE ' + seTeam.toFixed(3) + '; ' + se.toFixed(3) + ' if games were independent) → ',
+        el('span', { class: verdict[0], text: verdict[1] })));
     }
   }
 
