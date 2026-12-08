@@ -1,0 +1,64 @@
+{
+ "meta": {
+  "endpoint": "/games",
+  "params": {
+   "year": 2024,
+   "seasonType": "both",
+   "classification": "fbs"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T13:52:15Z",
+  "week_end": "2024-12-15T20:00:00Z",
+  "records": 1,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401645383,
+   "season": 2024,
+   "week": 16,
+   "seasonType": "regular",
+   "startDate": "2024-12-14T20:00:00.000Z",
+   "startTimeTBD": false,
+   "completed": true,
+   "neutralSite": true,
+   "conferenceGame": false,
+   "attendance": 60726,
+   "venueId": 3719,
+   "venue": "Northwest Stadium",
+   "homeId": 349,
+   "homeTeam": "Army",
+   "homeClassification": "fbs",
+   "homeConference": "American Athletic",
+   "homePoints": 13,
+   "homeLineScores": [
+    0,
+    7,
+    3,
+    3
+   ],
+   "homePostgameWinProbability": 0,
+   "homePregameElo": 1686,
+   "homePostgameElo": 1630,
+   "awayId": 2426,
+   "awayTeam": "Navy",
+   "awayClassification": "fbs",
+   "awayConference": "American Athletic",
+   "awayPoints": 31,
+   "awayLineScores": [
+    7,
+    7,
+    7,
+    10
+   ],
+   "awayPostgameWinProbability": 1,
+   "awayPregameElo": 1503,
+   "awayPostgameElo": 1559,
+   "excitementIndex": 3.7390196410750183,
+   "highlights": "",
+   "notes": null,
+   "playoff": null
+  }
+ ]
+}

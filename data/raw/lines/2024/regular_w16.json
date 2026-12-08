@@ -1,0 +1,192 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2024,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T13:52:19Z",
+  "week_end": "2024-12-15T21:00:00Z",
+  "records": 5,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401729780,
+   "season": 2024,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2024-12-14T02:00:00.000Z",
+   "homeTeamId": 147,
+   "homeTeam": "Montana State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 52,
+   "awayTeamId": 70,
+   "awayTeam": "Idaho",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 19,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -14.5,
+     "formattedSpread": "Montana State -14.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Bovada",
+     "spread": -14.5,
+     "formattedSpread": "Montana State -14.5",
+     "spreadOpen": -13.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401729781,
+   "season": 2024,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2024-12-14T17:00:00.000Z",
+   "homeTeamId": 2571,
+   "homeTeam": "South Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 55,
+   "awayTeamId": 2916,
+   "awayTeam": "Incarnate Word",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -20.5,
+     "formattedSpread": "South Dakota State -20.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401645383,
+   "season": 2024,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2024-12-14T20:00:00.000Z",
+   "homeTeamId": 349,
+   "homeTeam": "Army",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 2426,
+   "awayTeam": "Navy",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6.5,
+     "formattedSpread": "Army -6.5",
+     "spreadOpen": 0,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": -270,
+     "awayMoneyline": 220
+    },
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "Army -6.0",
+     "spreadOpen": -5.5,
+     "overUnder": 39,
+     "overUnderOpen": 40.5,
+     "homeMoneyline": -220,
+     "awayMoneyline": 180
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -6.5,
+     "formattedSpread": "Army -6.5",
+     "spreadOpen": -5.5,
+     "overUnder": 39.5,
+     "overUnderOpen": 40.5,
+     "homeMoneyline": -250,
+     "awayMoneyline": 210
+    }
+   ]
+  },
+  {
+   "id": 401729785,
+   "season": 2024,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2024-12-14T20:30:00.000Z",
+   "homeTeamId": 2449,
+   "homeTeam": "North Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2382,
+   "awayTeam": "Mercer",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -23.5,
+     "formattedSpread": "North Dakota State -23.5",
+     "spreadOpen": null,
+     "overUnder": 52.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401729783,
+   "season": 2024,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2024-12-14T21:00:00.000Z",
+   "homeTeamId": 233,
+   "homeTeam": "South Dakota",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 302,
+   "awayTeam": "UC Davis",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -7,
+     "formattedSpread": "South Dakota -7",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

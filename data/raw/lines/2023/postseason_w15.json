@@ -1,0 +1,173 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2023,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T13:52:19Z",
+  "week_end": "2023-12-11T03:00:00Z",
+  "records": 4,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401617310,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 15,
+   "startDate": "2023-12-09T02:00:00.000Z",
+   "homeTeamId": 149,
+   "homeTeam": "Montana",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 231,
+   "awayTeam": "Furman",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -18,
+     "formattedSpread": "Montana -18.0",
+     "spreadOpen": -17.5,
+     "overUnder": 44,
+     "overUnderOpen": 45,
+     "homeMoneyline": -950,
+     "awayMoneyline": 600
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -14.5,
+     "formattedSpread": "Montana -14.5",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401617307,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 15,
+   "startDate": "2023-12-09T17:00:00.000Z",
+   "homeTeamId": 2571,
+   "homeTeam": "South Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 23,
+   "awayTeamId": 222,
+   "awayTeam": "Villanova",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 12,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -20.5,
+     "formattedSpread": "South Dakota State -20.5",
+     "spreadOpen": -20.5,
+     "overUnder": 50.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -20.5,
+     "formattedSpread": "South Dakota State -20.5",
+     "spreadOpen": null,
+     "overUnder": 44.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401617308,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 15,
+   "startDate": "2023-12-09T19:30:00.000Z",
+   "homeTeamId": 233,
+   "homeTeam": "South Dakota",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 17,
+   "awayTeamId": 2449,
+   "awayTeam": "North Dakota State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 6.5,
+     "formattedSpread": "North Dakota State -6.5",
+     "spreadOpen": 6.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": 5.5,
+     "formattedSpread": "North Dakota State -5.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401617309,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 15,
+   "startDate": "2023-12-10T03:00:00.000Z",
+   "homeTeamId": 70,
+   "homeTeam": "Idaho",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 22,
+   "awayTeamId": 399,
+   "awayTeam": "UAlbany",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 30,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -4.5,
+     "formattedSpread": "Idaho -4.5",
+     "spreadOpen": -4.5,
+     "overUnder": 51.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -5.5,
+     "formattedSpread": "Idaho -5.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

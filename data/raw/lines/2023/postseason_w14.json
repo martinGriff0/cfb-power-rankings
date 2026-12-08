@@ -1,0 +1,259 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2023,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T13:52:19Z",
+  "week_end": "2023-12-04T02:00:00Z",
+  "records": 8,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401615860,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T17:00:00.000Z",
+   "homeTeamId": 399,
+   "homeTeam": "UAlbany",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 41,
+   "awayTeamId": 257,
+   "awayTeam": "Richmond",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -7.5,
+     "formattedSpread": "UAlbany -7.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615939,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T17:00:00.000Z",
+   "homeTeamId": 222,
+   "homeTeam": "Villanova",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 45,
+   "awayTeamId": 2754,
+   "awayTeam": "Youngstown State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -6,
+     "formattedSpread": "Villanova -6",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615901,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T18:00:00.000Z",
+   "homeTeamId": 231,
+   "homeTeam": "Furman",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 26,
+   "awayTeamId": 236,
+   "awayTeam": "Chattanooga",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -5.5,
+     "formattedSpread": "Furman -5.5",
+     "spreadOpen": null,
+     "overUnder": 41.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615819,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T19:00:00.000Z",
+   "homeTeamId": 233,
+   "homeTeam": "South Dakota",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 16,
+   "awayTeam": "Sacramento State",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -4,
+     "formattedSpread": "South Dakota -4",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615899,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T19:00:00.000Z",
+   "homeTeamId": 2571,
+   "homeTeam": "South Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 41,
+   "awayTeamId": 2382,
+   "awayTeam": "Mercer",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -33.5,
+     "formattedSpread": "South Dakota State -33.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615900,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T20:00:00.000Z",
+   "homeTeamId": 147,
+   "homeTeam": "Montana State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2449,
+   "awayTeam": "North Dakota State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -3.5,
+     "formattedSpread": "Montana State -3.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401539485,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-02T21:00:00.000Z",
+   "homeTeamId": 50,
+   "homeTeam": "Florida A&M",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2504,
+   "awayTeam": "Prairie View A&M",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -17.5,
+     "formattedSpread": "Florida A&M -17.5",
+     "spreadOpen": -17.5,
+     "overUnder": 48,
+     "overUnderOpen": 51,
+     "homeMoneyline": -1000,
+     "awayMoneyline": 625
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -17.5,
+     "formattedSpread": "Florida A&M -17.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401615859,
+   "season": 2023,
+   "seasonType": "postseason",
+   "week": 14,
+   "startDate": "2023-12-03T02:00:00.000Z",
+   "homeTeamId": 149,
+   "homeTeam": "Montana",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 49,
+   "awayTeamId": 48,
+   "awayTeam": "Delaware",
+   "awayConference": "CAA",
+   "awayClassification": "fcs",
+   "awayScore": 19,
+   "lines": [
+    {
+     "provider": "ESPN Bet",
+     "spread": -21,
+     "formattedSpread": "Montana -21",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}
