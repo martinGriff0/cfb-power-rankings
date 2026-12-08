@@ -1,0 +1,2 @@
+timestamp_utc,command,calls,remaining,requests
+2026-12-08T13:41:11Z,fetch 2026,2,998,"/calendar?year=2026 | /games?year=2026,seasonType=both,classification=fbs"
