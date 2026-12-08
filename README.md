@@ -60,7 +60,8 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
 - `preseason.talent_weight` (15), `preseason.talent_lag` (1 = previous season's composite),
   `preseason.returning_weight` (0), `preseason.require_pre_kickoff_snapshot`: roster-based preseason priors (roadmap item 1)
-- `lines.providers`, `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
+- `lines.providers` (Bovada first; 2021+), `lines.extra_providers` (teamrankings; pre-2021 extra data only),
+  `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
   `backtest.extra_seasons` / `extra_warmup_from` / `never_grade` (pre-2021 extra data; 2020 never),
   `report.*` (metric definitions)
 
@@ -86,7 +87,7 @@ all metrics. Its per-game file is in `experiments/runs/<id>/games.csv`, with one
 | Column | Meaning |
 |---|---|
 | `model_margin`, `srs_margin`, `elo_margin` | Predicted home margin (home minus away) |
-| `line_margin`, `line_provider`, `line_kind` | The betting line's predicted home margin (`-spread`). Provider is Bovada first. Kind is closing or opening. |
+| `line_margin`, `line_provider`, `line_kind` | The betting line's predicted home margin (`-spread`). Provider: Bovada first for 2021+, teamrankings for the pre-2021 extra data. A game without a spread from those providers has no line; none is borrowed or estimated. Kind is closing or opening. |
 | `actual_margin`, `model_error`, `line_error` | Result, and each prediction's error (prediction minus actual) |
 | `model_pick`, `model_su`, `line_su` | Straight-up pick and whether it was right (1/0), for the model and for the line's favorite |
 | `edge`, `ats_pick`, `ats_result` | Model minus line, the side the model takes against the spread, and W/L/P |
@@ -99,12 +100,18 @@ numbers appear as a baseline row in every report.
 **Avoid fooling yourself.**
 - Decisions use only 2021 and later (`backtest.oldest_season`), the first season of the one-time
   transfer exception. Older seasons are extra data only (`--extra`): a separate column, never a
-  decision. 2020 is never graded. See the Roadmap ground rule.
+  decision. 2020 is never graded. See the Roadmap ground rule. No `--set` or sweep can bend these
+  rules: a config that grades 2020, drops `oldest_season`, or puts one season in two columns is refused.
 - Tune on 2023–2024 (`backtest.tune_seasons`). 2025 is the holdout, evaluated only with
   `--holdout`, reported in its own column, and counted. After 3 looks you get a loud warning.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
   `compare` prints the paired MAE change with a team-clustered 95% interval and says "likely real"
-  or "within noise" (or "inconclusive" when the clustered estimate is unusable).
+  or "within noise", or "inconclusive" when the clustered variance is zero, negative or within
+  rounding error of zero. The report page computes the same thing.
+- A run keeps the config it ran with. Where a setting didn't exist yet, `compare` and the report
+  page show the value the run effectively used, marked *implied*. For example, r033–r048 used
+  same-season talent with no kickoff cutoff (`talent_lag` 0, `require_pre_kickoff_snapshot` false),
+  and r053–r054 graded the extra data against `lines.providers`.
 
 ### v1 results (tuning seasons 2023–2024, 1,590 FBS-vs-FBS games, Bovada closing lines)
 
@@ -129,7 +136,11 @@ Mondays, August through January, and on demand (Actions tab, then Update ranking
 with optional season and backfill inputs). It installs dependencies, runs the tests, runs
 `python -m cfb update`, and commits changed `data/`, `output/` and `docs/` as `github-actions[bot]`.
 Each August, before the first kickoff, `update` also fetches the new season's schedule and saves a
-dated snapshot of that season's talent and returning-production numbers.
+dated snapshot of that season's talent and returning-production numbers in `data/raw/snapshots/`.
+Snapshots are research data for testing same-season inputs. They never become next season's lagged
+talent. A season's regular talent file is never fetched before its own opener. The next season's
+first `update` (in August) fetches its own copy, and from 2027 on that copy counts only if it was
+saved before that season's opener.
 
 - **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
 - **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.
@@ -145,7 +156,7 @@ dated snapshot of that season's talent and returning-production numbers.
 cfb/                 package: api, cache, data, models/{srs,elo}, engine, rankings,
                      backtest, metrics, experiments, report, site, templates/
 config.yaml          every tunable
-data/raw/            cached API responses (committed)
+data/raw/            cached API responses (committed); snapshots/ = pre-kickoff research copies
 output/              rankings JSON
 experiments/         log.csv + runs/<id>/
 docs/                index.html (rankings), backtest.html (report), served by Pages
@@ -162,9 +173,11 @@ v1 ships as is, and none of these require changing its design.
   so earlier seasons were played under different roster rules. `backtest.oldest_season` enforces this.
 - **Older seasons are extra data.** They're an opt-in robustness check: `--extra` grades
   `backtest.extra_seasons` (now 2017–2019, warmed up from 2016) in a separate column, which never
-  feeds a decision.
+  feeds a decision. Its lines are teamrankings closing spreads (`lines.extra_providers`; CFBD has no
+  Bovada for 2017–18). A game without a teamrankings spread gets no line: none is borrowed from
+  another book or estimated.
 - **2020 is never graded** (`backtest.never_grade`): 19 cross-tier games and half schedules make it
-  unreliable.
+  unreliable. No override can bring it back.
 - **Watch the drift.** If 2022+ keeps pulling away from 2021, 2021 may need the same "older era" flag.
 
 **The evidence:** Power vs. Group of 5 head-to-head games, from the repo cache.
@@ -295,10 +308,19 @@ In order:
    - **Watch:** predictions are now slightly too spread out (calibration slope 0.92 on 2021–24,
      where 1.0 is calibrated). Worth a look in a future tuning round on 2021–24 only.
 
-   **Extra data, pre-2021** (runs r053 vs r054; a robustness check, never a decision): on 2017–2019
-   (2,322 games) the prior also cut MAE from 13.38 to 13.04, the same −0.34 as on 2021–2024. So the
-   gain isn't special to the transfer-portal era. Bovada lines exist for only 318 of those games
-   (CFBD's 2017–18 data has no Bovada), so the comparison with the line is thin there.
+   **Extra data, pre-2021** (runs r055 vs r056; a robustness check, never a decision): on 2017–2019
+   (2,322 games) the prior also cut MAE from 13.38 to 13.04, the same −0.34 as on 2021–2024
+   (paired change −0.341, 95% interval −0.516 to −0.167). So the gain isn't special to the
+   transfer-portal era.
+   - **Lines:** one provider throughout, teamrankings closing spreads. They cover 2,293 of the 2,322
+     games. The other 29 have no teamrankings spread, so they have no line and drop out of every
+     line-based number. Nothing is filled in. Closing-spread coverage in CFBD's 2017–19 data by
+     provider: numberfire 2,294, teamrankings 2,293, consensus 2,238, Caesars 1,460, Bovada 318.
+   - **Against the line** (same 2,293 games): the line's MAE is 12.32. The prior narrows the
+     model's gap to it from 1.06 to 0.72 points (0.63 on 2021–2024). ATS 48.6% → 49.5%, within noise.
+   - Runs r053–r054 graded the same games against Bovada first. Bovada covered only 318 games and
+     the other 2,004 had no line, so their line comparison was too thin to use. Their model numbers
+     match r055–r056, because the line doesn't affect predictions.
 
    **Holdout pass rule** (fixed before any look): one run of the two frozen arms on 2025
    FBS-vs-FBS games. Turn the prior on only if the upper end of the 95% interval for the paired MAE
