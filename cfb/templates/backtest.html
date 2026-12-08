@@ -198,6 +198,26 @@ const lineOf = (run, i) => (run.line_diff && (i in run.line_diff)) ? run.line_di
 const allM = (run, split) => ((run.metrics[split] || {}).all) || null;
 const prevRun = id => { const k = D.runs.findIndex(r => r.id === id); return k > 0 ? D.runs[k - 1] : null; };
 
+// BEGIN pairedChange (self-contained: tests/test_metrics.py runs it in Node against the Python version)
+// Mean change in absolute error (run B minus run A) with the team-clustered SE, exactly as
+// cfb/experiments.py paired_change. A clustered variance that is zero, negative, or within rounding
+// error of zero (below NUMERICAL_ZERO times the summed squared changes) is unusable: seTeam is null.
+const NUMERICAL_ZERO = 1e-9;
+function pairedChange(d, homes, aways) {
+  const n = d.length, mean = d.reduce((s, x) => s + x, 0) / n;
+  const se = n > 1 ? Math.sqrt(d.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1) / n) : 0;
+  const team = new Map(), pair = new Map(), add = (m, k, x) => m.set(k, (m.get(k) || 0) + x);
+  d.forEach((x, k) => { const e = x - mean; add(team, homes[k], e); add(team, aways[k], e); add(pair, [homes[k], aways[k]].sort().join('|'), e); });
+  let v = 0, scale = 0;
+  for (const s of team.values()) v += s * s;
+  for (const s of pair.values()) v -= s * s;
+  for (const x of d) scale += x * x;
+  if (!(v > NUMERICAL_ZERO * scale)) return { n, mean, se, seTeam: null, lo: null, hi: null };
+  const seTeam = Math.sqrt(v) / n;
+  return { n, mean, se, seTeam, lo: mean - 1.96 * seTeam, hi: mean + 1.96 * seTeam };
+}
+// END pairedChange
+
 function niceTicks(lo, hi, count) {
   if (lo === hi) { lo -= 1; hi += 1; }
   const raw = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), err = raw / mag;
@@ -253,7 +273,9 @@ const logState = { key: 'id', dir: -1 };
 function diffText(r) {
   const keys = Object.keys(r.diff);
   if (!keys.length) return 'same as current config';
-  return keys.map(k => k + '=' + JSON.stringify(r.diff[k][0])).join(', ');
+  const show = v => typeof v === 'string' && v.startsWith('[') ? v : JSON.stringify(v);  // lists arrive as JSON text
+  // implied: the run predates the setting; this is the value it effectively used
+  return keys.map(k => k + '=' + show(r.diff[k][0]) + (r.diff[k][2] ? ' (implied)' : '')).join(', ');
 }
 function logColumns() {
   const t = r => allM(r, 'tune') || {}, h = r => allM(r, 'holdout') || {}, x = r => allM(r, 'extra') || {};
@@ -628,23 +650,16 @@ function renderCompare() {
     for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) idx.push(i);
     if (idx.length > 1) {
       const d = idx.map(i => Math.abs(pb[i] - G.actual[i]) - Math.abs(pa[i] - G.actual[i]));
-      const n = d.length, mean = d.reduce((s, v) => s + v, 0) / n;
-      const se = Math.sqrt(d.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) / n);
-      const team = new Map(), pair = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
-      idx.forEach((i, k) => { const e = d[k] - mean; add(team, G.home[i], e); add(team, G.away[i], e); add(pair, [G.home[i], G.away[i]].sort().join('|'), e); });
-      let v = 0;
-      for (const s of team.values()) v += s * s;
-      for (const s of pair.values()) v -= s * s;
-      if (!(v > 0)) {  // an unusable clustered estimate is reported as such, never replaced by the independent SE
-        body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + n + ' shared games: ', el('strong', { text: signed(mean, 3) }),
-          '; team-clustered SE not available (the estimate was not positive); ' + se.toFixed(3) + ' if games were independent → ',
+      const p = pairedChange(d, idx.map(i => G.home[i]), idx.map(i => G.away[i]));
+      if (p.seTeam === null) {  // an unusable clustered estimate is reported as such, never replaced by the independent SE
+        body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + p.n + ' shared games: ', el('strong', { text: signed(p.mean, 3) }),
+          '; team-clustered SE not available (its variance estimate is zero, negative or within rounding error of zero); ' + p.se.toFixed(3) + ' if games were independent → ',
           el('span', { class: 'muted', text: 'inconclusive' })));
         continue;
       }
-      const seTeam = Math.sqrt(v) / n, lo = mean - 1.96 * seTeam, hi = mean + 1.96 * seTeam;
-      const verdict = hi < 0 ? ['good', 'likely a real improvement'] : lo > 0 ? ['bad', 'likely a real regression'] : ['muted', 'within noise'];
-      body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + n + ' shared games: ', el('strong', { text: signed(mean, 3) }),
-        ', 95% interval ' + signed(lo, 3) + ' to ' + signed(hi, 3) + ' (team-clustered SE ' + seTeam.toFixed(3) + '; ' + se.toFixed(3) + ' if games were independent) → ',
+      const verdict = p.hi < 0 ? ['good', 'likely a real improvement'] : p.lo > 0 ? ['bad', 'likely a real regression'] : ['muted', 'within noise'];
+      body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + p.n + ' shared games: ', el('strong', { text: signed(p.mean, 3) }),
+        ', 95% interval ' + signed(p.lo, 3) + ' to ' + signed(p.hi, 3) + ' (team-clustered SE ' + p.seTeam.toFixed(3) + '; ' + p.se.toFixed(3) + ' if games were independent) → ',
         el('span', { class: verdict[0], text: verdict[1] })));
     }
   }

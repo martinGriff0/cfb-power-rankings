@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from .config import ROOT, flatten, load_config
-from .experiments import RUNS_DIR, existing_run_ids, holdout_looks, load_rows, load_summary
+from .experiments import RUNS_DIR, existing_run_ids, holdout_looks, implied_settings, load_rows, load_summary
 from .metrics import group_label
 from .timeutil import iso, utcnow
 
@@ -21,13 +21,12 @@ OUT_PATH = ROOT / "docs" / "backtest.html"
 GAME_FIELDS = ("id", "season", "week", "type", "date", "home", "away", "neutral", "conf", "actual", "line", "split")
 
 
-# Settings that didn't exist in older runs, and what those runs effectively used: the preseason prior
-# was off before its weights existed, so a run without them ran with weight 0, not "as now".
-ABSENT_MEANS = {"preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0}
-
-
-def run_value(flat: dict, key: str):
-    return flat[key] if key in flat else ABSENT_MEANS.get(key)
+def config_diff(flat: dict, extra_seasons, current: dict) -> dict:
+    """{key: [this run's value, current value, implied?]} for every setting where they differ. A setting
+    added after the run counts only where we know what the run effectively used (implied_settings)."""
+    implied = implied_settings(flat, extra_seasons)
+    used = {**implied, **flat}
+    return {k: [used[k], current[k], k in implied] for k in sorted(set(current) & set(used)) if used[k] != current[k]}
 
 
 def build_payload() -> dict:
@@ -75,11 +74,7 @@ def build_payload() -> dict:
                 "lines": s["line_source"],
                 "games": s["games"],
                 "config": flat,
-                "diff": {  # settings added after a run count only where we know what the run effectively used
-                    k: [run_value(flat, k), current[k]]
-                    for k in sorted(set(current) & (set(flat) | set(ABSENT_MEANS)))
-                    if run_value(flat, k) != current[k]
-                },
+                "diff": config_diff(flat, s.get("extra_seasons"), current),
                 "line_diff": line_diff,
                 "metrics": s["metrics"],
             }

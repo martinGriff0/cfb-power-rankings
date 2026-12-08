@@ -26,7 +26,11 @@ which can be revised after that season kicks off. So:
     cannot contain information about the season being predicted, whenever it was downloaded.
   * Same-season data (``talent_lag: 0`` and returning production) is used only from a file saved
     before that season's first kickoff (``require_pre_kickoff_snapshot``); otherwise it counts as
-    unknown (average) and the coverage notes say so.
+    unknown (average) and the coverage notes say so. The pre-kickoff snapshot `update` saves each
+    August (data/raw/snapshots/) is read first.
+  * A lagged input is read from the regular file only, never from a snapshot: an early, partial
+    research snapshot of season Y must not become season Y+1's input. Y+1 fetches its own copy of
+    Y's numbers, and from ``freeze_inputs_from_season`` on that copy must predate Y+1's opener.
 """
 
 from __future__ import annotations
@@ -130,27 +134,36 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
         kickoff = min((parse_time(r["startDate"]) for r in raw[y] if r.get("startDate")), default=None)
         note = [f"{y}:"]
 
-        def usable(kind: str, file_season: int, same_season: bool) -> list[dict]:
-            obj = cache.read(cache.season_path(kind, file_season))
-            if not obj or not obj["data"]:
-                note.append(f"{kind} ({file_season}) missing")
-                return []
-            if not ((same_season and require_snapshot) or y >= freeze_from):
-                return obj["data"]
-            # This file must have been saved before season y's first kickoff. Fail closed.
+        def predates_kickoff(obj: dict, label: str) -> bool:
+            """Was this file saved before season y's first kickoff? Fail closed."""
             saved = obj["meta"].get("fetched_at") or "?"
             fetched = parse_time(obj["meta"].get("fetched_at"))
             if kickoff is None:
-                note.append(f"{kind} ({file_season}) not used: no {y} schedule to check its date against")
-                return []
+                note.append(f"{label} not used: no {y} schedule to check its date against")
+                return False
             if fetched is None or fetched >= kickoff:
-                note.append(f"{kind} ({file_season}) not used: saved {saved[:10]}, not before the {y} first kickoff")
-                return []
-            return obj["data"]
+                note.append(f"{label} not used: saved {saved[:10]}, not before the {y} first kickoff")
+                return False
+            return True
+
+        def usable(kind: str, file_season: int, same_season: bool) -> tuple[list[dict], bool]:
+            """The records to use, and whether they came from a pre-kickoff snapshot. Only same-season
+            numbers may come from a snapshot; a lagged input always comes from the regular file."""
+            if same_season:
+                snap = cache.read(cache.snapshot_path(kind, file_season))
+                if snap and snap["data"] and predates_kickoff(snap, f"{kind} ({file_season} snapshot)"):
+                    return snap["data"], True
+            obj = cache.read(cache.season_path(kind, file_season))
+            if not obj or not obj["data"]:
+                note.append(f"{kind} ({file_season}) missing")
+                return [], False
+            if (same_season and require_snapshot) or y >= freeze_from:
+                return (obj["data"] if predates_kickoff(obj, f"{kind} ({file_season})") else []), False
+            return obj["data"], False
 
         talent_season = y - lag
-        talent_raw = usable("talent", talent_season, same_season=(lag == 0))
-        returning_raw = usable("returning", y, same_season=True)
+        talent_raw, talent_snap = usable("talent", talent_season, same_season=(lag == 0))
+        returning_raw, returning_snap = usable("returning", y, same_season=True)
         talent_names = _local_names(raw.get(talent_season, []), names)
         returning_names = _local_names(raw[y], names)
         talent = {
@@ -162,7 +175,9 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
         }
         returning = {t: v for t, v in returning.items() if t in fbs}
         signals[y] = RosterSignals(normal_scores(talent), normal_scores(returning))
-        note.insert(1, f"talent ({talent_season} composite) {len(talent)}/{len(fbs)}, returning {len(returning)}/{len(fbs)}")
+        t_src = ", pre-kickoff snapshot" if talent_snap else ""
+        r_src = " (pre-kickoff snapshot)" if returning_snap else ""
+        note.insert(1, f"talent ({talent_season} composite{t_src}) {len(talent)}/{len(fbs)}, returning{r_src} {len(returning)}/{len(fbs)}")
         notes.append(" ".join(note[:2]) + ("; " + "; ".join(note[2:]) if len(note) > 2 else ""))
     return signals, notes
 

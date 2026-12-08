@@ -1,5 +1,6 @@
 """Grading logic: straight-up, against the spread, line selection, metric summaries."""
 
+import shutil
 from datetime import datetime, timezone
 
 import pytest
@@ -86,6 +87,17 @@ def test_pick_line_provider_priority_and_closing_preference():
     assert pick_line(lines, ["ESPN Bet"]) is None
 
 
+def test_extra_data_never_borrows_or_invents_a_spread():
+    # lines.extra_providers is [teamrankings] alone: a game without a teamrankings spread has no line,
+    # even when another book has one, and it drops out of every line-based number.
+    bovada_only = [{"provider": "Bovada", "spread": -3.0, "spreadOpen": -2.5}, {"provider": "teamrankings", "spread": None, "spreadOpen": None}]
+    assert pick_line(bovada_only, ["teamrankings"]) is None
+    assert pick_line([{"provider": "teamrankings", "spread": -7.0}], ["teamrankings"]) == Line(7.0, "teamrankings", "closing")
+    r = make_row(game(27, 20), model=10.0, srs=10.0, elo=10.0, line=None, split="extra")
+    m = summarize([r], [3])
+    assert (m["n"], m["n_lined"], m["line_mae"], m["ats"]) == (1, 0, None, "0-0-0")
+
+
 def test_summarize_counts_edges():
     rows = [
         make_row(game(28, 20, 1), 10.0, 0, 0, line(7.0), "tune"),  # edge 3, W
@@ -149,6 +161,123 @@ def test_unusable_clustered_estimate_is_reported_as_unavailable():
     p = paired_change(a, b, [1, 2])
     assert p["se_team"] is None and p["low"] is None and p["high"] is None
     assert p["se"] > 0  # the independent SE is still reported, but only for reference
+
+
+def paired_inputs(changes, homes, aways):
+    """Run A and run B rows whose absolute errors differ by exactly ``changes`` (B minus A)."""
+    base = max(0.0, -min(changes))  # 0 when every change is >= 0, so B's errors are the changes themselves
+    a = {i: {"model_error": base, "home": h, "away": w} for i, (h, w) in enumerate(zip(homes, aways))}
+    b = {i: {"model_error": base + c} for i, c in enumerate(changes)}
+    return a, b, list(a)
+
+
+# Codex review: a reversed rematch (A-B, then B-A) whose errors change by +0.10 and +0.20. The residuals
+# (-0.05, +0.05) cancel in every team and pair sum, so the clustered variance is exactly zero.
+ROUNDING_CASE = ([0.10, 0.20], ["A", "B"], ["B", "A"])
+
+
+def test_a_clustered_variance_that_is_zero_up_to_rounding_is_inconclusive(monkeypatch):
+    import cfb.experiments as ex
+
+    a, b, ids = paired_inputs(*ROUNDING_CASE)
+    p = ex.paired_change(a, b, ids)
+    assert p["mean"] == pytest.approx(0.15)
+    assert p["se_team"] is None and p["low"] is None and p["high"] is None
+    # Floating point leaves a residue of ~1e-34; read at face value it gave a decisive verdict (the bug).
+    monkeypatch.setattr(ex, "NUMERICAL_ZERO", 0.0)
+    q = ex.paired_change(a, b, ids)
+    assert q["se_team"] is not None and q["se_team"] < 1e-15 and q["low"] > 0
+
+
+def test_compare_calls_a_rounding_level_variance_inconclusive(monkeypatch):
+    import dataclasses
+
+    import cfb.experiments as ex
+    from cfb.config import load_config
+
+    first = game(28, 20, 1)  # Home U beats Away U by 8
+    rematch = dataclasses.replace(game(17, 24, 2), home="Away U", away="Home U", home_name="Away U", away_name="Home U")
+    rows_a = [make_row(first, 8.0, 0, 0, line(3.0), "tune"), make_row(rematch, -7.0, 0, 0, line(3.0), "tune")]
+    rows_b = [make_row(first, 8.1, 0, 0, line(3.0), "tune"), make_row(rematch, -7.2, 0, 0, line(3.0), "tune")]
+    summary = {"note": "", "git_commit": "x", "timestamp": "t", "config": {}, "metrics": {}}
+    monkeypatch.setattr(ex, "load_summary", lambda run: {**summary, "run_id": run})
+    monkeypatch.setattr(ex, "load_rows", lambda run: rows_a if run == "A" else rows_b)
+    lines = []
+    ex.compare_runs("A", "B", load_config(), out=lines.append)
+    text = "\n".join(lines)
+    assert "Paired MAE change, tune games (2): +0.150; team-clustered SE not available" in text
+    assert "-> inconclusive" in text and "likely a real" not in text
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the report page's JavaScript")
+def test_report_page_paired_change_matches_the_cli():
+    import json
+    import subprocess
+
+    from cfb.experiments import paired_change
+    from cfb.report import TEMPLATE
+
+    page = TEMPLATE.read_text(encoding="utf-8")
+    fn = page[page.index("// BEGIN pairedChange") : page.index("// END pairedChange")]
+    cases = {
+        "rounding": ROUNDING_CASE,
+        "clustered": ([0.0, -2.0, -4.0], ["A", "A", "D"], ["B", "C", "E"]),
+        "rematch": ([4.0, 0.0, -1.0, 3.0], ["A", "B", "A", "D"], ["B", "A", "C", "E"]),
+        "exact zero": ([2.0, 0.0], ["A", "B"], ["B", "A"]),
+    }
+    script = fn + f"\nconst cases = {json.dumps(cases)};\n" + (
+        "console.log(JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, c]) => [k, pairedChange(...c)]))));"
+    )
+    out = subprocess.run([shutil.which("node")], input=script, capture_output=True, text=True, check=True).stdout
+    js = json.loads(out)
+    for name, case in cases.items():
+        py = paired_change(*paired_inputs(*case))
+        assert js[name]["mean"] == pytest.approx(py["mean"]) and js[name]["se"] == pytest.approx(py["se"]), name
+        if py["se_team"] is None:
+            assert js[name]["seTeam"] is None and js[name]["lo"] is None, name
+        else:
+            assert js[name]["seTeam"] == pytest.approx(py["se_team"]), name
+            assert (js[name]["lo"], js[name]["hi"]) == pytest.approx((py["low"], py["high"])), name
+    assert js["rounding"]["seTeam"] is None and js["clustered"]["seTeam"] == pytest.approx(8**0.5 / 3)
+
+
+def test_runs_from_before_a_setting_existed_are_labeled_with_what_they_used():
+    from cfb.config import flatten, load_config
+    from cfb.report import config_diff
+
+    current = flatten(load_config())
+    newer = ("preseason.freeze_inputs_from_season", "preseason.capture_snapshots", "preseason.snapshot_min_coverage", "lines.extra_providers")
+    lagged = {k: v for k, v in current.items() if k not in newer}  # like r050: talent 15, lag 1, cutoff on
+    same_season = {k: v for k, v in lagged.items() if k not in ("preseason.talent_lag", "preseason.require_pre_kickoff_snapshot")}  # like r039
+    v1 = {k: v for k, v in lagged.items() if not k.startswith("preseason.")}  # like r001-r032: no prior
+    assert config_diff(lagged, [], current) == {}
+    assert config_diff(same_season, [], current) == {
+        "preseason.talent_lag": [0, 1, True],
+        "preseason.require_pre_kickoff_snapshot": [False, True, True],
+    }
+    assert config_diff(v1, [], current) == {"preseason.talent_weight": [0.0, 15, True]}  # a lag means nothing with the prior off
+    extra = config_diff(lagged, [2017, 2018, 2019], current)  # like r054: extra data graded against lines.providers
+    assert extra == {"lines.extra_providers": [current["lines.providers"], current["lines.extra_providers"], True]}
+
+
+def test_compare_shows_what_an_older_run_effectively_used(monkeypatch):
+    import copy
+
+    import cfb.experiments as ex
+    from cfb.config import load_config
+
+    cfg = load_config()
+    same_season = copy.deepcopy(cfg)
+    for key in ("talent_lag", "require_pre_kickoff_snapshot"):
+        del same_season["preseason"][key]
+    configs = {"A": same_season, "B": cfg}
+    rows = [make_row(game(28, 20, 1), 3.0, 0, 0, line(1.0), "tune"), make_row(game(21, 20, 2), 3.0, 0, 0, line(1.0), "tune")]
+    monkeypatch.setattr(ex, "load_summary", lambda run: {"run_id": run, "note": "", "git_commit": "x", "timestamp": "t", "config": configs[run], "metrics": {}})
+    monkeypatch.setattr(ex, "load_rows", lambda run: rows)
+    lines = []
+    ex.compare_runs("A", "B", cfg, out=lines.append)
+    text = "\n".join(lines)
+    assert "0 (implied)  ->  1" in text and "False (implied)  ->  True" in text
 
 
 def test_extra_data_is_its_own_split():

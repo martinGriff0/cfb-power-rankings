@@ -53,7 +53,8 @@ preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = of
   snapshot_min_coverage: 0.9 # keep retrying (one call per run, before kickoff) until a snapshot covers this share of FBS teams
 
 lines: # the betting line used as the baseline in backtests
-  providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game
+  providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2021-25 FBS game
+  extra_providers: [teamrankings] # pre-2021 extra data only (CFBD has no Bovada for 2017-18); a missing spread stays missing
   prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing
 
 backtest:

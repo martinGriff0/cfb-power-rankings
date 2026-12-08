@@ -7,11 +7,17 @@ Layout (JSON, committed to the repo):
     data/raw/lines/<year>/<seasonType>_w<NN>.json
     data/raw/talent/<year>.json        team talent composite (one record per team)
     data/raw/returning/<year>.json     returning production (one record per team)
+    data/raw/snapshots/<kind>/<year>.json   pre-kickoff research snapshot of talent / returning
 
 Every file is ``{"meta": {...}, "data": [...]}`` where ``data`` holds the API's records exactly
 as returned. A whole-season response is split into one file per week so that later runs can
 re-fetch only the weeks that are missing or not final yet. Talent and returning production are
 preseason, once-per-season numbers: one call per season, never re-fetched once non-empty.
+
+A snapshot is the season's OWN numbers as they stood before its first kickoff, kept for testing
+same-season inputs. It lives apart from the regular file on purpose: the next season's lagged
+input (``talent_lag: 1``) is the regular file, fetched and frozen before THAT season's opener, so
+an early or partial snapshot can never become a later season's permanent input.
 
 API-call policy (free tier = 1,000 calls/month):
   * a season with nothing cached is fetched with ONE call (``seasonType=both``);
@@ -31,7 +37,7 @@ from pathlib import Path
 from typing import Callable
 
 from .api import CFBDClient
-from .timeutil import iso, parse_time, season_complete, utcnow
+from .timeutil import current_season, iso, parse_time, season_complete, utcnow
 
 SEASON_TYPES = ("regular", "postseason")
 ENDPOINTS = {"games": "/games", "lines": "/lines"}
@@ -138,6 +144,9 @@ class RawCache:
 
     def season_path(self, kind: str, year: int) -> Path:
         return self.raw_dir / kind / f"{year}.json"
+
+    def snapshot_path(self, kind: str, year: int) -> Path:
+        return self.raw_dir / "snapshots" / kind / f"{year}.json"
 
     def season_records(self, kind: str, year: int) -> list[dict]:
         obj = self.read(self.season_path(kind, year))
@@ -262,14 +271,24 @@ class Fetcher:
                 self._store(kind, year, self.client.get(ENDPOINTS[kind], **params), params, "week", [key], week_ends)
         return plan
 
+    def season_started(self, year: int) -> bool:
+        """Has the season's first game kicked off? With no schedule cached, only a past season has."""
+        starts = [parse_time(r["startDate"]) for r in self.cache.records("games", year) if r.get("startDate")]
+        return min(starts) <= self.clock() if starts else year < current_season(self.clock())
+
     def ensure_season_file(self, kind: str, year: int, dry_run: bool = False) -> bool:
         """Talent / returning production: fetch once per season (refetch only while empty, e.g.
-        before the numbers are published). Returns True if an API call was made."""
+        before the numbers are published), and never before that season's first kickoff: until then
+        its numbers go only in the pre-kickoff snapshot, so an early or partial copy can't become the
+        next season's frozen lagged input. Returns True if an API call was made."""
         path = self.cache.season_path(kind, year)
         cached = self.cache.read(path)
         if cached is not None and cached["meta"].get("records", 0) > 0:
             if self.verbose:
                 self.log(f"  {year} {kind}: cached ({cached['meta']['records']} teams)")
+            return False
+        if not self.season_started(year):
+            self.log(f"  {year} {kind}: not fetched before the {year} opener (until then only the pre-kickoff snapshot is saved)")
             return False
         self.log(f"  {year} {kind}: {'would fetch' if dry_run else 'fetching'} (1 call)")
         if dry_run:
@@ -290,13 +309,14 @@ class Fetcher:
         value_field: str = "talent",
     ) -> str | None:
         """Before a season's first kickoff, save that season's talent / returning-production numbers
-        as a dated pre-kickoff snapshot (one call per run). It retries on later runs while the saved
-        copy is missing, empty, or has a usable ``value_field`` for less than ``min_coverage`` of the
-        season's FBS teams; never after kickoff. A response that arrives after kickoff is not saved,
-        so it can never replace an eligible pre-kickoff copy. Returns a note, or None."""
+        as a dated pre-kickoff snapshot (one call per run) under data/raw/snapshots/, never in the
+        regular file. It retries on later runs while the saved copy is missing, empty, or has a
+        usable ``value_field`` for less than ``min_coverage`` of the season's FBS teams; never after
+        kickoff. A response that arrives after kickoff is not saved, so it can never replace an
+        eligible pre-kickoff copy. Returns a note, or None."""
         if kickoff is None or not fbs_spellings or self.clock() >= kickoff:
             return None
-        path = self.cache.season_path(kind, year)
+        path = self.cache.snapshot_path(kind, year)
         old = self.cache.read(path)
 
         def coverage(records: list[dict]) -> float:  # teams with a usable value, not just listed

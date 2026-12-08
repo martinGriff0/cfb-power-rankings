@@ -136,6 +136,27 @@ def append_log(entry: dict) -> None:
         writer.writerows(rows)
 
 
+def implied_settings(flat: dict, extra_seasons) -> dict:
+    """Settings a run's config doesn't record (they didn't exist yet), with the value the run
+    effectively used, wherever that value changed its results:
+      * preseason weights: the prior was off before they existed (r001-r032);
+      * talent_lag 0 and require_pre_kickoff_snapshot false: until r049 the prior used SAME-season
+        numbers from whatever file was cached, with no kickoff cutoff (r033-r048);
+      * lines.extra_providers: extra data was graded against ``lines.providers`` (r053-r054).
+    A lag or cutoff counts only when the prior was on; a provider list only when the run graded extra
+    data. Settings that changed nothing (snapshot capture, the 2027 freeze) are left out."""
+    implied: dict = {"preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0}
+    talent = float(flat.get("preseason.talent_weight") or 0)
+    returning = float(flat.get("preseason.returning_weight") or 0)
+    if talent:
+        implied["preseason.talent_lag"] = 0
+    if (talent and flat.get("preseason.talent_lag", 0) == 0) or returning:
+        implied["preseason.require_pre_kickoff_snapshot"] = False
+    if extra_seasons and "lines.providers" in flat:
+        implied["lines.extra_providers"] = flat["lines.providers"]
+    return {k: v for k, v in implied.items() if k not in flat}
+
+
 def holdout_looks() -> int:
     return sum(1 for row in read_log() if str(row.get("holdout_evaluated")).lower() == "true")
 
@@ -161,14 +182,22 @@ def parse_sweep(spec: str) -> tuple[str, list]:
 
 
 # ---- compare ---------------------------------------------------------------------------------
+# A clustered variance below this share of the summed squared changes is zero up to floating-point
+# rounding (e.g. a reversed rematch whose residuals cancel exactly leaves ~1e-34, not 0). Real
+# comparisons sit around 0.1-1 of it, so the cut-off can't hide a real estimate. The report page
+# (cfb/templates/backtest.html, pairedChange) uses the same value.
+NUMERICAL_ZERO = 1e-9
+
+
 def paired_change(ra: dict, rb: dict, ids: list) -> dict:
     """Mean change in absolute error (run B minus run A) over shared games, with two standard errors:
       * ``se``: as if every game were independent;
       * ``se_team``: team-clustered. Games that share a team may be correlated, so each game counts
         toward both of its teams; the games between the same two teams are subtracted once so they
         aren't counted twice. The 95% interval (``low``, ``high``) uses this one. When the clustered
-        variance estimate is not positive it is unusable: ``se_team``, ``low`` and ``high`` are None
-        and any verdict must be "inconclusive" (never the independent SE in disguise).
+        variance estimate is zero, negative, or within rounding error of zero (``NUMERICAL_ZERO``) it
+        is unusable: ``se_team``, ``low`` and ``high`` are None and any verdict must be
+        "inconclusive" (never the independent SE in disguise).
     """
     n = len(ids)
     d = {g: abs(rb[g]["model_error"]) - abs(ra[g]["model_error"]) for g in ids}
@@ -183,12 +212,11 @@ def paired_change(ra: dict, rb: dict, ids: list) -> dict:
         team[away] = team.get(away, 0.0) + resid[g]
         key = frozenset((home, away))
         pair[key] = pair.get(key, 0.0) + resid[g]
-    var = (sum(s * s for s in team.values()) - sum(s * s for s in pair.values())) / n**2
-    if var <= 0:
+    numerator = sum(s * s for s in team.values()) - sum(s * s for s in pair.values())
+    if numerator <= NUMERICAL_ZERO * sum(v * v for v in d.values()):
         return {"n": n, "mean": mean, "se": se, "se_team": None, "low": None, "high": None}
-    se_team = var**0.5
+    se_team = numerator**0.5 / n
     return {"n": n, "mean": mean, "se": se, "se_team": se_team, "low": mean - 1.96 * se_team, "high": mean + 1.96 * se_team}
-
 
 
 COMPARE_METRICS = [
@@ -205,10 +233,20 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         out(f"  {s['run_id']}: {s['note'] or '(no note)'!r}  commit {s['git_commit']}  {s['timestamp']}")
 
     ca, cb = flatten(sa["config"]), flatten(sb["config"])
-    diffs = [(k, ca.get(k, "(absent)"), cb.get(k, "(absent)")) for k in sorted(set(ca) | set(cb)) if ca.get(k) != cb.get(k)]
+    ia, ib = implied_settings(ca, sa.get("extra_seasons")), implied_settings(cb, sb.get("extra_seasons"))
+    ea, eb = {**ia, **ca}, {**ib, **cb}  # what each run effectively used
+
+    def shown(eff: dict, implied: dict, key: str) -> str:
+        if key not in eff:
+            return "(absent)"
+        return f"{eff[key]} (implied)" if key in implied else str(eff[key])
+
+    diffs = [(k, shown(ea, ia, k), shown(eb, ib, k)) for k in sorted(set(ea) | set(eb)) if ea.get(k) != eb.get(k)]
     out("\nConfig differences:" if diffs else "\nConfig differences: none")
     for k, va, vb in diffs:
-        out(f"  {k:32} {va!s:>10}  ->  {vb!s}")
+        out(f"  {k:32} {va:>10}  ->  {vb}")
+    if ia or ib:
+        out("  (implied = not recorded by that run because the setting didn't exist yet; the value it effectively used)")
 
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
     metric_defs = COMPARE_METRICS + [(f"ats{e}_pct", f"ATS {e}+", "pct", 1) for e in edges]
@@ -255,7 +293,8 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         if p["se_team"] is None:
             out(
                 f"\nPaired MAE change, {split} games ({p['n']}): {p['mean']:+.3f}; team-clustered SE not available "
-                f"(the estimate was not positive); {p['se']:.3f} if games were independent -> inconclusive"
+                f"(its variance estimate is zero, negative or within rounding error of zero); "
+                f"{p['se']:.3f} if games were independent -> inconclusive"
             )
             continue
         verdict = (

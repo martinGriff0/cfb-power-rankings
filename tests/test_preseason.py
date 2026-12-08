@@ -211,13 +211,14 @@ def test_pre_kickoff_snapshot_capture_retries_until_coverage_then_stops(tmp_path
     kickoff = utcnow() + timedelta(days=20)
 
     note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9)
-    saved = fetcher.cache.read(fetcher.cache.season_path("talent", 2027))
+    saved = fetcher.cache.read(fetcher.cache.snapshot_path("talent", 2027))
     assert "5/10" in note and saved["meta"]["snapshot"] == "pre-kickoff"
     note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9)  # 50% < 90%: retry
     assert "10/10" in note and client.calls == 2
     assert fetcher.capture_snapshot("talent", 2027, fbs, kickoff, min_coverage=0.9) is None  # good copy: no call
     assert fetcher.capture_snapshot("talent", 2027, fbs, utcnow() - timedelta(days=1)) is None  # after kickoff: never
     assert client.calls == 2
+    assert fetcher.cache.read(fetcher.cache.season_path("talent", 2027)) is None  # the regular file is never written
 
 
 def test_snapshot_coverage_counts_usable_values_not_listed_teams(tmp_path):
@@ -232,7 +233,7 @@ def test_snapshot_coverage_counts_usable_values_not_listed_teams(tmp_path):
     fetcher = Fetcher(RawCache(tmp_path), client, {}, log=lambda _: None)
     note = fetcher.capture_snapshot("talent", 2027, fbs, utcnow() + timedelta(days=20), min_coverage=0.9)
     assert "not improved" in note
-    assert fetcher.cache.read(fetcher.cache.season_path("talent", 2027)) is None  # nothing frozen
+    assert fetcher.cache.read(fetcher.cache.snapshot_path("talent", 2027)) is None  # nothing frozen
 
 
 def test_a_response_arriving_after_kickoff_never_replaces_the_pre_kickoff_copy(tmp_path):
@@ -251,8 +252,65 @@ def test_a_response_arriving_after_kickoff_never_replaces_the_pre_kickoff_copy(t
     assert "saved pre-kickoff snapshot" in fetcher.capture_snapshot("talent", 2027, fbs, kickoff)
     note = fetcher.capture_snapshot("talent", 2027, fbs, kickoff)
     assert "arrived after kickoff" in note and "kept the earlier pre-kickoff copy" in note
-    saved = fetcher.cache.read(fetcher.cache.season_path("talent", 2027))
+    saved = fetcher.cache.read(fetcher.cache.snapshot_path("talent", 2027))
     assert saved["meta"]["snapshot"] == "pre-kickoff" and len(saved["data"]) == 5  # the eligible copy survives
+
+
+def _research_snapshot_cache(tmp_path):
+    """2027 and 2028 schedules (openers on 09-05) and an early, PARTIAL research snapshot of the 2027
+    talent numbers: 3 of 5 teams, saved before the 2027 opener."""
+    cache = RawCache(tmp_path)
+    meta = {"fetched_at": "2027-01-01T00:00:00Z", "records": 1}
+    teams = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"]
+    for season in (2027, 2028):
+        games = [_game(10 * season + k, season, team, k + 1, "Navy", 9) for k, team in enumerate(teams)]
+        cache.write(cache.week_path("games", season, ("regular", 1)), meta, games)
+    early = [{"year": 2027, "team": t, "talent": 900 - 100 * k} for k, t in enumerate(teams[:3])]
+    cache.write(cache.snapshot_path("talent", 2027), {"fetched_at": "2027-08-01T00:00:00Z", "records": 3, "snapshot": "pre-kickoff"}, early)
+    full = [{"year": 2027, "team": t, "talent": 900 - 100 * k} for k, t in enumerate(teams)]
+    return cache, full
+
+
+def test_a_research_snapshot_never_becomes_next_seasons_lagged_input(tmp_path):
+    cache, full = _research_snapshot_cache(tmp_path)
+    live = load_config(overrides={"preseason.first_season": 2028})  # lag 1, inputs frozen from 2027
+    signals, notes = load_roster_signals(cache, [2027, 2028], live)
+    assert dict(signals[2028].talent) == {} and "talent (2027) missing" in notes[0]  # the partial snapshot isn't used
+
+    # 2028 freezes its own copy of the 2027 numbers before its opener: every team.
+    cache.write(cache.season_path("talent", 2027), {"fetched_at": "2028-08-01T00:00:00Z", "records": 5}, full)
+    signals, notes = load_roster_signals(cache, [2027, 2028], live)
+    assert len(signals[2028].talent) == 5 and notes[0].startswith("2028: talent (2027 composite) 5/6")  # Navy: average
+
+    # A copy saved after the 2028 opener doesn't count.
+    cache.write(cache.season_path("talent", 2027), {"fetched_at": "2028-09-10T00:00:00Z", "records": 5}, full)
+    signals, notes = load_roster_signals(cache, [2027, 2028], live)
+    assert dict(signals[2028].talent) == {} and "talent (2027) not used: saved 2028-09-10" in notes[0]
+
+    # The snapshot is kept for what it is for: testing same-season (2027) inputs.
+    research = load_config(overrides={"preseason.first_season": 2027, "preseason.talent_lag": 0})
+    signals, notes = load_roster_signals(cache, [2027, 2028], research)
+    assert len(signals[2027].talent) == 3
+    assert notes[0].startswith("2027: talent (2027 composite, pre-kickoff snapshot) 3/6")
+
+
+def test_next_season_fetches_its_own_copy_even_when_a_snapshot_exists(tmp_path):
+    from datetime import datetime, timezone
+
+    from cfb.cache import Fetcher
+
+    cache, full = _research_snapshot_cache(tmp_path)
+    client = _SnapshotClient([full])
+    # Before the 2027 opener the regular file is never written: only the snapshot holds 2027's numbers.
+    early = Fetcher(cache, client, {}, log=lambda _: None, clock=lambda: datetime(2027, 8, 1, tzinfo=timezone.utc))
+    assert early.ensure_season_file("talent", 2027) is False and client.calls == 0
+    assert cache.read(cache.season_path("talent", 2027)) is None
+    # August 2028, before the 2028 opener: 2028's `update` fetches its own copy of the 2027 numbers.
+    fetcher = Fetcher(cache, client, {}, log=lambda _: None, clock=lambda: datetime(2028, 8, 1, tzinfo=timezone.utc))
+    assert fetcher.ensure_season_file("talent", 2027) is True and client.calls == 1
+    assert len(cache.read(cache.season_path("talent", 2027))["data"]) == 5
+    assert len(cache.read(cache.snapshot_path("talent", 2027))["data"]) == 3  # the research snapshot is untouched
+    assert fetcher.ensure_season_file("talent", 2027) is False and client.calls == 1  # then frozen: never re-fetched
 
 
 def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():

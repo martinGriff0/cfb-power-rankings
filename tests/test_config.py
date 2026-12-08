@@ -26,6 +26,31 @@ def test_2020_is_never_graded_in_any_column():
         load_config(overrides={"backtest.extra_seasons": [2019, 2020]})
 
 
+def test_season_rules_hold_under_any_override():
+    # Clearing never_grade can't let 2020 back in.
+    with pytest.raises(ConfigError, match="never_grade must keep"):
+        load_config(overrides={"backtest.never_grade": []})
+    # The decision floor can't be switched off, so tuning and extra data can't be made to share a season.
+    for floor in (None, "2021", True):
+        with pytest.raises(ConfigError, match="oldest_season must be a season year"):
+            load_config(overrides={"backtest.oldest_season": floor, "backtest.extra_seasons": [2023]})
+    with pytest.raises(ConfigError, match="extra_seasons \\[2023\\] must be before"):
+        load_config(overrides={"backtest.extra_seasons": [2019, 2023]})
+    # Every graded season belongs to one column.
+    with pytest.raises(ConfigError, match="both backtest.tune_seasons and backtest.holdout_seasons"):
+        load_config(overrides={"backtest.holdout_seasons": [2024]})
+    with pytest.raises(ConfigError, match="tune_seasons must be a list"):
+        load_config(overrides={"backtest.tune_seasons": 2023})
+
+
+def test_extra_data_lines_come_from_their_own_provider_list():
+    cfg = load_config()
+    assert cfg["lines"]["extra_providers"] == ["teamrankings"]
+    assert cfg["lines"]["providers"][0] == "Bovada"  # 2021+ provider order unchanged
+    with pytest.raises(ConfigError, match="extra_providers"):
+        load_config(overrides={"lines.extra_providers": "teamrankings"})
+
+
 def test_extra_data_is_pre_2021_and_has_a_warm_up_season():
     cfg = load_config()
     assert all(s < cfg["backtest"]["oldest_season"] for s in cfg["backtest"]["extra_seasons"])
