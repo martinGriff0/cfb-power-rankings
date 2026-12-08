@@ -95,6 +95,7 @@ def evaluation_rows(
     lines: dict[int, Line],
     eval_seasons: Iterable[int],
     holdout_seasons: Iterable[int] = (),
+    roster: dict | None = None,
 ) -> list[dict]:
     """Run the engine through the last evaluated season, grading each evaluated game with the
     snapshot taken BEFORE its slate (so it never sees its own or any later result)."""
@@ -121,5 +122,5 @@ def evaluation_rows(
             )
 
     last = max(eval_seasons)
-    Engine(cfg).run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
+    Engine(cfg, roster).run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
     return rows

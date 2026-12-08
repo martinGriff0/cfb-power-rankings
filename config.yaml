@@ -40,6 +40,13 @@ elo:
   fcs_rating: 1000 # starting Elo of the shared FCS pseudo-team (updates like a team afterwards)
   elo_per_point: 14 # Elo points per point of margin, to put Elo on the SRS points scale
 
+preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = off, exactly v1.
+  first_season: 2021 # roster signals are used from this season on
+  talent_weight: 0.0 # points per SD of talent standing: the level a team regresses toward between seasons
+  returning_weight: 0.0 # cut in between-season regression per SD of returning production (more back = less regression)
+  returning_metric: usage # /player/returning field: usage = share of last season's offensive touches still on the roster
+  talent_exclude: [Air Force, Army, Navy] # recruiting ratings barely cover academy rosters (talent reads ~0): treat as average
+
 lines: # the betting line used as the baseline in backtests
   providers: [Bovada, DraftKings, ESPN Bet] # first provider with a line wins; Bovada has every 2023-24 FBS game
   prefer: closing # closing = last line before kickoff (`spread`); falls back to opening if missing

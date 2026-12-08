@@ -5,10 +5,13 @@ Layout (JSON, committed to the repo):
     data/raw/calendar/<year>.json
     data/raw/games/<year>/<seasonType>_w<NN>.json
     data/raw/lines/<year>/<seasonType>_w<NN>.json
+    data/raw/talent/<year>.json        team talent composite (one record per team)
+    data/raw/returning/<year>.json     returning production (one record per team)
 
 Every file is ``{"meta": {...}, "data": [...]}`` where ``data`` holds the API's records exactly
 as returned. A whole-season response is split into one file per week so that later runs can
-re-fetch only the weeks that are missing or not final yet.
+re-fetch only the weeks that are missing or not final yet. Talent and returning production are
+preseason, once-per-season numbers: one call per season, never re-fetched once non-empty.
 
 API-call policy (free tier = 1,000 calls/month):
   * a season with nothing cached is fetched with ONE call (``seasonType=both``);
@@ -32,6 +35,7 @@ from .timeutil import iso, parse_time, season_complete, utcnow
 
 SEASON_TYPES = ("regular", "postseason")
 ENDPOINTS = {"games": "/games", "lines": "/lines"}
+SEASON_ENDPOINTS = {"talent": "/talent", "returning": "/player/returning"}  # one file per season
 WeekKey = tuple  # (season_type, week)
 
 
@@ -131,6 +135,13 @@ class RawCache:
 
     def calendar_path(self, year: int) -> Path:
         return self.raw_dir / "calendar" / f"{year}.json"
+
+    def season_path(self, kind: str, year: int) -> Path:
+        return self.raw_dir / kind / f"{year}.json"
+
+    def season_records(self, kind: str, year: int) -> list[dict]:
+        obj = self.read(self.season_path(kind, year))
+        return obj["data"] if obj else []
 
     @staticmethod
     def read(path: Path) -> dict | None:
@@ -248,6 +259,23 @@ class Fetcher:
                 params = self._params(kind, year=year, week=key[1], seasonType=key[0])
                 self._store(kind, year, self.client.get(ENDPOINTS[kind], **params), params, "week", [key], week_ends)
         return plan
+
+    def ensure_season_file(self, kind: str, year: int, dry_run: bool = False) -> bool:
+        """Talent / returning production: fetch once per season (refetch only while empty, e.g.
+        before the numbers are published). Returns True if an API call was made."""
+        path = self.cache.season_path(kind, year)
+        cached = self.cache.read(path)
+        if cached is not None and cached["meta"].get("records", 0) > 0:
+            if self.verbose:
+                self.log(f"  {year} {kind}: cached ({cached['meta']['records']} teams)")
+            return False
+        self.log(f"  {year} {kind}: {'would fetch' if dry_run else 'fetching'} (1 call)")
+        if dry_run:
+            return False
+        data = self.client.get(SEASON_ENDPOINTS[kind], year=year)
+        meta = {"endpoint": SEASON_ENDPOINTS[kind], "params": {"year": year}, "fetched_at": iso(self.now), "records": len(data)}
+        self.cache.write(path, meta, data)
+        return True
 
     @staticmethod
     def _params(kind: str, **params) -> dict:

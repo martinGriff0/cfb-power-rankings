@@ -17,6 +17,7 @@ from typing import Callable, Mapping
 
 from .data import FCS, Game, fbs_teams
 from .models import Elo, SRSGame, solve_srs
+from .preseason import RosterSignals, blend_prior, team_regression
 
 
 @dataclass(frozen=True)
@@ -67,8 +68,9 @@ SlateCallback = Callable[[tuple, list, Snapshot], None]
 
 
 class Engine:
-    def __init__(self, cfg: dict):
+    def __init__(self, cfg: dict, roster: dict[int, RosterSignals] | None = None):
         self.cfg = cfg
+        self.roster = roster or {}  # season -> preseason roster signals (see preseason.py)
         e = cfg["elo"]
         blend = cfg["model"]["blend"]
         total = float(blend["srs"]) + float(blend["elo"])
@@ -86,17 +88,48 @@ class Engine:
     # ---- season lifecycle -------------------------------------------------------------------
     def start_season(self, season: int, fbs: set[str]) -> None:
         e, s = self.cfg["elo"], self.cfg["srs"]
-        if not self.elo.ratings:  # very first season: no history, everyone starts average
-            self.elo.ratings = {t: float(e["mean"]) for t in fbs}
-        else:
+        p = self.cfg.get("preseason") or {}
+        signals = self.roster.get(season)
+        w_talent = float(p.get("talent_weight", 0) or 0)
+        w_return = float(p.get("returning_weight", 0) or 0)
+        use_roster = signals is not None and bool(w_talent or w_return)
+
+        def regression(base: float, team: str) -> float:
+            return team_regression(base, signals.returning_z(team), w_return)
+
+        def target(team: str) -> float:  # points vs. an average FBS team
+            return w_talent * signals.talent_z(team)
+
+        mean, epp = float(e["mean"]), float(e["elo_per_point"])
+        if not self.elo.ratings:  # very first season: no history
+            self.elo.ratings = {t: mean + (target(t) * epp if use_roster else 0.0) for t in fbs}
+        elif use_roster:
+            old = self.elo.ratings
+            new = {
+                t: mean + blend_prior(old[t] - mean, regression(float(e["season_regression"]), t), target(t) * epp)
+                if t in old
+                else float(e["new_team_rating"])
+                for t in fbs
+            }
+            if FCS in old:
+                new[FCS] = old[FCS]
+            self.elo.ratings = new
+        else:  # v1 path, unchanged
             self.elo.new_season(fbs, e["season_regression"], e["new_team_rating"], carry=[FCS])
         self.elo.ratings.setdefault(FCS, float(e["fcs_rating"]))
 
         prev = self.srs_final
         if prev is None:
-            prior = {t: 0.0 for t in fbs}
+            prior = {t: target(t) if use_roster else 0.0 for t in fbs}
             prior[FCS] = float(s["fcs_prior"])
-        else:
+        elif use_roster:
+            base = float(s["season_regression"])
+            prior = {
+                t: blend_prior(prev[t], regression(base, t), target(t)) if t in prev else float(s["new_team_prior"])
+                for t in fbs
+            }
+            prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
+        else:  # v1 path, unchanged
             keep = 1.0 - float(s["season_regression"])
             prior = {t: keep * prev[t] if t in prev else float(s["new_team_prior"]) for t in fbs}
             prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))

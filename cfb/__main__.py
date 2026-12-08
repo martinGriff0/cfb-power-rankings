@@ -37,6 +37,7 @@ from .experiments import (
 )
 from .lines import load_lines, source_summary
 from .metrics import breakdown_table, compute, num, overview_table, pct, seasons_label
+from .preseason import load_roster_signals, weights_active
 from .rankings import build_rankings, display_week, last_regular_week, write_json_if_changed
 from .site import render_rankings_page
 from .timeutil import current_season, iso, utcnow
@@ -50,6 +51,13 @@ def make_cache(cfg: dict) -> RawCache:
 
 def make_client(cfg: dict) -> CFBDClient:
     return CFBDClient(load_api_key(), max_calls=int(cfg["data"]["max_calls_per_run"]))
+
+
+def ensure_roster(fetcher: Fetcher, cfg: dict, last_season: int) -> None:
+    """Fetch talent/returning production (once per season) for the seasons the priors use."""
+    for season in range(int(cfg["preseason"]["first_season"]), last_season + 1):
+        for kind in ("talent", "returning"):
+            fetcher.ensure_season_file(kind, season)
 
 
 def finish_api(client: CFBDClient, command: str) -> None:
@@ -72,11 +80,14 @@ def cmd_update(args, cfg) -> int:
     try:
         for year in range(first, season + 1):
             fetcher.ensure("games", year)
+        if weights_active(cfg):
+            ensure_roster(fetcher, cfg, season)
     finally:
         finish_api(client, f"update {season}")
 
     games = load_games(cache, range(first, season + 1))
-    _, timeline = Engine(cfg).run(games, record_season=season)
+    roster = load_roster_signals(cache, range(first, season + 1), cfg)[0] if weights_active(cfg) else None
+    _, timeline = Engine(cfg, roster).run(games, record_season=season)
     season_games = games.get(season, [])
     last_regular = last_regular_week(season_games)
     played_weeks = sorted({display_week(g, last_regular) for g in season_games if g.played})
@@ -119,8 +130,12 @@ def cmd_fetch(args, cfg) -> int:
         for season in seasons:
             for kind in kinds:
                 fetcher.ensure(kind, season, dry_run=args.dry_run)
+            if args.roster:
+                for kind in ("talent", "returning"):
+                    fetcher.ensure_season_file(kind, season, dry_run=args.dry_run)
     finally:
-        finish_api(client, "fetch " + " ".join(map(str, seasons)) + (" --lines" if args.lines else ""))
+        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "")
+        finish_api(client, "fetch " + " ".join(map(str, seasons)) + flags)
     print("Cached data:")
     for season, games in load_games(cache, seasons).items():
         print(season_summary(season, games))
@@ -155,6 +170,15 @@ def cmd_backtest(args, cfg) -> int:
     if holdout:
         holdout_warning(cfg, holdout, len(sweep_values))
 
+    run_cfgs = []
+    for value in sweep_values:
+        run_cfg = cfg
+        if sweep_key is not None:
+            run_cfg = copy.deepcopy(cfg)
+            set_dotted(run_cfg, sweep_key, value)
+            validate(run_cfg)
+        run_cfgs.append(run_cfg)
+
     cache, client = make_cache(cfg), make_client(cfg)
     fetcher = Fetcher(cache, client, cfg["data"], verbose=False)
     first, last = int(cfg["seasons"]["first"]), max(eval_seasons)
@@ -163,22 +187,21 @@ def cmd_backtest(args, cfg) -> int:
             fetcher.ensure("games", season)
         for season in eval_seasons:
             fetcher.ensure("lines", season)
+        if any(weights_active(c) for c in run_cfgs):
+            ensure_roster(fetcher, cfg, last)
     finally:
         finish_api(client, "backtest" + (" --holdout" if holdout else ""))
 
     games = load_games(cache, range(first, last + 1))
     summaries = []
-    for value in sweep_values:
-        run_cfg = cfg
-        if sweep_key is not None:
-            run_cfg = copy.deepcopy(cfg)
-            set_dotted(run_cfg, sweep_key, value)
-            validate(run_cfg)
-            if sweep_key.startswith("seasons."):
-                games = load_games(cache, range(int(run_cfg["seasons"]["first"]), last + 1))
+    for value, run_cfg in zip(sweep_values, run_cfgs):
+        if sweep_key is not None and sweep_key.startswith("seasons."):
+            games = load_games(cache, range(int(run_cfg["seasons"]["first"]), last + 1))
+        run_first = int(run_cfg["seasons"]["first"])
+        roster = load_roster_signals(cache, range(run_first, last + 1), run_cfg)[0] if weights_active(run_cfg) else None
         lines = load_lines(cache, eval_seasons, run_cfg["lines"])
         started = time.perf_counter()
-        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout)
+        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster)
         metrics = compute(rows, run_cfg)
         summary = {
             "run_id": next_run_id(),
@@ -295,6 +318,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("fetch", help="fetch and cache raw data")
     p.add_argument("--season", type=int, nargs="+", help="season(s); default: current season")
     p.add_argument("--lines", action="store_true", help="also fetch betting lines")
+    p.add_argument("--roster", action="store_true", help="also fetch team talent and returning production")
     p.add_argument("--dry-run", action="store_true", help="show the plan without calling the API")
     add_set(p)
     p.set_defaults(func=cmd_fetch)
