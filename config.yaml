@@ -1,0 +1,15 @@
+# College football power rankings: every tunable lives here.
+#
+# Try a value without editing this file:
+#   python -m cfb backtest --set elo.k=30 --note "K 25 -> 30"
+# Unknown keys are rejected, so a typo can't silently do nothing.
+
+seasons:
+  first: 2019 # earliest season loaded; seasons before the backtest only warm up the ratings
+
+data:
+  raw_dir: data/raw
+  bulk_threshold: 3 # if this many weeks need (re)fetching, fetch the whole season in ONE call instead
+  final_grace_days: 7 # a week this long over counts as final even if a game never finished (cancelled)
+  calendar_max_age_days: 7 # in-season calendar is re-fetched at most this often
+  max_calls_per_run: 40 # hard safety cap per command (free tier: 1,000 calls/month)

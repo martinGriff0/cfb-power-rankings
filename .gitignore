@@ -1,0 +1,18 @@
+# Secrets: the API key lives in .env locally and in a GitHub Actions secret. Never commit it.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

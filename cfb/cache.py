@@ -1,0 +1,262 @@
+"""Raw API response cache and fetch planning.
+
+Layout (JSON, committed to the repo):
+
+    data/raw/calendar/<year>.json
+    data/raw/games/<year>/<seasonType>_w<NN>.json
+    data/raw/lines/<year>/<seasonType>_w<NN>.json
+
+Every file is ``{"meta": {...}, "data": [...]}`` where ``data`` holds the API's records exactly
+as returned. A whole-season response is split into one file per week so that later runs can
+re-fetch only the weeks that are missing or not final yet.
+
+API-call policy (free tier = 1,000 calls/month):
+  * a season with nothing cached is fetched with ONE call (``seasonType=both``);
+  * afterwards only weeks that have kicked off and are missing or not final are re-fetched,
+    one call per week, or one whole-season call if that is cheaper (``data.bulk_threshold``);
+  * finished seasons never need a calendar call; the in-progress season's calendar is cached
+    and refreshed at most every ``data.calendar_max_age_days``.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Callable
+
+from .api import CFBDClient
+from .timeutil import iso, parse_time, season_complete, utcnow
+
+SEASON_TYPES = ("regular", "postseason")
+ENDPOINTS = {"games": "/games", "lines": "/lines"}
+WeekKey = tuple  # (season_type, week)
+
+
+def week_sort_key(key: WeekKey) -> tuple:
+    return (SEASON_TYPES.index(key[0]) if key[0] in SEASON_TYPES else 9, key[1])
+
+
+def week_label(key: WeekKey) -> str:
+    return f"{'post' if key[0] == 'postseason' else 'wk'}{key[1]}"
+
+
+def record_final(kind: str, rec: dict) -> bool:
+    """A game record is final once completed; a line record once the game has a score."""
+    if kind == "games":
+        return bool(rec.get("completed"))
+    return rec.get("homeScore") is not None and rec.get("awayScore") is not None
+
+
+@dataclass
+class CalendarWeek:
+    key: WeekKey
+    start: datetime | None
+    end: datetime | None
+    first_game: datetime | None
+
+    @property
+    def kickoff(self) -> datetime | None:
+        return self.first_game or self.start
+
+
+def is_final(meta: dict, now: datetime, grace_days: float) -> bool:
+    """Final = every game in the file is finished, or the week ended long enough ago that
+    anything still unfinished was cancelled/postponed (so re-fetching it would be wasted)."""
+    if meta.get("records", 0) > 0 and meta.get("all_final"):
+        return True
+    week_end = parse_time(meta.get("week_end"))
+    fetched = parse_time(meta.get("fetched_at"))
+    return bool(week_end and fetched and fetched >= week_end + timedelta(days=grace_days))
+
+
+@dataclass
+class FetchPlan:
+    mode: str  # "none" | "season" | "weeks"
+    weeks: list = field(default_factory=list)
+    reason: str = ""
+
+    @property
+    def calls(self) -> int:
+        return {"none": 0, "season": 1}.get(self.mode, len(self.weeks))
+
+
+def plan_fetch(
+    cached: dict,
+    calendar: list[CalendarWeek] | None,
+    now: datetime,
+    complete: bool,
+    bulk_threshold: int,
+    grace_days: float,
+) -> FetchPlan:
+    """Decide the cheapest way to bring one season/kind up to date. Pure function (tested)."""
+    if not cached and (complete or not calendar):
+        return FetchPlan("season", [], "nothing cached for this season yet")
+    if calendar:
+        started = [w.key for w in calendar if w.kickoff is not None and w.kickoff <= now]
+    else:
+        started = list(cached)
+    stale = sorted(
+        (k for k in started if k not in cached or not is_final(cached[k], now, grace_days)),
+        key=week_sort_key,
+    )
+    if not stale:
+        return FetchPlan("none", [], "every week that has kicked off is cached and final")
+    label = ", ".join(week_label(k) for k in stale)
+    if len(stale) >= bulk_threshold:
+        return FetchPlan("season", stale, f"{len(stale)} weeks missing/not final ({label}); one season call is cheaper")
+    return FetchPlan("weeks", stale, f"missing/not final: {label}")
+
+
+class RawCache:
+    def __init__(self, raw_dir: Path):
+        self.raw_dir = Path(raw_dir)
+
+    def week_path(self, kind: str, year: int, key: WeekKey) -> Path:
+        return self.raw_dir / kind / str(year) / f"{key[0]}_w{int(key[1]):02d}.json"
+
+    def calendar_path(self, year: int) -> Path:
+        return self.raw_dir / "calendar" / f"{year}.json"
+
+    @staticmethod
+    def read(path: Path) -> dict | None:
+        if not path.exists():
+            return None
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+
+    @staticmethod
+    def write(path: Path, meta: dict, data: list) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"meta": meta, "data": data}, fh, ensure_ascii=False, indent=1)
+            fh.write("\n")
+        tmp.replace(path)
+
+    def week_files(self, kind: str, year: int) -> dict:
+        folder = self.raw_dir / kind / str(year)
+        out = {}
+        if folder.exists():
+            for path in folder.glob("*_w*.json"):
+                season_type, week = path.stem.rsplit("_w", 1)
+                out[(season_type, int(week))] = path
+        return out
+
+    def cached_weeks(self, kind: str, year: int) -> dict:
+        return {key: self.read(path)["meta"] for key, path in self.week_files(kind, year).items()}
+
+    def records(self, kind: str, year: int) -> list[dict]:
+        """Every cached record for a season, de-duplicated by id (newest fetch wins), so a game
+        that was rescheduled into another week is only counted once."""
+        best: dict = {}
+        files = sorted(self.week_files(kind, year).items(), key=lambda kv: week_sort_key(kv[0]))
+        for _, path in files:
+            obj = self.read(path)
+            fetched = obj["meta"].get("fetched_at", "")
+            for rec in obj["data"]:
+                prev = best.get(rec["id"])
+                if prev is None or fetched >= prev[0]:
+                    best[rec["id"]] = (fetched, rec)
+        return [rec for _, rec in best.values()]
+
+    def calendar(self, year: int) -> tuple[list[CalendarWeek], datetime | None] | None:
+        obj = self.read(self.calendar_path(year))
+        if obj is None:
+            return None
+        weeks = [
+            CalendarWeek(
+                (w["seasonType"], int(w["week"])),
+                parse_time(w.get("startDate")),
+                parse_time(w.get("endDate")),
+                parse_time(w.get("firstGameStart")),
+            )
+            for w in obj["data"]
+            if w.get("seasonType") in SEASON_TYPES
+        ]
+        return weeks, parse_time(obj["meta"].get("fetched_at"))
+
+
+class Fetcher:
+    """Brings the cache up to date for a season while spending as few API calls as possible."""
+
+    def __init__(
+        self,
+        cache: RawCache,
+        client: CFBDClient,
+        data_cfg: dict,
+        now: datetime | None = None,
+        log: Callable[[str], None] = print,
+    ):
+        self.cache = cache
+        self.client = client
+        self.cfg = data_cfg
+        self.now = now or utcnow()
+        self.log = log
+
+    def calendar_for(self, year: int, dry_run: bool = False) -> list[CalendarWeek] | None:
+        cached = self.cache.calendar(year)
+        if season_complete(year, self.now):
+            return cached[0] if cached else None  # a finished season doesn't need one
+        max_age = timedelta(days=float(self.cfg.get("calendar_max_age_days", 7)))
+        if cached and cached[1] and self.now - cached[1] < max_age:
+            return cached[0]
+        if dry_run:
+            self.log(f"  {year} calendar: would fetch (1 call)")
+            return cached[0] if cached else None
+        data = self.client.get("/calendar", year=year)
+        meta = {"endpoint": "/calendar", "params": {"year": year}, "fetched_at": iso(self.now), "records": len(data)}
+        self.cache.write(self.cache.calendar_path(year), meta, data)
+        return self.cache.calendar(year)[0]
+
+    def ensure(self, kind: str, year: int, dry_run: bool = False) -> FetchPlan:
+        calendar = self.calendar_for(year, dry_run)
+        plan = plan_fetch(
+            self.cache.cached_weeks(kind, year),
+            calendar,
+            self.now,
+            season_complete(year, self.now),
+            int(self.cfg.get("bulk_threshold", 3)),
+            float(self.cfg.get("final_grace_days", 7)),
+        )
+        self.log(f"  {year} {kind}: {plan.mode} ({plan.calls} call{'s' if plan.calls != 1 else ''}) - {plan.reason}")
+        if dry_run or plan.mode == "none":
+            return plan
+        week_ends = {w.key: w.end for w in calendar or []}
+        if plan.mode == "season":
+            params = self._params(kind, year=year, seasonType="both")
+            self._store(kind, year, self.client.get(ENDPOINTS[kind], **params), params, "season", plan.weeks, week_ends)
+        else:
+            for key in plan.weeks:
+                params = self._params(kind, year=year, week=key[1], seasonType=key[0])
+                self._store(kind, year, self.client.get(ENDPOINTS[kind], **params), params, "week", [key], week_ends)
+        return plan
+
+    @staticmethod
+    def _params(kind: str, **params) -> dict:
+        if kind == "games":
+            params["classification"] = "fbs"  # games with at least one FBS team
+        return params
+
+    def _store(self, kind, year, data, params, via, expected, week_ends) -> None:
+        groups: dict = {key: [] for key in expected}  # expected weeks get a file even if empty
+        for rec in data:
+            if rec.get("seasonType") in SEASON_TYPES:
+                groups.setdefault((rec["seasonType"], int(rec["week"])), []).append(rec)
+        for key, recs in groups.items():
+            recs.sort(key=lambda r: (r.get("startDate") or "", r["id"]))
+            end = week_ends.get(key)
+            if end is None:
+                starts = [parse_time(r["startDate"]) for r in recs if r.get("startDate")]
+                end = max(starts) + timedelta(days=1) if starts else self.now
+            meta = {
+                "endpoint": ENDPOINTS[kind],
+                "params": params,
+                "fetched_via": via,
+                "fetched_at": iso(self.now),
+                "week_end": iso(end),
+                "records": len(recs),
+                "all_final": all(record_final(kind, r) for r in recs),
+            }
+            self.cache.write(self.cache.week_path(kind, year, key), meta, recs)
