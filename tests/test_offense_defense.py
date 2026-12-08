@@ -185,3 +185,58 @@ def test_an_empty_season_is_refused_instead_of_resetting_ratings():
     league = make_blowout_league()
     with pytest.raises(ValueError, match="no 2022 games in the cache"):
         Engine(load_config(overrides=FIXTURE["config"])).run({2021: league[2021], 2022: [], 2023: league[2022]})
+
+
+# ---- the scoring level and its priors (Astra item 2 review, finding 2) -------------------------
+def test_the_level_prior_acts_on_the_published_level():
+    # Three 60-point games among three average teams, level prior 28 with 20 pseudo-games:
+    # (3 * 30 + 20 * 28) / 23 = 28.261. Before the fix the effects soaked up part of it: 29.612.
+    res = solve_totals([g("A", "B", 30, 30), g("A", "C", 30, 30), g("B", "C", 30, 30)],
+                       points=28.0, points_prior_weight=20, prior={"A": 0.0, "B": 0.0, "C": 0.0}, prior_weight=1, anchor=["A", "B", "C"])
+    assert res.points == pytest.approx(650 / 23)
+
+
+def test_a_change_in_fbs_membership_does_not_move_the_level():
+    # No games: last season's level stands; the priors are centered on this season's FBS teams; the
+    # FCS pool (outside the anchor) keeps its own prior. Before the fix the level read 28.583.
+    prior = {"A": 2.6, "B": 0.65, "New": 0.0, "FCS": -4.0}
+    res = solve_totals([], points=27.5, points_prior_weight=20, prior=prior, prior_weight=1, anchor=["A", "B", "New"])
+    assert res.points == pytest.approx(27.5)
+    assert res.effects == pytest.approx({"A": 2.6 - 3.25 / 3, "B": 0.65 - 3.25 / 3, "New": -3.25 / 3, "FCS": -4.0})
+
+
+def test_a_promoted_team_and_the_fcs_pool_at_the_season_boundary():
+    from dataclasses import replace
+
+    cfg = load_config(overrides=FIXTURE["config"])
+    league = make_blowout_league()
+    first = Engine(cfg, synthetic_roster())
+    first.run({2021: league[2021]})
+    # 2022: one FCS opponent is now a new FBS team, "Newcomer"
+    target = next(x for x in league[2022] if x.away == "FCS")
+    promoted = {2021: league[2021], 2022: [replace(x, away="Newcomer", away_name="Newcomer") if x is target else x for x in league[2022]]}
+    _, timeline = Engine(cfg, synthetic_roster()).run(promoted, record_season=2022)
+    pre = timeline.preseason
+    assert pre.points == pytest.approx(first.points_prior)  # last season's final level, exactly
+    assert sum(pre.totals[t] for t in pre.fbs) == pytest.approx(0.0, abs=1e-9)
+    assert "Newcomer" in pre.fbs and pre.totals["FCS"] == pytest.approx(first.total_final["FCS"])  # FCS pool carried unregressed
+    keep = 1 - cfg["srs"]["total_season_regression"]
+    shift = sum(keep * first.total_final[t] for t in pre.fbs if t != "Newcomer") / len(pre.fbs)
+    assert pre.totals["Newcomer"] == pytest.approx(-shift)  # starts at average, before centering
+
+
+def test_components_before_a_changed_last_slate_or_postseason_never_move():
+    from .synthetic import scramble_from
+
+    cfg = load_config(overrides=FIXTURE["config"])
+    league = make_blowout_league()
+    post = sorted({x.slate for x in league[2022] if x.season_type == "postseason"})
+    for cutoff in (post[0], post[-1]):  # the whole postseason, then only the last slate
+        _, base = Engine(cfg, synthetic_roster()).run(league, record_season=2022)
+        _, scrambled = Engine(cfg, synthetic_roster()).run(scramble_from(league, cutoff), record_season=2022)
+        pairs = [(base.preseason, scrambled.preseason)] + [(a, b) for (slate, a), (_, b) in zip(base.after, scrambled.after) if slate < cutoff]
+        assert len(pairs) > 1
+        for a, b in pairs:
+            assert a.points == b.points and dict(a.totals) == dict(b.totals)
+            assert all(a.offense(t) == b.offense(t) and a.defense(t) == b.defense(t) for t in a.fbs)
+        assert base.after[-1][1].points != scrambled.after[-1][1].points  # sanity: the scramble reached the end

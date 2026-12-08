@@ -144,13 +144,17 @@ def solve_totals(
 
     a least-squares fit of the ACTUAL totals (no cap: the margin cap lives in the margin half). No
     home-field term: home field moves points from one side to the other, not the total.
-      * ``points``: the league's points per team, pulled toward the given value by
-        ``points_prior_weight`` pseudo-games (with no games at all it is that value);
+      * ``points``: the published scoring level, i.e. points per team when two average anchor (FBS)
+        teams meet. ``points_prior_weight`` pseudo-games pull THAT level toward the given value
+        (with no games at all it is that value). The pseudo-game acts on points + the anchor teams'
+        mean effect, so team effects can't soak up a level change behind the prior's back
+        (Astra item 2 review: three 60-point games gave 29.6 instead of 28.3);
       * ``prior`` + ``prior_weight``: each team's effect is pulled toward its prior by
-        ``prior_weight`` pseudo-games, exactly like the margin fit's prior. With ``prior_weight = 0``
-        the anchor teams' effects are constrained to sum to zero instead.
-    Effects are shifted so the anchor (FBS) teams average 0 and ``points`` absorbs the shift, so no
-    predicted total changes."""
+        ``prior_weight`` pseudo-games, exactly like the margin fit's prior. The priors are first
+        centered on the anchor teams, so a change in which teams are FBS doesn't move the level.
+        With ``prior_weight = 0`` the anchor teams' effects are constrained to sum to zero instead.
+    Effects are then shifted so the anchor teams average exactly 0 and ``points`` absorbs the shift,
+    so no predicted total changes."""
     games = [g for g in games if g.total is not None]
     prior = dict(prior or {})
     use_prior = prior_weight > 0
@@ -173,7 +177,9 @@ def solve_totals(
     anchor_set = set(anchor) if anchor is not None else set(teams)
     anchor_teams = [t for t in teams if t in anchor_set] or teams
 
-    if use_prior:
+    if use_prior:  # center the priors on the anchor teams; the FCS pool (outside the anchor) keeps its own
+        center = float(np.mean([prior.get(t, 0.0) for t in anchor_teams]))
+        prior = {t: prior.get(t, 0.0) - (center if t in anchor_set else 0.0) for t in teams}
         w = np.sqrt(prior_weight)
         for t in teams:
             row = np.zeros(n + 1)
@@ -188,9 +194,11 @@ def solve_totals(
         targets.append(0.0)
 
     weight = points_prior_weight if games else max(points_prior_weight, 1.0)  # no games: the prior decides
-    if weight > 0:
+    if weight > 0:  # a pseudo-game between two average anchor teams: total = 2 * (points + mean anchor effect)
         row = np.zeros(n + 1)
-        row[n] = 2.0 * np.sqrt(weight)  # a pseudo-game's total counts 2 * points
+        row[n] = 2.0 * np.sqrt(weight)
+        for t in anchor_teams:
+            row[idx[t]] += 2.0 * np.sqrt(weight) / len(anchor_teams)
         rows.append(row)
         targets.append(2.0 * np.sqrt(weight) * points)
 
