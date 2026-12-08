@@ -68,11 +68,12 @@
     </div>
     <p class="hint">Click a column header to sort; click again to reverse. Ties go to the higher-rated team.</p>
     <div class="table-wrap"><table id="rankings"></table></div>
+    <p class="hint" id="sort-hint"></p>
   </section>
   <section class="card">
     <h2>How to read this</h2>
     <ul id="explain"></ul>
-    <p><a href="backtest.html">Backtest report &rarr;</a> how well these ratings predicted past games, compared with the betting line.</p>
+    <p><a href="backtest.html">Backtest report &rarr;</a> how well these ratings predicted past games, compared with the betting spread.</p>
   </section>
 </main>
 <footer>Game data from CollegeFootballData.com. Updated automatically on Sunday and Monday mornings during the season.</footer>
@@ -177,6 +178,8 @@ function render() {
     body.append(tr);
   }
   table.append(body);
+  $('#sort-hint').textContent = !showAll && !['rank', 'rating'].includes(sort.key)
+    ? 'Sorted within the top 25 shown. Tick “Show all” to sort every FBS team (the tooltips give national ranks).' : '';
 }
 
 function init() {
@@ -194,8 +197,11 @@ function init() {
   if (R.teams.length && R.teams[0].offense != null) {
     items.splice(1, 0, ['Offense / Defense', ': the SRS part of the rating split into scoring and stopping, adjusted for opponents. ' +
       'Offense: points more than an average FBS offense would score against the same defenses. Defense: points fewer than an average FBS defense would allow against the same offenses. ' +
-      'Offense + Defense = the SRS part (tick “Show the SRS and Elo parts”). An average FBS offense scores about ' + m.points_per_team.toFixed(1) + ' points against an average FBS defense. ' +
-      'Both come from final scores, so defense also absorbs return and defensive touchdowns. Margins are capped at 28 points but totals aren\'t, so a blowout\'s points beyond the cap count half toward each side: a 70–0 win counts like 49–21.']);
+      'Offense + Defense = the SRS part (tick “Show the SRS and Elo parts”); each is rounded on its own, so the shown numbers can add up 0.1 off. ' +
+      'Through the SRS part they inherit the preseason starting point (last season, pulled toward roster talent), which fades as games are played. ' +
+      'An average FBS offense scores about ' + m.points_per_team.toFixed(1) + ' points against an average FBS defense. ' +
+      'They come from scores, so defense also absorbs return and defensive touchdowns. In the split a game\'s margin counts at most 28 points, so a 70–0 win counts as 49–21 for offense and defense; ' +
+      'the game still contributes all 70 observed points to the totals fit used for later predictions.']);
   }
   const pre = m.preseason;
   if (pre && pre.talent_weight) {

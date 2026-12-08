@@ -12,7 +12,8 @@ import json
 from pathlib import Path
 
 from .config import ROOT, flatten, load_config
-from .experiments import RUNS_DIR, existing_run_ids, holdout_looks, implied_settings, load_rows, load_summary
+from .experiments import RUNS_DIR, existing_run_ids, holdout_looks, implied_settings, line_fingerprint, load_rows, load_summary
+from .lines import source_summary
 from .metrics import group_label
 from .timeutil import iso, utcnow
 
@@ -43,7 +44,11 @@ def build_payload() -> dict:
         flat = flatten(s["config"])
         run_preds: dict[int, float] = {}
         line_diff: dict[int, float | None] = {}
-        for r in load_rows(run_id):
+        rows = load_rows(run_id)
+        by_split: dict[str, list[dict]] = {}
+        for r in rows:
+            by_split.setdefault(r["split"], []).append(r)
+        for r in rows:
             i = index.get(r["game_id"])
             if i is None:
                 i = index[r["game_id"]] = len(games["id"])
@@ -75,6 +80,9 @@ def build_payload() -> dict:
                 "games": s["games"],
                 "config": flat,
                 "diff": config_diff(flat, s.get("extra_seasons"), current),
+                "implied": implied_settings(flat, s.get("extra_seasons")),
+                "line_fp": {k: line_fingerprint(v) for k, v in by_split.items()},  # same value = same lines, same games
+                "line_src": {k: source_summary(v) for k, v in by_split.items()},
                 "line_diff": line_diff,
                 "metrics": s["metrics"],
             }
@@ -89,7 +97,7 @@ def build_payload() -> dict:
         "holdout_seasons": cfg["backtest"]["holdout_seasons"],
         "holdout_looks": holdout_looks(),
         "holdout_warn_after": cfg["backtest"]["holdout_warn_after"],
-        "line_note": f"{cfg['lines']['providers'][0]} {cfg['lines']['prefer']} spread",
+        "line_note": f"{cfg['lines']['providers'][0]} {cfg['lines']['prefer']} spread; extra data: TeamRankings closing spread",
         "edges": cfg["report"]["edge_thresholds"],
         "groups": [{"key": k, "label": group_label(k, cfg)} for k in ordered],
         "runs": runs,

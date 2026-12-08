@@ -116,8 +116,10 @@ numbers appear as a baseline row in every report.
   setting depends on it. Any 2025 totals check (roadmap item 3) must report this exposure.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
   `compare` prints the paired MAE change with a team-clustered 95% interval and says "likely real"
-  or "within noise", or "inconclusive" when the clustered variance is zero, negative or within
-  rounding error of zero. The report page computes the same thing.
+  or "within noise". It says "inconclusive" when the clustered variance is zero or too close to
+  zero to trust. That's a deliberately conservative cutoff, below 1e-9 of the summed squared
+  changes, and it can also hide a real but tiny standard error. The report page computes the same
+  thing.
 - A run keeps the config it ran with. Where a setting didn't exist yet, `compare` and the report
   page show the value the run effectively used, marked *implied*. For example, r033–r048 used
   same-season talent with no kickoff cutoff (`talent_lag` 0, `require_pre_kickoff_snapshot` false),
@@ -329,14 +331,17 @@ In order:
 
    **Extra data, pre-2021** (runs r055 vs r056; a robustness check, never a decision): on 2017–2019
    (2,322 games) the prior also cut MAE from 13.38 to 13.04, the same −0.34 as on 2021–2024
-   (paired change −0.341, 95% interval −0.516 to −0.167). So the gain isn't special to the
-   transfer-portal era.
-   - **Lines:** one provider throughout, teamrankings closing spreads. They cover 2,293 of the 2,322
+   (paired change −0.341, 95% interval −0.516 to −0.167). That's consistent with a gain that isn't
+   specific to the transfer-portal era, though matching point estimates don't prove it. By season
+   the changes were −0.38 (2017), −0.23 (2018) and −0.41 (2019), and 2018's own interval crosses
+   zero.
+   - **Lines:** one provider throughout, TeamRankings closing spreads (code-checked). They cover 2,293 of the 2,322
      games. The other 29 have no teamrankings spread, so they have no line and drop out of every
      line-based number. Nothing is filled in. Closing-spread coverage in CFBD's 2017–19 data by
      provider: numberfire 2,294, teamrankings 2,293, consensus 2,238, Caesars 1,460, Bovada 318.
    - **Against the line** (same 2,293 games): the line's MAE is 12.32. The prior narrows the
-     model's gap to it from 1.06 to 0.72 points (0.63 on 2021–2024). ATS 48.6% → 49.5%, within noise.
+     model's gap to it from 1.06 to 0.72 points (0.63 on 2021–2024). ATS 48.6% → 49.5%. Each figure
+     carries about ±2 points at 95% (about 2,250 graded picks), so the change is within noise.
    - Runs r053–r054 graded the same games against Bovada first. Bovada covered only 318 games and
      the other 2,004 had no line, so their line comparison was too thin to use. Their model numbers
      match r055–r056, because the line doesn't affect predictions.
@@ -358,23 +363,40 @@ In order:
      Offense = (SRS rating + effect) / 2 and defense = (SRS rating − effect) / 2. The margin fit is
      the same code as before, and nothing from the totals fit flows back into it.
    - **Capped blowouts:** the margin half sees at most 28 points; the total half sees every point.
-     So in a blowout the capped points count half toward each side: for offense and defense a 70–0
-     win reads as 49–21, while the predicted total keeps all 70.
+     So in a blowout the capped points count half toward each side: a 70–0 win counts as 49–21 for
+     offense and defense. The game still contributes all 70 observed points to the totals fit used
+     for later predictions.
    - **Scoring level:** each season fits its own points per team, pulled toward the previous
      season's final level by 20 pseudo-games until its own games take over. Team effects, offense
-     and defense are relative to that season's average. Check against the 2023 clock rules, which
-     cut scoring (2021–24 only): the level carried in from 2022 (27.1 points per team) refit to
-     26.4 after two weeks (2023 actual: 26.7), and predicted totals in 2023 weeks 1–2 ran +0.9
-     high, within the +0.6 to +2.6 of the other seasons.
+     and defense are relative to that season's average.
+   - **The 2023 clock rules**, which cut scoring (checked on 2021–24 only):
+     - The level carried in from 2022 (27.1 points per team) refit to 26.4 after two weeks (2023
+       actual: 26.7).
+     - The signed error was normal: 2023 weeks 1–2 ran +1.0 high, within the +0.5 to +2.7 of the
+       other seasons.
+     - Accuracy wasn't normal. 2023's first six weeks were the least accurate of the four seasons,
+       and from week 7 on it was the most accurate. That fits the rule change but doesn't prove it.
+       Judge totals season by season (item 3).
+
+     | Predicted-total MAE | 2021 | 2022 | 2023 | 2024 |
+     |---|---|---|---|---|
+     | Weeks 1–2 | 13.43 | 12.68 | 15.63 | 13.32 |
+     | Weeks 3–6 | 13.88 | 12.51 | 14.72 | 13.60 |
+     | Weeks 7+ | 13.51 | 13.92 | 12.82 | 13.77 |
+
+     These are from r058, with the level-prior fix below. r057's figures differ by at most 0.05,
+     with the same pattern.
    - **Acceptance** (every margin, spread and ranking unchanged under the live config, including
      past the cap):
      - Outputs pinned from the code before this change, on a test league with a 70–0 and a 3–66
        blowout, match exactly: the SRS margin, Elo margin and blended prediction of all 70 games and
        all 10 weekly rankings, under the live config and two other totals settings.
      - Run r057 (live config, 2021–2024 plus extra data) matches r056 in all 27 columns of all
-       5,458 games, 990 of them past the cap.
-     - All 15 files of the 2026 rankings, rebuilt with the new code, match in all 31,230 existing
-       fields; only the offense/defense fields were added.
+       5,458 games, 990 of them past the cap. That's exact at the stored precision (two decimals);
+       the test-league check above is exact unrounded.
+     - The 14 weekly files of the 2026 rankings and `latest.json` (week 14's copy), rebuilt with the
+       new code, match in every field except the generation timestamp. Only the offense/defense
+       fields were added.
    - **Level-prior fix** (Astra review, `b2bcc9e`): the 20 pseudo-games now act on the published
      scoring level, and each season's team-effect priors are centered on its FBS teams. Margins
      can't move, and the checks confirm it:
@@ -389,7 +411,9 @@ In order:
      - **Their ranks:** only in weeks 1–3, by at most two places.
      - **Points per team:** week 1 went 25.80 → 25.86, week 2 25.81 → 25.84, and from week 3 on it
        differs by 0.01 or less.
-     - **Predicted totals for 2021–24:** at most 1.29 points; MAE unchanged to two decimals.
+     - **Predicted totals for 2021–24:** at most 1.29 points. Season MAE moved by under 0.01 (2021:
+       13.689 → 13.682); the commit message's "unchanged to two decimals" was loose for 2021 and
+       2024.
    - **Not done here:** grading totals against betting lines is item 3. From r057 on, `games.csv`
      has `model_total` and `actual_total` for it.
 3. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads

@@ -272,7 +272,7 @@ function renderHeader() {
 const logState = { key: 'id', dir: -1 };
 function diffText(r) {
   const keys = Object.keys(r.diff);
-  if (!keys.length) return 'same as current config';
+  if (!keys.length) return 'same recorded settings as current config';
   const show = v => typeof v === 'string' && v.startsWith('[') ? v : JSON.stringify(v);  // lists arrive as JSON text
   // implied: the run predates the setting; this is the value it effectively used
   return keys.map(k => k + '=' + show(r.diff[k][0]) + (r.diff[k][2] ? ' (implied)' : '')).join(', ');
@@ -375,7 +375,7 @@ function renderRun() {
     tile('Against the spread', pct(s.ats), s.w + '-' + s.l + '-' + s.push + ' (W-L-push) · ±' + (s.w + s.l ? (50 / Math.sqrt(s.w + s.l)).toFixed(1) : '–') + ' pts noise (1 SE)'),
   );
   $('#run-meta').textContent = 'Commit ' + run.commit + ' · ' + run.timestamp.replace('T', ' ').slice(0, 16) + ' UTC · lines: ' + run.lines +
-    (Object.keys(run.diff).length ? ' · differs from current config: ' + diffText(run) : ' · same settings as current config.yaml');
+    (Object.keys(run.diff).length ? ' · differs from current config: ' + diffText(run) : ' · same recorded settings as the current config.yaml (the code may differ: see the commit)');
   renderWeekChart(run, idx);
   renderScatter(run, idx);
   renderBreakdown(run);
@@ -613,14 +613,18 @@ function renderCompare() {
   if (A.id === B.id) { body.append(el('p', { class: 'hint', text: 'Pick two different runs.' })); return; }
   body.append(el('p', { class: 'hint' }, 'A = ' + runLabel(A) + ' (commit ' + A.commit + ')  ·  B = ' + runLabel(B) + ' (commit ' + B.commit + ')'));
 
-  const keys = [...new Set([...Object.keys(A.config), ...Object.keys(B.config)])].sort()
-    .filter(k => JSON.stringify(A.config[k]) !== JSON.stringify(B.config[k]));
+  // a setting a run predates shows the value it effectively used, marked (implied), as in `python -m cfb compare`
+  const used = (R, k) => (k in R.config) ? R.config[k] : (R.implied || {})[k];
+  const cell = (R, k) => { const v = used(R, k); if (v === undefined) return '(absent)';
+    return (typeof v === 'string' && v.startsWith('[') ? v : JSON.stringify(v)) + ((k in R.config) ? '' : ' (implied)'); };
+  const keys = [...new Set([A, B].flatMap(R => [...Object.keys(R.config), ...Object.keys(R.implied || {})]))].sort()
+    .filter(k => JSON.stringify(used(A, k)) !== JSON.stringify(used(B, k)));
   body.append(el('h3', { text: 'Config differences' }));
-  if (!keys.length) body.append(el('p', { class: 'hint', text: 'None: same settings (differences come from code or data).' }));
+  if (!keys.length) body.append(el('p', { class: 'hint', text: 'None: same recorded settings (differences come from code or data).' }));
   else {
     const t = el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Setting' }), el('th', { text: A.id }), el('th', { text: B.id }))));
     const tb = el('tbody');
-    for (const k of keys) tb.append(el('tr', {}, el('td', { text: k }), el('td', { text: JSON.stringify(A.config[k]) }), el('td', { text: JSON.stringify(B.config[k]) })));
+    for (const k of keys) tb.append(el('tr', {}, el('td', { text: k }), el('td', { text: cell(A, k) }), el('td', { text: cell(B, k) })));
     t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
   }
 
@@ -640,9 +644,15 @@ function renderCompare() {
         deltaCell(a.model_mae, b.model_mae, 'num', true), deltaCell(a.su_pct, b.su_pct, 'pct', false), deltaCell(a.ats_pct, b.ats_pct, 'pct', false),
         ...D.edges.map(e => deltaCell(a['ats' + e + '_pct'], b['ats' + e + '_pct'], 'pct', false))));
     }
-    const la = ma.all;
-    tb.append(el('tr', { class: 'baseline' }, el('td', { text: 'line (baseline)' }), el('td', { class: 'num', text: la.n_lined }),
-      el('td', { class: 'num', text: f2(la.line_mae) }), el('td', { class: 'num', text: pct(la.line_su_pct) }), el('td', { class: 'num', text: '–' }), ...D.edges.map(() => el('td', { class: 'num', text: '–' }))));
+    // "unchanged" only when both runs graded against the same lines on the same games; otherwise each run's own baseline
+    const sameLines = (A.line_fp || {})[split] !== undefined && (A.line_fp || {})[split] === (B.line_fp || {})[split];
+    const baselines = sameLines ? [['line (baseline): same lines, same games', ma.all]]
+      : [['line · ' + A.id + ' (' + ((A.line_src || {})[split] || '?') + ')', ma.all], ['line · ' + B.id + ' (' + ((B.line_src || {})[split] || '?') + ')', mb.all]];
+    for (const [name, la] of baselines) {
+      tb.append(el('tr', { class: 'baseline' }, el('td', { text: name }), el('td', { class: 'num', text: la.n_lined }),
+        el('td', { class: 'num', text: f2(la.line_mae) }), el('td', { class: 'num', text: pct(la.line_su_pct) }), el('td', { class: 'num', text: '–' }), ...D.edges.map(() => el('td', { class: 'num', text: '–' }))));
+    }
+    if (!sameLines) body.append(el('p', { class: 'hint', text: 'The two runs graded against different lines or games, so each has its own baseline.' }));
     t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
 
     // paired change: is it bigger than game-to-game noise? (team-clustered, as in `python -m cfb compare`)
@@ -653,7 +663,7 @@ function renderCompare() {
       const p = pairedChange(d, idx.map(i => G.home[i]), idx.map(i => G.away[i]));
       if (p.seTeam === null) {  // an unusable clustered estimate is reported as such, never replaced by the independent SE
         body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + p.n + ' shared games: ', el('strong', { text: signed(p.mean, 3) }),
-          '; team-clustered SE not available (its variance estimate is zero, negative or within rounding error of zero); ' + p.se.toFixed(3) + ' if games were independent → ',
+          '; team-clustered SE not available (its variance estimate is zero or too close to zero to trust: a conservative cutoff below ' + NUMERICAL_ZERO + ' of the summed squared changes); ' + p.se.toFixed(3) + ' if games were independent → ',
           el('span', { class: 'muted', text: 'inconclusive' })));
         continue;
       }

@@ -1,8 +1,10 @@
 """Offense/defense ratings and predicted totals (roadmap item 2).
 
-The acceptance test: under the live config, every SRS margin, blended spread prediction and
-ranking is exactly what the code produced before item 2 (tests/fixtures/item2_live_baseline.json),
-including after blowouts far past the 28-point margin cap.
+The acceptance test: under the config that was live on 2026-12-08, every SRS margin, blended spread
+prediction and ranking is exactly what the code produced before item 2
+(tests/fixtures/item2_live_baseline.json), including after blowouts far past the 28-point margin cap.
+The fixture stores that config and the test applies it, so it pins the code's behavior; later
+tuning of config.yaml doesn't change what it checks.
 """
 
 import json

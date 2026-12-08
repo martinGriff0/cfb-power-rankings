@@ -4,6 +4,7 @@ experiments/runs/<id>/ with its per-game results (games.csv) and full summary (s
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Any, Callable
 
 from .backtest import COLUMNS
 from .config import ROOT, flatten, parse_value
+from .lines import source_summary
 from .metrics import SPLIT_TITLES, SPLITS, flatten_metrics, group_label, num, pct, seasons_label
 
 EXP_DIR = ROOT / "experiments"
@@ -139,7 +141,7 @@ def append_log(entry: dict) -> None:
 def implied_settings(flat: dict, extra_seasons) -> dict:
     """Settings a run's config doesn't record (they didn't exist yet), with the value the run
     effectively used, wherever that value changed its results:
-      * preseason weights: the prior was off before they existed (r001-r032);
+      * preseason weights: the prior was off before they existed (r001-r031);
       * talent_lag 0 and require_pre_kickoff_snapshot false: until r049 the prior used SAME-season
         numbers from whatever file was cached, with no kickoff cutoff (r033-r048);
       * lines.extra_providers: extra data was graded against ``lines.providers`` (r053-r054).
@@ -155,6 +157,13 @@ def implied_settings(flat: dict, extra_seasons) -> dict:
     if extra_seasons and "lines.providers" in flat:
         implied["lines.extra_providers"] = flat["lines.providers"]
     return {k: v for k, v in implied.items() if k not in flat}
+
+
+def line_fingerprint(rows: list[dict]) -> str:
+    """Which lines a run graded against, on which games: equal fingerprints mean the same line
+    (margin, provider, kind) on the same games, so the line's baseline numbers are the same."""
+    key = sorted((r["game_id"], r["line_margin"], r["line_provider"], r["line_kind"]) for r in rows)
+    return hashlib.sha1(json.dumps(key).encode()).hexdigest()[:12]
 
 
 def holdout_looks() -> int:
@@ -248,6 +257,12 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
     if ia or ib:
         out("  (implied = not recorded by that run because the setting didn't exist yet; the value it effectively used)")
 
+    ra = {r["game_id"]: r for r in load_rows(a)}
+    rb = {r["game_id"]: r for r in load_rows(b)}
+
+    def split_rows(rows: dict, split: str) -> list[dict]:
+        return [r for r in rows.values() if r["split"] == split]
+
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
     metric_defs = COMPARE_METRICS + [(f"ats{e}_pct", f"ATS {e}+", "pct", 1) for e in edges]
     for split in SPLITS:
@@ -275,11 +290,16 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
                 better = "+" if delta * sign > 1e-12 else ("-" if delta * sign < -1e-12 else " ")
                 cells.append(f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.2f}" if kind == "num" else f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.1f}")
             out(f"{group_label(group, cfg):18}{ma[group]['n']:>6}" + "".join(f" {c:>21}" for c in cells))
-        line = ma["all"]
-        out(f"{'line (baseline)':18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])} (same games, unchanged)")
+        xa, xb = split_rows(ra, split), split_rows(rb, split)
+        if line_fingerprint(xa) == line_fingerprint(xb):  # "unchanged" only for the same lines on the same games
+            line = ma["all"]
+            out(f"{'line (baseline)':18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])} (same lines on the same games, unchanged)")
+        else:
+            out("line (baseline): the two runs graded against different lines or games, so each has its own baseline:")
+            for run, m, rows in ((a, ma, xa), (b, mb, xb)):
+                line = m["all"]
+                out(f"{'  ' + run:18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])}  ({source_summary(rows)})")
 
-    ra = {r["game_id"]: r for r in load_rows(a)}
-    rb = {r["game_id"]: r for r in load_rows(b)}
     common = [gid for gid in ra if gid in rb]
     if not common:
         out("\nThe two runs share no games.")
@@ -293,7 +313,8 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         if p["se_team"] is None:
             out(
                 f"\nPaired MAE change, {split} games ({p['n']}): {p['mean']:+.3f}; team-clustered SE not available "
-                f"(its variance estimate is zero, negative or within rounding error of zero); "
+                f"(its variance estimate is zero or too close to zero to trust: a conservative cutoff below "
+                f"{NUMERICAL_ZERO:g} of the summed squared changes); "
                 f"{p['se']:.3f} if games were independent -> inconclusive"
             )
             continue
