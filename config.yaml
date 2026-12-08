@@ -42,7 +42,7 @@ elo:
 
 preseason: # roster-based preseason priors (roadmap item 1). Both weights 0 = off, exactly v1.
   first_season: 2021 # roster signals are used from this season on
-  talent_weight: 0.0 # points per SD of talent standing: the level a team regresses toward between seasons
+  talent_weight: 15 # points per SD of talent standing (target a team regresses toward); on since 2026-12-08 (2025 holdout passed)
   returning_weight: 0.0 # cut in between-season regression per SD of returning production (more back = less regression)
   returning_metric: usage # /player/returning field: usage = share of last season's offensive touches still on the roster
   talent_exclude: [Air Force, Army, Navy] # recruiting ratings barely cover academy rosters (talent reads ~0): treat as average

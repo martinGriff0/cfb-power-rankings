@@ -170,9 +170,11 @@ def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
 def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():
     from cfb.preseason import roster_fetch_plan
 
-    off = load_config()
+    off = load_config(overrides={"preseason.talent_weight": 0, "preseason.returning_weight": 0})
     lagged = load_config(overrides={"preseason.talent_weight": 15, "preseason.talent_lag": 1, "preseason.first_season": 2021})
-    returning = load_config(overrides={"preseason.returning_weight": 0.1, "preseason.first_season": 2023})
+    returning = load_config(
+        overrides={"preseason.talent_weight": 0, "preseason.returning_weight": 0.1, "preseason.first_season": 2023}
+    )
     assert roster_fetch_plan([off, lagged, returning], 2024) == {"talent": {2020, 2021, 2022, 2023}, "returning": {2023, 2024}}
     assert roster_fetch_plan([off], 2024) == {"talent": set(), "returning": set()}  # weights 0: no API calls
 

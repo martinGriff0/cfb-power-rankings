@@ -107,12 +107,25 @@ def cmd_update(args, cfg) -> int:
     weeks = played_weeks if args.backfill else [args.week if args.week is not None else latest]
 
     stamp = iso(now)
+    pre = cfg["preseason"]
+    model_info = (
+        {
+            "preseason": {
+                "talent_weight": float(pre["talent_weight"]),
+                "talent_lag": int(pre["talent_lag"]),
+                "returning_weight": float(pre["returning_weight"]),
+                "talent_exclude": list(pre.get("talent_exclude") or []),
+            }
+        }
+        if weights_active(cfg)
+        else {}
+    )
     written = []
     for week in weeks:
-        data = build_rankings(season, week, timeline, season_games, stamp)
+        data = build_rankings(season, week, timeline, season_games, stamp, model_info)
         if write_json_if_changed(OUTPUT_DIR / f"rankings_{season}_week{week}.json", data):
             written.append(f"rankings_{season}_week{week}.json")
-    newest = build_rankings(season, max(weeks), timeline, season_games, stamp)
+    newest = build_rankings(season, max(weeks), timeline, season_games, stamp, model_info)
     if write_json_if_changed(OUTPUT_DIR / "latest.json", newest):
         written.append("latest.json")
     with open(OUTPUT_DIR / "latest.json", encoding="utf-8") as fh:  # keeps the old timestamp if unchanged

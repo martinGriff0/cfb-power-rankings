@@ -16,6 +16,7 @@ GitHub Actions, and published as a static page with GitHub Pages.
 | SRS | Least squares on margins capped at `srs.mov_cap`, with a home-field term (fitted, or fixed). A light prior (last season's rating, regressed) keeps week-1 ratings sane. |
 | Elo | 538-style margin-of-victory multiplier, home-field advantage, regression to the mean between seasons. |
 | Blend | Final rating = weighted average of the two, in points vs. an average FBS team on a neutral field. |
+| Preseason | Between seasons each team regresses toward a level set by last season's 247Sports talent composite (its standing among FBS teams), not toward average. On since 2026-12-08; see Roadmap item 1. |
 | Walk-forward | Seasons from `seasons.first` (2019) onward are replayed week by week. Each game is predicted only from games in earlier weeks (postseason: earlier days). `tests/test_no_leak.py` proves it. |
 
 ## Setup
@@ -57,7 +58,8 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `model.blend.srs` / `model.blend.elo`: blend weights (normalized to sum to 1)
 - `srs.mov_cap`, `srs.hfa`, `srs.fit_hfa`, `srs.prior_games`, `srs.season_regression`
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
-- `preseason.talent_weight`, `preseason.returning_weight`: roster-based preseason priors (roadmap item 1; 0 = off)
+- `preseason.talent_weight` (15), `preseason.talent_lag` (1 = previous season's composite),
+  `preseason.returning_weight` (0), `preseason.require_pre_kickoff_snapshot`: roster-based preseason priors (roadmap item 1)
 - `lines.providers`, `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
   `report.*` (metric definitions)
 
@@ -111,7 +113,11 @@ numbers appear as a baseline row in every report.
 The line is about 1 point of MAE better. That's expected for a results-only model: the line also
 knows injuries, quarterback changes and roster turnover. The biggest gaps are in weeks 1–6 and in
 non-conference games, so better preseason priors are the obvious next step. Runs r002–r030 are the
-sweeps that set the v1 defaults. The holdout has not been looked at.
+sweeps that set the v1 defaults.
+
+**Since 2026-12-08 the live model also uses the preseason talent prior** (roadmap item 1). On
+2021–2024 it has MAE 12.82 against v1's 13.16 and the line's 12.19. On the 2025 holdout, looked at
+once, it has 12.43 against v1's 12.75 and the line's 11.82.
 
 ## Automation (GitHub Actions + Pages)
 
@@ -224,6 +230,14 @@ In order:
    match those published in August 2024, a year before the 2025 opener, for every team checked:
    Alabama 1,018.28, Georgia 1,006.89, Clemson 924.63, and Ohio State third. The source is news
    coverage of 247's release covering the top teams only, not 247's own page.
+
+   **2025 holdout check** (runs r051 vs r052, the only look, 2 of 3): **passed, so the prior was
+   switched on (`preseason.talent_weight` 15, `talent_lag` 1).**
+   - **Overall:** 2025 MAE 12.75 → 12.43; paired change −0.314, 95% interval −0.558 to −0.069.
+   - **Weeks 1–6:** 12.99 → 12.06. Weeks 7+ flat.
+   - **ATS:** 49.6% → 50.6%, within noise.
+   - **Watch:** predictions are now slightly too spread out (calibration slope 0.92 on 2021–24,
+     where 1.0 is calibrated). Worth a look in a future tuning round on 2021–24 only.
 
    **Holdout pass rule** (fixed before any look): one run of the two frozen arms on 2025
    FBS-vs-FBS games. Turn the prior on only if the upper end of the 95% interval for the paired MAE

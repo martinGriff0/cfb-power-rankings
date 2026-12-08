@@ -56,7 +56,9 @@ def _rank(values: dict[str, float], rating: dict[str, float]) -> dict[str, int]:
     return {t: i for i, t in enumerate(order, 1)}
 
 
-def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game], generated_at: str) -> dict:
+def build_rankings(
+    season: int, week: int, timeline: Timeline, games: list[Game], generated_at: str, model_info: dict | None = None
+) -> dict:
     last_regular = last_regular_week(games)
     now = snapshot_through(timeline, week, last_regular)
     prev = snapshot_through(timeline, week - 1, last_regular) if week > 0 else None
@@ -116,6 +118,7 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
             "home_field": round(now.w_srs * now.srs_hfa + now.w_elo * now.elo_hfa / now.elo_per_point, 2),
             "srs_hfa": round(now.srs_hfa, 2),
             "fcs_rating": round(now.rating(FCS), 2),
+            **(model_info or {}),
         },
         "teams": rows,
     }
