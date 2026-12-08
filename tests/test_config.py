@@ -32,7 +32,7 @@ def test_season_rules_hold_under_any_override():
         load_config(overrides={"backtest.never_grade": []})
     # The decision floor can't be switched off, so tuning and extra data can't be made to share a season.
     for floor in (None, "2021", True):
-        with pytest.raises(ConfigError, match="oldest_season must be a season year"):
+        with pytest.raises(ConfigError, match="oldest_season must be"):
             load_config(overrides={"backtest.oldest_season": floor, "backtest.extra_seasons": [2023]})
     with pytest.raises(ConfigError, match="extra_seasons \\[2023\\] must be before"):
         load_config(overrides={"backtest.extra_seasons": [2019, 2023]})
@@ -139,3 +139,44 @@ def test_null_and_non_finite_numbers_are_refused():
                 load_config(overrides={key: bad})
     with pytest.raises(ConfigError, match="elo.k must be a finite number"):
         load_config(overrides={"elo.k": float("nan")})
+
+
+# ---- typed settings, coverage of graded seasons, finite sweeps (Astra item 3 review) ------------
+def test_numbers_must_be_numbers_not_text():
+    for key, bad in (("model.blend.srs", "nan"), ("model.blend.srs", "0.5"), ("elo.k", "30"), ("srs.hfa", None)):
+        with pytest.raises(ConfigError, match=key.replace(".", r"\.") + " must be a finite number"):
+            load_config(overrides={key: bad})
+    with pytest.raises(ConfigError, match="srs.fit_hfa must be true or false"):
+        load_config(overrides={"srs.fit_hfa": "yes"})
+    with pytest.raises(ConfigError, match="lines.prefer"):
+        load_config(overrides={"lines.prefer": "latest"})
+    with pytest.raises(ConfigError, match="freeze_inputs_from_season must be a finite number"):
+        load_config(overrides={"preseason.freeze_inputs_from_season": None})
+
+
+def test_required_sections_and_a_nonempty_tuning_list(tmp_path):
+    text = CONFIG_PATH.read_text(encoding="utf-8")
+    no_backtest = tmp_path / "no_backtest.yaml"
+    no_backtest.write_text(text.split("\nbacktest:")[0] + "\nreport:" + text.split("\nreport:")[1], encoding="utf-8")
+    with pytest.raises(ConfigError, match="sections"):
+        load_config(no_backtest)
+    with pytest.raises(ConfigError, match="tune_seasons must list at least one season"):
+        load_config(overrides={"backtest.tune_seasons": []})
+
+
+def test_the_replay_must_cover_every_graded_season():
+    from cfb.__main__ import main
+
+    with pytest.raises(ConfigError, match="seasons.first"):
+        load_config(overrides={"seasons.first": 2024})  # would grade only 2024 for a run recorded as 2023-24
+    assert main(["backtest", "--sweep", "seasons.first=2019,2024"]) == 2  # every arm is checked before any fetch
+
+
+def test_sweep_ranges_are_finite_and_bounded():
+    from cfb.experiments import MAX_SWEEP_VALUES, parse_sweep
+
+    for spec in ("elo.k=1:inf:1", "elo.k=nan:5:1", "elo.k=0:1:1e-12", "elo.k=5:1:1"):
+        with pytest.raises(ValueError):
+            parse_sweep(spec)
+    assert parse_sweep("srs.hfa=2:3:0.5") == ("srs.hfa", [2.0, 2.5, 3.0])
+    assert len(parse_sweep(f"elo.k=1:{MAX_SWEEP_VALUES}:1")[1]) == MAX_SWEEP_VALUES

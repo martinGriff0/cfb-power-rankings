@@ -21,6 +21,8 @@ from .synthetic import make_blowout_league
 from .test_preseason import synthetic_roster
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "item2_live_baseline.json").read_text(encoding="utf-8"))
+# The fixture stores its settings flattened, with lists as JSON text (cfb.config.flatten): decode them.
+LIVE = {k: json.loads(v) if isinstance(v, str) and v.startswith("[") else v for k, v in FIXTURE["config"].items()}
 
 
 def g(home, away, home_pts, away_pts, neutral=True):
@@ -95,7 +97,7 @@ TOTAL_SETTINGS = [
 
 @pytest.mark.parametrize("total_settings", TOTAL_SETTINGS)
 def test_margins_spreads_and_rankings_match_the_code_before_item_2_exactly(total_settings):
-    cfg = load_config(overrides={**FIXTURE["config"], **total_settings})
+    cfg = load_config(overrides={**LIVE, **total_settings})
     league, games, timeline = run_blowout_league(cfg)
 
     # the scenario really has blowouts far past the cap, in both seasons and both directions
@@ -118,7 +120,7 @@ def test_margins_spreads_and_rankings_match_the_code_before_item_2_exactly(total
 
 
 def test_offense_plus_defense_is_the_srs_rating_in_every_snapshot():
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     _, _, timeline = run_blowout_league(cfg)
     for snap in [timeline.preseason] + [s for _, s in timeline.after]:
         for team in snap.fbs:
@@ -127,7 +129,7 @@ def test_offense_plus_defense_is_the_srs_rating_in_every_snapshot():
 
 
 def test_total_effects_carry_over_regressed_and_scoring_level_carries_over():
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     engine = Engine(cfg, synthetic_roster())
     league = make_blowout_league()
     engine.run({2021: league[2021]})
@@ -141,7 +143,7 @@ def test_total_effects_carry_over_regressed_and_scoring_level_carries_over():
 
 
 def test_predicted_totals_are_sensible_on_the_synthetic_league():
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     league, games, _ = run_blowout_league(cfg)
     later = [gid for gid, rec in games.items() if rec["slate"][0] == 2022]
     assert all(20 < games[gid]["total"] < 110 for gid in later)
@@ -149,7 +151,7 @@ def test_predicted_totals_are_sensible_on_the_synthetic_league():
 
 # ---- outputs --------------------------------------------------------------------------------
 def test_rankings_carry_offense_and_defense():
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     league, _, timeline = run_blowout_league(cfg)
     data = build_rankings(2022, 5, timeline, league[2022], "t")
     rows = data["teams"]
@@ -164,7 +166,7 @@ def test_rankings_carry_offense_and_defense():
 def test_backtest_rows_carry_the_pregame_total():
     from cfb.backtest import evaluation_rows
 
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     league, games, _ = run_blowout_league(cfg)
     rows = evaluation_rows(cfg, league, {}, [2022], roster=synthetic_roster())
     assert rows
@@ -186,7 +188,7 @@ def test_an_empty_season_is_refused_instead_of_resetting_ratings():
     # next season started every FBS team at the new-team prior.
     league = make_blowout_league()
     with pytest.raises(ValueError, match="no 2022 games in the cache"):
-        Engine(load_config(overrides=FIXTURE["config"])).run({2021: league[2021], 2022: [], 2023: league[2022]})
+        Engine(load_config(overrides=LIVE)).run({2021: league[2021], 2022: [], 2023: league[2022]})
 
 
 # ---- the scoring level and its priors (Astra item 2 review, finding 2) -------------------------
@@ -210,7 +212,7 @@ def test_a_change_in_fbs_membership_does_not_move_the_level():
 def test_a_promoted_team_and_the_fcs_pool_at_the_season_boundary():
     from dataclasses import replace
 
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     league = make_blowout_league()
     first = Engine(cfg, synthetic_roster())
     first.run({2021: league[2021]})
@@ -230,7 +232,7 @@ def test_a_promoted_team_and_the_fcs_pool_at_the_season_boundary():
 def test_components_before_a_changed_last_slate_or_postseason_never_move():
     from .synthetic import scramble_from
 
-    cfg = load_config(overrides=FIXTURE["config"])
+    cfg = load_config(overrides=LIVE)
     league = make_blowout_league()
     post = sorted({x.slate for x in league[2022] if x.season_type == "postseason"})
     for cutoff in (post[0], post[-1]):  # the whole postseason, then only the last slate

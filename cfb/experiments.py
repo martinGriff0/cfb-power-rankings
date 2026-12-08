@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import subprocess
 from pathlib import Path
 from typing import Any, Callable
@@ -172,23 +173,34 @@ def holdout_looks() -> int:
 
 
 # ---- sweeps ----------------------------------------------------------------------------------
+MAX_SWEEP_VALUES = 200
+
+
 def parse_sweep(spec: str) -> tuple[str, list]:
-    """'elo.k=15,20,25' or 'elo.k=15:30:5' (inclusive range)."""
+    """'elo.k=15,20,25' or 'elo.k=15:30:5' (inclusive range). Ranges need finite bounds, a positive
+    step and at most MAX_SWEEP_VALUES values, so a typo can't loop forever."""
     if "=" not in spec:
         raise ValueError(f"--sweep expects key=v1,v2,... or key=start:stop:step, got {spec!r}")
     key, values = spec.split("=", 1)
     if ":" in values:
         start, stop, step = (float(x) for x in values.split(":"))
+        if not all(math.isfinite(v) for v in (start, stop, step)):
+            raise ValueError("sweep range bounds and step must be finite numbers")
         if step <= 0:
             raise ValueError("sweep step must be positive")
-        out, x = [], start
-        while x <= stop + 1e-9:
-            out.append(round(x, 10))
-            x += step
+        count = math.floor((stop - start) / step + 1e-9) + 1
+        if count < 1:
+            raise ValueError(f"sweep range {values!r} is empty")
+        if count > MAX_SWEEP_VALUES:
+            raise ValueError(f"sweep range {values!r} gives {count} values; the most is {MAX_SWEEP_VALUES}")
+        out = [round(start + i * step, 10) for i in range(count)]
         if all(float(v).is_integer() for v in out) and all(float(s).is_integer() for s in (start, step)):
             out = [int(v) for v in out]
         return key.strip(), out
-    return key.strip(), [parse_value(v) for v in values.split(",") if v.strip()]
+    items = [v for v in values.split(",") if v.strip()]
+    if len(items) > MAX_SWEEP_VALUES:
+        raise ValueError(f"--sweep lists {len(items)} values; the most is {MAX_SWEEP_VALUES}")
+    return key.strip(), [parse_value(v) for v in items]
 
 
 # ---- compare ---------------------------------------------------------------------------------

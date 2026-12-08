@@ -104,23 +104,52 @@ def flatten(cfg: dict, prefix: str = "") -> dict[str, Any]:
     return out
 
 
-def non_finite(node: Any, path: str = "") -> str | None:
-    """The dotted path of the first NaN or infinite number in the config, if any."""
-    if isinstance(node, float) and not math.isfinite(node):
-        return path
-    items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
-    for key, value in items:
-        found = non_finite(value, f"{path}.{key}" if path else str(key))
-        if found:
-            return found
-    return None
+# Every key is a finite number (or a list of them) except these. Checked on every load, --set and
+# sweep arm, so a quoted "nan" or "0.5" can't slip into the model as text (Astra item 3 review).
+REQUIRED_SECTIONS = ("seasons", "data", "model", "srs", "elo", "preseason", "lines", "backtest", "report")
+STRING_KEYS = {"data.raw_dir", "lines.prefer", "preseason.returning_metric"}
+STRING_LIST_KEYS = {"lines.providers", "lines.extra_providers", "lines.total_providers", "preseason.talent_exclude"}
+BOOL_KEYS = {"srs.fit_hfa", "elo.autocorrelation", "preseason.require_pre_kickoff_snapshot", "preseason.capture_snapshots",
+             "backtest.include_fcs_games"}
+
+
+def finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_types(cfg: dict) -> None:
+    missing = [name for name in REQUIRED_SECTIONS if not isinstance(cfg.get(name), dict)]
+    if missing:
+        raise ConfigError(f"the config needs these sections: {missing}")
+
+    def walk(node: dict, path: str) -> None:
+        for key, value in node.items():
+            name = f"{path}.{key}" if path else str(key)
+            if isinstance(value, dict):
+                walk(value, name)
+            elif name in STRING_KEYS:
+                if not (isinstance(value, str) and value):
+                    raise ConfigError(f"{name} must be text, got {value!r}")
+            elif name in STRING_LIST_KEYS:
+                if not (isinstance(value, list) and all(isinstance(x, str) and x for x in value)):
+                    raise ConfigError(f"{name} must be a list of names, got {value!r}")
+            elif name in BOOL_KEYS:
+                if not isinstance(value, bool):
+                    raise ConfigError(f"{name} must be true or false, got {value!r}")
+            elif isinstance(value, list):
+                if not all(finite_number(x) for x in value):
+                    raise ConfigError(f"{name} must be a list of finite numbers, got {value!r}")
+            elif not finite_number(value):
+                raise ConfigError(f"{name} must be a finite number, got {value!r}")
+
+    walk(cfg, "")
 
 
 def validate(cfg: dict) -> None:
     """Catch settings that would silently produce nonsense."""
-    bad = non_finite(cfg)
-    if bad:
-        raise ConfigError(f"{bad} must be a finite number")
+    check_types(cfg)
+    if cfg["lines"]["prefer"] not in ("closing", "opening"):
+        raise ConfigError(f"lines.prefer must be closing or opening, got {cfg['lines']['prefer']!r}")
     model = cfg.get("model")
     if model:
         weights = model.get("blend", {})
@@ -164,9 +193,14 @@ def validate(cfg: dict) -> None:
             f"lines.extra_providers must be {EXTRA_LINE_PROVIDERS}, got {lines.get('extra_providers')!r}: the 2017-19 "
             "benchmark uses TeamRankings closing spreads only, and a game without one has no line"
         )
-    bt = cfg.get("backtest")
-    if bt:
-        validate_seasons(bt)
+    bt = cfg["backtest"]
+    validate_seasons(bt)
+    graded = bt["tune_seasons"] + bt["holdout_seasons"]
+    if cfg["seasons"]["first"] > min(graded):
+        raise ConfigError(
+            f"seasons.first ({cfg['seasons']['first']}) is after {min(graded)}, the first tuning or holdout season: "
+            "the replay would skip seasons the run says it grades"
+        )
 
 
 # The ground rules for which seasons are graded where (README, Roadmap). They're constants here, so
@@ -197,6 +231,8 @@ def validate_seasons(bt: dict) -> None:
     if kept_out:
         raise ConfigError(f"backtest.never_grade must keep {kept_out}: the 2020 COVID season is never graded in any column")
     columns = {key: season_list(bt, key) for key in ("tune_seasons", "holdout_seasons", "extra_seasons")}
+    if not columns["tune_seasons"]:
+        raise ConfigError("backtest.tune_seasons must list at least one season")
     unsealed = sorted(set(SEALED_HOLDOUT) - set(columns["holdout_seasons"]))
     if unsealed:
         raise ConfigError(
