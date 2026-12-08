@@ -42,8 +42,10 @@ def snapshot_through(timeline: Timeline, week: int, last_regular: int) -> Snapsh
     return snap
 
 
-def _rank(values: dict[str, float]) -> dict[str, int]:
-    order = sorted(values, key=lambda t: (-values[t], t))
+def _rank(values: dict[str, float], rating: dict[str, float]) -> dict[str, int]:
+    """1 = highest value. Equal values go to the higher-rated team, then by name (the same tie
+    rule the rankings page uses when sorting any column)."""
+    order = sorted(values, key=lambda t: (-values[t], -rating[t], t))
     return {t: i for i, t in enumerate(order, 1)}
 
 
@@ -55,9 +57,9 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
 
     teams = sorted(now.fbs)
     rating = {t: now.rating(t) for t in teams}
-    rank = _rank(rating)
+    rank = _rank(rating, rating)
     prev_rating = {t: prev.rating(t) for t in teams} if prev else {}
-    prev_rank = _rank(prev_rating) if prev else {}
+    prev_rank = _rank(prev_rating, prev_rating) if prev else {}
 
     wins = {t: 0 for t in teams}
     losses = {t: 0 for t in teams}
@@ -68,8 +70,10 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
                 continue
             (wins if won else losses)[team] += 1
             opponents[team].append(opp)
-    sos = {t: fmean(now.rating(o) for o in opponents[t]) for t in teams if opponents[t]}
-    sos_rank = _rank(sos)
+    # Shown values are stored at the precision the page displays (1 decimal), so two schedules
+    # that look equal are equal, and their SOS rank falls back to the higher-rated team.
+    sos = {t: round(fmean(now.rating(o) for o in opponents[t]), 1) for t in teams if opponents[t]}
+    sos_rank = _rank(sos, rating)
     conference = team_conferences(games)
 
     rows = []
@@ -83,13 +87,13 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
                 "losses": losses[t],
                 "record": f"{wins[t]}-{losses[t]}",
                 "rating": round(rating[t], 2),
-                "srs": round(now.srs.get(t, 0.0), 2),
+                "srs": round(now.srs.get(t, 0.0), 1),
                 "elo": round(now.elo[t], 1),
-                "elo_points": round(now.elo_points(t), 2),
+                "elo_points": round(now.elo_points(t), 1),
                 "prev_rank": prev_rank.get(t),
                 "rank_change": (prev_rank[t] - rank[t]) if t in prev_rank else None,
                 "rating_change": round(rating[t] - prev_rating[t], 2) if t in prev_rating else None,
-                "sos": round(sos[t], 2) if t in sos else None,
+                "sos": sos.get(t),
                 "sos_rank": sos_rank.get(t),
             }
         )
