@@ -276,10 +276,19 @@ class Fetcher:
         starts = [parse_time(r["startDate"]) for r in self.cache.records("games", year) if r.get("startDate")]
         return min(starts) if starts else None
 
-    def season_started(self, year: int) -> bool:
-        """Has the season's first game kicked off? With no schedule cached, only a past season has."""
+    def season_started(self, year: int, at=None) -> bool:
+        """Has the season's first game surely kicked off? With no schedule cached, only once it's a
+        past season. Used where acting too early is the risk (fetching a season's own file)."""
+        at = at or self.clock()
         kickoff = self.first_kickoff(year)
-        return kickoff <= self.clock() if kickoff else year < current_season(self.clock())
+        return kickoff <= at if kickoff else year < current_season(at)
+
+    def may_have_started(self, year: int, at=None) -> bool:
+        """Could the season's first game have kicked off? With no schedule cached, from August 1 of
+        its year. Used where acting too late is the risk (a lagged input's deadline)."""
+        at = at or self.clock()
+        kickoff = self.first_kickoff(year)
+        return kickoff <= at if kickoff else year <= current_season(at)
 
     def season_fbs(self, year: int) -> set[str]:
         """The season's FBS teams, spelled as in its own game records."""
@@ -292,51 +301,62 @@ class Fetcher:
         return len({r.get("team") for r in records if r.get(value_field) is not None} & fbs) / len(fbs) if fbs else 0.0
 
     def ensure_season_file(
-        self, kind: str, year: int, dry_run: bool = False, value_field: str | None = None, min_coverage: float | None = None
+        self,
+        kind: str,
+        year: int,
+        dry_run: bool = False,
+        value_field: str | None = None,
+        min_coverage: float | None = None,
+        deadline: bool = False,
     ) -> bool:
         """Talent / returning production: fetch once per season (refetch only while empty, e.g.
         before the numbers are published), and never before that season's first kickoff: until then
-        its numbers go only in the pre-kickoff snapshot, so an early copy can't become the next
-        season's frozen lagged input.
+        its numbers go only in the pre-kickoff snapshot.
 
         With ``value_field`` and ``min_coverage`` (lagged talent, the next season's input), a copy
-        whose usable values cover less than ``min_coverage`` of the season's FBS teams is retried,
-        one call per run, until the NEXT season's first kickoff, and replaced only by a response
-        with better coverage that arrives before that kickoff. After it, the copy is frozen.
-        Returns True if an API call was made."""
+        covering less than ``min_coverage`` of the season's FBS teams is retried, one call per run,
+        until the NEXT season may have started, and replaced only by better coverage that arrives
+        before then. With ``deadline`` (the next season is under the freeze), a missing or empty file
+        isn't fetched once the next season may have started, and a response arriving after that isn't
+        saved: a copy saved then couldn't be its input. Send and receipt use the same rule
+        (``may_have_started``). Returns True if an API call was made."""
         path = self.cache.season_path(kind, year)
         cached = self.cache.read(path)
         quality = value_field is not None and min_coverage is not None
         fbs = self.season_fbs(year) if quality else set()
+        share = None  # coverage of the copy being retried, if any
         if cached is not None and cached["meta"].get("records", 0) > 0:
-            share = self.coverage(cached["data"], fbs, value_field) if quality and fbs else 1.0
-            if share >= (min_coverage or 0.0):
+            current = self.coverage(cached["data"], fbs, value_field) if quality and fbs else 1.0
+            if current >= (min_coverage or 0.0):
                 if self.verbose:
                     self.log(f"  {year} {kind}: cached ({cached['meta']['records']} teams)")
                 return False
-            if self.season_started(year + 1):  # the next season's opener has passed: frozen as it is
-                self.log(f"  {year} {kind}: covers {share:.0%} of FBS teams; frozen (the {year + 1} season has started)")
+            if self.may_have_started(year + 1):
+                self.log(f"  {year} {kind}: covers {current:.0%} of FBS teams; frozen (the {year + 1} season may have started)")
                 return False
+            share = current
             self.log(f"  {year} {kind}: covers {share:.0%} of FBS teams, under {min_coverage:.0%}; "
                      f"{'would retry' if dry_run else 'retrying'} before the {year + 1} opener (1 call)")
         else:
             if not self.season_started(year):
                 self.log(f"  {year} {kind}: not fetched before the {year} opener (until then only the pre-kickoff snapshot is saved)")
                 return False
-            share = None
+            if deadline and self.may_have_started(year + 1):
+                self.log(f"  {year} {kind}: missed: not saved before the {year + 1} season may have started, "
+                         f"so a copy fetched now couldn't be its input; not fetched")
+                return False
             self.log(f"  {year} {kind}: {'would fetch' if dry_run else 'fetching'} (1 call)")
         if dry_run:
             return False
         data = self.client.get(SEASON_ENDPOINTS[kind], year=year)
         received = self.clock()  # when the response arrived, not when the command started
-        if share is not None:  # a retry: never replace a copy that's still eligible with a worse or late one
-            deadline = self.first_kickoff(year + 1)
-            if deadline is not None and received >= deadline:
-                self.log(f"  {year} {kind}: the retry arrived after the {year + 1} opener, so it was not saved (kept the earlier copy)")
-                return True
-            if self.coverage(data, fbs, value_field) <= share:
-                self.log(f"  {year} {kind}: retry not better ({len(data)} records); kept the earlier copy")
-                return True
+        if (share is not None or deadline) and self.may_have_started(year + 1, at=received):
+            kept = "kept the earlier copy" if share is not None else "nothing saved"
+            self.log(f"  {year} {kind}: the response arrived after the {year + 1} season may have started; not saved ({kept})")
+            return True
+        if share is not None and self.coverage(data, fbs, value_field) <= share:
+            self.log(f"  {year} {kind}: retry not better ({len(data)} records); kept the earlier copy")
+            return True
         meta = {"endpoint": SEASON_ENDPOINTS[kind], "params": {"year": year}, "fetched_at": iso(received), "records": len(data)}
         if quality and fbs:
             meta["fbs_coverage"] = f"{round(self.coverage(data, fbs, value_field) * len(fbs))}/{len(fbs)} with a usable {value_field}"

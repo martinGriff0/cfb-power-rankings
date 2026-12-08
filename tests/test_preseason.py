@@ -154,13 +154,18 @@ def test_lagged_talent_uses_the_previous_seasons_file_and_spelling(tmp_path):
 def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
     rule = {"preseason.first_season": 2022, "preseason.talent_lag": 0, "preseason.require_pre_kickoff_snapshot": True}
     late = _two_season_cache(tmp_path / "late", talent_2022_saved="2022-09-10T00:00:00Z")  # kickoff was 09-05
-    signals, notes = load_roster_signals(late, [2021, 2022], load_config(overrides=rule))
-    assert dict(signals[2022].talent) == {}
-    assert "talent (2022) not used: saved 2022-09-10, not before the 2022 first kickoff" in notes[0]
-
     early = _two_season_cache(tmp_path / "early", talent_2022_saved="2022-08-15T00:00:00Z")
-    signals, _ = load_roster_signals(early, [2021, 2022], load_config(overrides=rule))
-    assert signals[2022].talent_z("Delta") > signals[2022].talent_z("New Name")  # the 2022 file's own order
+    # With the cutoff on, a regular same-season file is never the source, even one saved before kickoff
+    for cache in (late, early):
+        signals, notes = load_roster_signals(cache, [2021, 2022], load_config(overrides=rule))
+        assert dict(signals[2022].talent) == {} and "talent (2022) not used: no pre-kickoff snapshot" in notes[0]
+
+    # The pre-kickoff snapshot is: the same early numbers, saved as one
+    regular = early.read(early.season_path("talent", 2022))
+    early.write(early.snapshot_path("talent", 2022), regular["meta"], regular["data"])
+    signals, notes = load_roster_signals(early, [2021, 2022], load_config(overrides=rule))
+    assert signals[2022].talent_z("Delta") > signals[2022].talent_z("New Name")  # the 2022 numbers' own order
+    assert "talent (2022 composite, pre-kickoff snapshot)" in notes[0]
 
     research = {**rule, "preseason.require_pre_kickoff_snapshot": False}  # explicit opt-out, logged in config
     signals, _ = load_roster_signals(late, [2021, 2022], load_config(overrides=research))
@@ -168,13 +173,15 @@ def test_same_season_data_counts_only_from_a_pre_kickoff_snapshot(tmp_path):
 
 
 def test_unknown_kickoff_fails_closed(tmp_path):
-    cache = _two_season_cache(tmp_path)
-    for path in cache.week_files("games", 2022).values():  # no 2022 schedule: nothing to check dates against
+    cache = _two_season_cache(tmp_path, talent_2022_saved="2022-08-15T00:00:00Z")
+    regular = cache.read(cache.season_path("talent", 2022))
+    cache.write(cache.snapshot_path("talent", 2022), regular["meta"], regular["data"])  # a snapshot exists...
+    for path in cache.week_files("games", 2022).values():  # ...but no 2022 schedule to check its date against
         path.unlink()
     cfg = load_config(overrides={"preseason.first_season": 2022, "preseason.talent_lag": 0})
     signals, notes = load_roster_signals(cache, [2021, 2022], cfg)
     assert dict(signals[2022].talent) == {}
-    assert "no 2022 schedule to check its date against" in notes[0]
+    assert "talent (2022 snapshot) not used: no 2022 schedule to check its date against" in notes[0]
 
 
 def test_from_the_freeze_season_even_lagged_files_must_predate_kickoff(tmp_path):
@@ -321,8 +328,12 @@ def test_fetch_plan_covers_every_sweep_arm_and_the_lag_season():
     returning = load_config(
         overrides={"preseason.talent_weight": 0, "preseason.returning_weight": 0.1, "preseason.first_season": 2023}
     )
-    assert roster_fetch_plan([off, lagged, returning], 2024) == {"talent": {2020, 2021, 2022, 2023}, "returning": {2023, 2024}}
-    assert roster_fetch_plan([off], 2024) == {"talent": set(), "returning": set()}  # weights 0: no API calls
+    plan = roster_fetch_plan([off, lagged, returning], 2024)
+    assert [(f.kind, f.season, f.lagged, f.deadline) for f in plan] == [("talent", y, True, False) for y in (2020, 2021, 2022, 2023)]
+    replay = load_config(overrides={"preseason.talent_weight": 0, "preseason.returning_weight": 0.1,
+                                    "preseason.first_season": 2023, "preseason.require_pre_kickoff_snapshot": False})
+    assert [(f.kind, f.season, f.lagged) for f in roster_fetch_plan([replay], 2024)] == [("returning", 2023, False), ("returning", 2024, False)]
+    assert roster_fetch_plan([off], 2024) == []  # weights 0: no API calls
 
 
 def test_zero_weights_match_pinned_v1_output():
@@ -408,8 +419,16 @@ def test_ensure_roster_asks_for_coverage_on_lagged_talent_only():
 
     cfg = load_config(overrides={"preseason.returning_weight": 0.1})
     ensure_roster(Recorder(), [cfg], 2024)
-    assert ("talent", 2023, {"value_field": "talent", "min_coverage": 0.9}) in calls
-    assert ("returning", 2024, {}) in calls
+    assert ("talent", 2023, {"value_field": "talent", "min_coverage": 0.9, "deadline": False}) in calls
+    assert not [c for c in calls if c[0] == "returning"]  # cutoff on: same-season inputs come only from snapshots
+    calls.clear()
+    replay = load_config(overrides={"preseason.returning_weight": 0.1, "preseason.require_pre_kickoff_snapshot": False})
+    ensure_roster(Recorder(), [replay], 2024)
+    assert ("returning", 2024, {}) in calls  # an explicit historical replay without the cutoff still fetches them
+    calls.clear()
+    ensure_roster(Recorder(), [load_config()], 2028)
+    assert ("talent", 2027, {"value_field": "talent", "min_coverage": 0.9, "deadline": True}) in calls  # 2028 is frozen
+    assert ("talent", 2025, {"value_field": "talent", "min_coverage": 0.9, "deadline": False}) in calls
 
 
 def test_same_season_inputs_need_the_pre_kickoff_snapshot(tmp_path):
@@ -421,4 +440,47 @@ def test_same_season_inputs_need_the_pre_kickoff_snapshot(tmp_path):
     # from 2027 on, a season without its pre-kickoff snapshot says so in the coverage notes
     cache, _ = _research_snapshot_cache(tmp_path)
     _, notes = load_roster_signals(cache, [2027, 2028], load_config(overrides={"preseason.first_season": 2028}))
-    assert "returning (2028): no pre-kickoff snapshot" in notes[0]
+    assert "returning (2028) not used: no pre-kickoff snapshot" in notes[0]
+
+
+def test_the_lagged_deadline_covers_missing_empty_and_late_files(tmp_path):
+    full = [{"year": 2027, "team": t, "talent": 600.0} for t in SIX]
+    ask = {"value_field": "talent", "min_coverage": 0.9, "deadline": True}  # 2028 is under the freeze
+    # a missing file, after the 2028 opener: not fetched, because a copy saved now couldn't be 2028's input
+    cache, _ = _research_snapshot_cache(tmp_path / "missing")
+    fetcher, client = _fetcher(cache, [full], (2028, 9, 10))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is False and client.calls == 0
+    assert cache.read(cache.season_path("talent", 2027)) is None
+    # an empty file: the same
+    cache, _ = _research_snapshot_cache(tmp_path / "empty")
+    cache.write(cache.season_path("talent", 2027), {"fetched_at": "2028-01-10T00:00:00Z", "records": 0}, [])
+    fetcher, client = _fetcher(cache, [full], (2028, 9, 10))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is False and client.calls == 0
+    # missing before the opener: fetched and saved
+    cache, _ = _research_snapshot_cache(tmp_path / "before")
+    fetcher, client = _fetcher(cache, [full], (2028, 8, 1))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is True and len(cache.read(cache.season_path("talent", 2027))["data"]) == 6
+    # sent before the opener (15:00) but received after it (19:00; kickoff 18:00): a call, nothing saved
+    cache, _ = _research_snapshot_cache(tmp_path / "late")
+    fetcher, client = _fetcher(cache, [full], (2028, 9, 5, 15), (2028, 9, 5, 15), (2028, 9, 5, 19))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is True and client.calls == 1
+    assert cache.read(cache.season_path("talent", 2027)) is None
+    # a consuming season before the freeze has no deadline: fetched whenever it's missing
+    cache, _ = _research_snapshot_cache(tmp_path / "unfrozen")
+    fetcher, client = _fetcher(cache, [full], (2028, 9, 10))
+    assert fetcher.ensure_season_file("talent", 2027, value_field="talent", min_coverage=0.9) is True
+
+
+def test_without_a_cached_schedule_the_calendar_rule_applies_at_send_and_receipt(tmp_path):
+    full = [{"year": 2027, "team": t, "talent": 600.0} for t in SIX]
+    cache = _thin_lagged_copy(tmp_path)  # 3 of 6 teams
+    for path in cache.week_files("games", 2028).values():  # no 2028 schedule cached
+        path.unlink()
+    ask = {"value_field": "talent", "min_coverage": 0.9, "deadline": True}
+    # sent July 31 (2028 hasn't begun by the calendar), received August 1 (it may have): not saved
+    fetcher, client = _fetcher(cache, [full], (2028, 7, 31, 23), (2028, 8, 1, 1))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is True and client.calls == 1
+    assert len(cache.read(cache.season_path("talent", 2027))["data"]) == 3
+    # from August 1 on, no retry is sent at all
+    fetcher, client = _fetcher(cache, [full], (2028, 8, 2))
+    assert fetcher.ensure_season_file("talent", 2027, **ask) is False and client.calls == 0

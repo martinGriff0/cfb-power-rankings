@@ -56,13 +56,11 @@ def make_client(cfg: dict) -> CFBDClient:
 def ensure_roster(fetcher: Fetcher, cfgs: list[dict], last_season: int) -> None:
     """Fetch talent/returning production (once per season) for every season any of these configs
     uses, e.g. all arms of a sweep, including the previous season when talent is lagged."""
-    coverage = min(float((c.get("preseason") or {}).get("snapshot_min_coverage", 0.9)) for c in cfgs)
-    for kind, seasons in roster_fetch_plan(cfgs, last_season).items():
-        for season in sorted(seasons):
-            if kind == "talent":  # lagged talent: retried while thin, until the next season's opener
-                fetcher.ensure_season_file(kind, season, value_field="talent", min_coverage=coverage)
-            else:
-                fetcher.ensure_season_file(kind, season)
+    for need in roster_fetch_plan(cfgs, last_season):
+        if need.lagged:  # next season's talent: coverage retries, and the opener deadline under the freeze
+            fetcher.ensure_season_file(need.kind, need.season, value_field="talent", min_coverage=need.min_coverage, deadline=need.deadline)
+        else:  # a same-season file for a replay without the kickoff cutoff
+            fetcher.ensure_season_file(need.kind, need.season)
 
 
 def extra_config(cfg: dict, extra: list[int], warmup_from: int) -> dict:

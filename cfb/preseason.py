@@ -110,21 +110,46 @@ def same_season_capture_warning(cfg: dict) -> str | None:
     return None
 
 
-def roster_fetch_plan(cfgs: Iterable[dict], last_season: int) -> dict[str, set[int]]:
-    """Seasons of talent / returning-production files that any of these configs (e.g. every arm of a
-    sweep) needs, so a sweep that moves first_season or the lag still fetches what it uses."""
-    plan: dict[str, set[int]] = {"talent": set(), "returning": set()}
+@dataclass(frozen=True)
+class RosterFetch:
+    """One regular roster file to bring into the cache, and what it's for."""
+
+    kind: str
+    season: int
+    lagged: bool  # next season's talent input: retried while thin, until the next season's opener
+    deadline: bool  # the consuming season is under the freeze: never fetched or saved once it may have started
+    min_coverage: float | None = None
+
+
+def roster_fetch_plan(cfgs: Iterable[dict], last_season: int) -> list[RosterFetch]:
+    """The regular talent / returning-production files any of these configs (e.g. every arm of a
+    sweep) needs. Lagged talent is the previous season's regular file. Same-season inputs (returning
+    production; talent with ``talent_lag: 0``) come only from the pre-kickoff snapshot while
+    ``require_pre_kickoff_snapshot`` is on, so no regular file is fetched for them; with it off (an
+    explicit historical or research replay) the regular file is fetched as before."""
+    plan: dict[tuple[str, int], RosterFetch] = {}
     for cfg in cfgs:
         w_talent, w_return = _weights(cfg)
         if not (w_talent or w_return):
             continue
         p = cfg["preseason"]
-        seasons = range(int(p["first_season"]), last_season + 1)
-        if w_talent:
-            plan["talent"] |= {y - int(p.get("talent_lag", 0)) for y in seasons}
-        if w_return:
-            plan["returning"] |= set(seasons)
-    return plan
+        lag = int(p.get("talent_lag", 0))
+        require = bool(p.get("require_pre_kickoff_snapshot", True))
+        freeze = int(p.get("freeze_inputs_from_season", 10_000))
+        coverage = float(p.get("snapshot_min_coverage", 0.9))
+        for y in range(int(p["first_season"]), last_season + 1):
+            if w_talent and lag >= 1:
+                old = plan.get(("talent", y - lag))
+                lagged_before = old is not None and old.lagged
+                plan[("talent", y - lag)] = RosterFetch(
+                    "talent", y - lag, True, y >= freeze or (lagged_before and old.deadline),
+                    max(coverage, old.min_coverage) if lagged_before else coverage,
+                )
+            elif w_talent and not require:
+                plan.setdefault(("talent", y), RosterFetch("talent", y, False, False))
+            if w_return and not require:
+                plan.setdefault(("returning", y), RosterFetch("returning", y, False, False))
+    return sorted(plan.values(), key=lambda f: (f.kind, f.season))
 
 
 def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> tuple[dict[int, RosterSignals], list[str]]:
@@ -166,13 +191,15 @@ def load_roster_signals(cache: RawCache, seasons: Iterable[int], cfg: dict) -> t
                 snap = cache.read(cache.snapshot_path(kind, file_season))
                 if snap and snap["data"] and predates_kickoff(snap, f"{kind} ({file_season} snapshot)"):
                     return snap["data"], True
-                if y >= freeze_from:  # snapshots are captured from here on: record the missed window
-                    note.append(f"{kind} ({file_season}): no pre-kickoff snapshot")
+                if require_snapshot:  # with the cutoff on, same-season inputs come only from the snapshot
+                    if not (snap and snap["data"]):
+                        note.append(f"{kind} ({file_season}) not used: no pre-kickoff snapshot")
+                    return [], False
             obj = cache.read(cache.season_path(kind, file_season))
             if not obj or not obj["data"]:
                 note.append(f"{kind} ({file_season}) missing")
                 return [], False
-            if (same_season and require_snapshot) or y >= freeze_from:
+            if y >= freeze_from:
                 return (obj["data"] if predates_kickoff(obj, f"{kind} ({file_season})") else []), False
             return obj["data"], False
 
