@@ -69,7 +69,9 @@ Every tunable lives in `config.yaml`, with a comment on each:
   `report.*` (metric definitions)
 
 Try a value without editing the file with `--set key=value`, which is repeatable. Unknown keys are
-rejected, so a typo can't silently do nothing.
+rejected, so a typo can't silently do nothing. Every value is type-checked: numbers must be finite
+numbers, so a quoted `"nan"` or `"0.5"` is refused. A config can't start its replay
+(`seasons.first`) after a season it grades. Sweep ranges need finite bounds and at most 200 values.
 
 ## Backtesting and experiments
 
@@ -95,7 +97,7 @@ all metrics. Its per-game file is in `experiments/runs/<id>/games.csv`, with one
 | `model_pick`, `model_su`, `line_su` | Straight-up pick and whether it was right (1/0), for the model and for the line's favorite |
 | `edge`, `ats_pick`, `ats_result` | Model minus line, the side the model takes against the spread, and W/L/P |
 | `model_total`, `actual_total` | Pregame predicted total points (SRS totals fit, from earlier games only) and the actual total. Runs before r057 don't have them. |
-| `line_total`, `total_line_provider`, `total_line_kind` | The betting total (over/under), picked like the spread: Bovada first, closing. Runs before r059 don't have it. |
+| `line_total`, `total_line_provider`, `total_line_kind` | The betting total (over/under): Bovada's closing total only (code-checked). A game without one has no total line; no opening total or other book stands in. Runs before r059 don't have it. |
 | `total_error`, `line_total_error`, `total_edge`, `ou_pick`, `ou_result` | Each total's error (prediction minus actual), model total minus line total, the side the model takes (over/under), and W/L/P |
 
 **Metrics** (overall and by season, weeks 1–6 vs. 7+ vs. postseason, conference vs. non-conference,
@@ -116,13 +118,21 @@ against the closing over/under, each season listed before the pooled result.
 - **Holdout record.** Two formal looks, both at spreads: runs r051 and r052 (one decision, the
   preseason prior). Separately, on 2026-12-08 the guide saw 2025's season-average points per team
   while choosing the totals defaults. That was a descriptive number, not a model evaluation, and no
-  setting depends on it. Any 2025 totals check (roadmap item 3) must report this exposure.
+  setting depends on it. Any 2025 totals check (roadmap item 3) must report this exposure. The
+  grading code itself refuses 2025 unless it's passed as the holdout, so even a direct caller can't
+  grade it by accident.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
   `compare` prints the paired MAE change with a team-clustered 95% interval and says "likely real"
   or "within noise". It says "inconclusive" when the clustered variance is zero or too close to
   zero to trust. That's a deliberately conservative cutoff, below 1e-9 of the summed squared
   changes, and it can also hide a real but tiny standard error. The report page computes the same
   thing.
+- **Like with like.** `compare` and the report show changes between two runs only when both graded
+  the same games with the same recorded final scores. Spread (ATS) changes, flipped ATS picks and an
+  "unchanged" baseline also need the same lines: the same quote, provider and kind. Otherwise each
+  run's own numbers and game count stand side by side. Runs over the configured tuning seasons
+  are the "tuning set"; runs over other seasons are labeled context. The report opens on the latest
+  tuning-set run.
 - A run keeps the config it ran with. Where a setting didn't exist yet, `compare` and the report
   page show the value the run effectively used, marked *implied*. For example, r033–r048 used
   same-season talent with no kickoff cutoff (`talent_lag` 0, `require_pre_kickoff_snapshot` false),
@@ -153,16 +163,20 @@ with optional season and backfill inputs). It installs dependencies, runs the te
 Each August, before the first kickoff, `update` also fetches the new season's schedule and saves a
 dated snapshot of that season's talent and returning-production numbers in `data/raw/snapshots/`.
 Two kinds of roster file, kept apart:
-- **The pre-kickoff snapshot** is the only source of same-season inputs: returning production, or
-  talent with `talent_lag: 0`. Today that's research. If a same-season weight is ever switched on,
-  it's the live path too, which needs `capture_snapshots: true`; `update` warns when it's off. It
-  retries, one call per run, until it covers 90% of FBS teams or the season kicks off. From 2027
-  on, the coverage notes record a season that missed it.
+- **The pre-kickoff snapshot** is the only source of same-season inputs while the kickoff cutoff
+  (`require_pre_kickoff_snapshot`) is on: returning production, or talent with `talent_lag: 0`.
+  No regular file is fetched or used for them. Today that's research. If a same-season weight is
+  ever switched on, it's the live path too, which needs `capture_snapshots: true`; `update` warns
+  when it's off. It retries, one call per run, until it covers 90% of FBS teams or the season kicks
+  off. The coverage notes record a season without one. A replay with the cutoff off (an explicit
+  historical replay) still uses regular files.
 - **The regular file** is next season's lagged talent. It's never fetched before its own season's
   opener. The next season's first `update` (in August) fetches it, and while it covers less than 90%
-  of the season's FBS teams it's retried, one call per run, until the next season's opener. A
-  retry is kept only if it covers more and arrives before that opener. After that the file is
-  frozen, and from 2027 on it counts only if it was saved before that opener.
+  of the season's FBS teams it's retried, one call per run, until the next season may have started.
+  From 2027 on, it counts only if it was saved before that season's opener, so the cutoff is
+  checked twice: when a request is sent and when its response arrives. A missing or empty file
+  isn't fetched after the cutoff, a late response isn't saved, and a retry is kept only if it
+  covers more. Without a cached schedule, a season "may have started" from August 1 of its year.
 
 - **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
 - **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.
@@ -343,8 +357,9 @@ In order:
      line-based number. Nothing is filled in. Closing-spread coverage in CFBD's 2017–19 data by
      provider: numberfire 2,294, teamrankings 2,293, consensus 2,238, Caesars 1,460, Bovada 318.
    - **Against the line** (same 2,293 games): the line's MAE is 12.32. The prior narrows the
-     model's gap to it from 1.06 to 0.72 points (0.63 on 2021–2024). ATS 48.6% → 49.5%. Each figure
-     carries about ±2 points at 95% (about 2,250 graded picks), so the change is within noise.
+     model's gap to it from 1.06 to 0.72 points (0.63 on 2021–2024). ATS went from 48.6% to 49.5%.
+     That's descriptive only: each figure carries about ±2 points at 95% (about 2,250 graded
+     picks), and the paired uncertainty of the change wasn't computed.
    - Runs r053–r054 graded the same games against Bovada first. Bovada covered only 318 games and
      the other 2,004 had no line, so their line comparison was too thin to use. Their model numbers
      match r055–r056, because the line doesn't affect predictions.
@@ -414,9 +429,9 @@ In order:
      - **Their ranks:** only in weeks 1–3, by at most two places.
      - **Points per team:** week 1 went 25.80 → 25.86, week 2 25.81 → 25.84, and from week 3 on it
        differs by 0.01 or less.
-     - **Predicted totals for 2021–24:** at most 1.29 points. Season MAE moved by under 0.01 (2021:
-       13.689 → 13.682); the commit message's "unchanged to two decimals" was loose for 2021 and
-       2024.
+     - **Predicted totals for 2021–24:** at most 1.29 points. Season MAE moved by under 0.01. Only
+       2021 shows it at two decimals (13.69 → 13.68), so the commit message's "unchanged to two
+       decimals" was wrong for 2021; 2024 reads 13.70 both times.
    - **Not done here:** grading totals against betting lines is item 3. From r057 on, `games.csv`
      has `model_total` and `actual_total` for it.
 3. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads
@@ -439,8 +454,9 @@ In order:
 
    **Status: done (2026-12-08), from the cache, no API calls. The totals settings were held at their
    item 2 defaults, and 2025 stayed sealed.**
-   - **How:** each game's over/under is picked like its spread: Bovada first, closing. Every
-     graded game in 2021–24 has a Bovada closing total. Each total is graded like a spread:
+   - **How:** the benchmark is Bovada's closing total only, code-checked. A game without one has no
+     total line; no opening total or other book stands in. Every graded game in 2021–24 has one.
+     The 2017–19 extra data's totals aren't graded. Each total is graded like a spread:
      - model MAE against the closing total's MAE, on the same games;
      - signed bias (predicted minus actual);
      - the over/under record, overall and at 3+/7+/10+ points of disagreement.
@@ -459,13 +475,19 @@ In order:
    - **Reading:**
      - The model trails the closing total in every season, by 0.9 to 1.3 points. That's more than
        it trails the spread in the same season (0.5 to 0.8), as expected for a scores-only model.
-     - The over/under record is a coin flip: 50.1% on 2023–24, where about 1,560 decided picks
-       carry roughly ±2.5 points at 95%. No season and no disagreement band stands out beyond
-       that noise, so there's no betting edge here.
-     - **Bias:** the model's totals are within half a point of the actual totals on average
-       (−0.44 on 2023–24). Bovada's closing totals ran 1.33 points low on 2023–24 and 0.41 high on
+     - **Over/under:** a coin flip on the tuning set: 783-780-25, 50.1%. Treating the 1,563 decided
+       picks as independent gives roughly ±2.5 points at 95%; games that share teams make the real
+       margin somewhat wider. No season and no band shows a positive edge.
+     - **The one cell that stands out is adverse.** The 2021 7+ band went 65–101–4 (39.2%), with a
+       nominal two-sided p of about 0.006. Treat it as exploratory: it's one of many season and
+       band cells looked at, and the picks aren't independent.
+     - **Bias:** pooled, the model's totals are within half a point of the actual totals (−0.44
+       on 2023–24, +0.20 on 2021–22). By season they range more widely: −0.27, +0.66, −0.18 and
+       −0.69 for 2021–24. Bovada's closing totals ran 1.33 points low on 2023–24 and 0.41 high on
        2021–22.
-     - The gap is widest early. In 2023–24, weeks 1–6 trail by 1.06, against 0.85 from week 7 on.
+     - **Early vs. late, by season:** pooled 2023–24, weeks 1–6 trail by 1.06 against 0.85 from
+       week 7 on. That comes from 2023 (+1.29 vs. +0.66); 2024 reverses it (+0.80 vs. +1.03). 2021
+       and 2022 are a little worse early (+1.23 vs. +1.07, and +1.43 vs. +1.33).
    - **Not done:** tuning the totals settings. If it's tried, do it on 2023–24 with every season
      reported on its own. Any 2025 totals check must report the 2025 exposure in the holdout
      record.
