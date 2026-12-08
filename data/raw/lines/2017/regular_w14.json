@@ -1,0 +1,791 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2017,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T17:34:13Z",
+  "week_end": "2017-12-04T01:00:00Z",
+  "records": 16,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 400955149,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T01:00:00.000Z",
+   "homeTeamId": 30,
+   "homeTeam": "USC",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 24,
+   "awayTeam": "Stanford",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -3.5,
+     "formattedSpread": "USC -3.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -3.5,
+     "formattedSpread": "USC -3.5",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "USC -3.5",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955150,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:00:00.000Z",
+   "homeTeamId": 2649,
+   "homeTeam": "Toledo",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 45,
+   "awayTeamId": 2006,
+   "awayTeam": "Akron",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -20.5,
+     "formattedSpread": "Toledo -20.5",
+     "spreadOpen": null,
+     "overUnder": 60.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -20.5,
+     "formattedSpread": "Toledo -20.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -20.5,
+     "formattedSpread": "Toledo -20.5",
+     "spreadOpen": null,
+     "overUnder": 61.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955151,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:00:00.000Z",
+   "homeTeamId": 2116,
+   "homeTeam": "UCF",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 62,
+   "awayTeamId": 235,
+   "awayTeam": "Memphis",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 55,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -6.5,
+     "formattedSpread": "UCF -6.5",
+     "spreadOpen": null,
+     "overUnder": 80,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -6.5,
+     "formattedSpread": "UCF -6.5",
+     "spreadOpen": null,
+     "overUnder": 80,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "UCF -7",
+     "spreadOpen": null,
+     "overUnder": 82,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955152,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:00:00.000Z",
+   "homeTeamId": 2226,
+   "homeTeam": "Florida Atlantic",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 249,
+   "awayTeam": "North Texas",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -11,
+     "formattedSpread": "Florida Atlantic -11",
+     "spreadOpen": null,
+     "overUnder": 71,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -10.5,
+     "formattedSpread": "Florida Atlantic -10.5",
+     "spreadOpen": null,
+     "overUnder": 70.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -12,
+     "formattedSpread": "Florida Atlantic -12",
+     "spreadOpen": null,
+     "overUnder": 71.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400985387,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:00:00.000Z",
+   "homeTeamId": 2229,
+   "homeTeam": "Florida International",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 63,
+   "awayTeamId": 113,
+   "awayTeam": "Massachusetts",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "Massachusetts -2.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 2.5,
+     "formattedSpread": "Massachusetts -2.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 2.5,
+     "formattedSpread": "Massachusetts -2.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401000149,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:00:00.000Z",
+   "homeTeamId": 52,
+   "homeTeam": "Florida State",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 2433,
+   "awayTeam": "UL Monroe",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -26,
+     "formattedSpread": "Florida State -26",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -25.5,
+     "formattedSpread": "Florida State -25.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -26,
+     "formattedSpread": "Florida State -26",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955157,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T17:30:00.000Z",
+   "homeTeamId": 201,
+   "homeTeam": "Oklahoma",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 2628,
+   "awayTeam": "TCU",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -7,
+     "formattedSpread": "Oklahoma -7",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -7,
+     "formattedSpread": "Oklahoma -7",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7.5,
+     "formattedSpread": "Oklahoma -7.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400944886,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T18:00:00.000Z",
+   "homeTeamId": 324,
+   "homeTeam": "Coastal Carolina",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 28,
+   "awayTeamId": 290,
+   "awayTeam": "Georgia Southern",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Georgia Southern -3",
+     "spreadOpen": null,
+     "overUnder": 49.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Georgia Southern -3",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400944887,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T19:00:00.000Z",
+   "homeTeamId": 2247,
+   "homeTeam": "Georgia State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 70,
+   "awayTeam": "Idaho",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -7.5,
+     "formattedSpread": "Georgia State -7.5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -7,
+     "formattedSpread": "Georgia State -7",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "Georgia State -7",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400944884,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T19:30:00.000Z",
+   "homeTeamId": 2026,
+   "homeTeam": "App State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 63,
+   "awayTeamId": 309,
+   "awayTeam": "Louisiana",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -14,
+     "formattedSpread": "App State -14",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -14,
+     "formattedSpread": "App State -14",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -14,
+     "formattedSpread": "App State -14",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955153,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T21:00:00.000Z",
+   "homeTeamId": 2,
+   "homeTeam": "Auburn",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 7,
+   "awayTeamId": 61,
+   "awayTeam": "Georgia",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 2,
+     "formattedSpread": "Georgia -2",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 2,
+     "formattedSpread": "Georgia -2",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 1.5,
+     "formattedSpread": "Georgia -1.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400944888,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-02T21:30:00.000Z",
+   "homeTeamId": 166,
+   "homeTeam": "New Mexico State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 22,
+   "awayTeamId": 6,
+   "awayTeam": "South Alabama",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -12,
+     "formattedSpread": "New Mexico State -12",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -11,
+     "formattedSpread": "New Mexico State -11",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -11.5,
+     "formattedSpread": "New Mexico State -11.5",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400944885,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-03T00:30:00.000Z",
+   "homeTeamId": 2032,
+   "homeTeam": "Arkansas State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 25,
+   "awayTeamId": 2653,
+   "awayTeam": "Troy",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 32,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 1,
+     "formattedSpread": "Troy -1",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 1,
+     "formattedSpread": "Troy -1",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -1,
+     "formattedSpread": "Arkansas State -1",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955154,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-03T00:45:00.000Z",
+   "homeTeamId": 68,
+   "homeTeam": "Boise State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 278,
+   "awayTeam": "Fresno State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -10,
+     "formattedSpread": "Boise State -10",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -9.5,
+     "formattedSpread": "Boise State -9.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -9.5,
+     "formattedSpread": "Boise State -9.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955155,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-03T01:00:00.000Z",
+   "homeTeamId": 228,
+   "homeTeam": "Clemson",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 38,
+   "awayTeamId": 2390,
+   "awayTeam": "Miami",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -12.5,
+     "formattedSpread": "Clemson -12.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -12.5,
+     "formattedSpread": "Clemson -12.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -12.5,
+     "formattedSpread": "Clemson -12.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 400955156,
+   "season": 2017,
+   "seasonType": "regular",
+   "week": 14,
+   "startDate": "2017-12-03T01:00:00.000Z",
+   "homeTeamId": 275,
+   "homeTeam": "Wisconsin",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 194,
+   "awayTeam": "Ohio State",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 3.5,
+     "formattedSpread": "Ohio State -3.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 3.5,
+     "formattedSpread": "Ohio State -3.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3.5,
+     "formattedSpread": "Ohio State -3.5",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2829 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2019,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T17:34:13Z",
+  "week_end": "2019-10-07T02:30:00Z",
+  "records": 48,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401121948,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-03T23:30:00.000Z",
+   "homeTeamId": 6,
+   "homeTeam": "South Alabama",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 290,
+   "awayTeam": "Georgia Southern",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 10,
+     "formattedSpread": "Georgia Southern -10",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 10,
+     "formattedSpread": "Georgia Southern -10",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 9.5,
+     "formattedSpread": "Georgia Southern -9.5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 10,
+     "formattedSpread": "Georgia Southern -10",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117874,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-04T00:00:00.000Z",
+   "homeTeamId": 151,
+   "homeTeam": "East Carolina",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 218,
+   "awayTeam": "Temple",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 12.5,
+     "formattedSpread": "Temple -12.5",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 11.5,
+     "formattedSpread": "Temple -11.5",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 12,
+     "formattedSpread": "Temple -12",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 11,
+     "formattedSpread": "Temple -11",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117875,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T00:00:00.000Z",
+   "homeTeamId": 2132,
+   "homeTeam": "Cincinnati",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 2116,
+   "awayTeam": "UCF",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 3.5,
+     "formattedSpread": "UCF -3.5",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 3.5,
+     "formattedSpread": "UCF -3.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3.5,
+     "formattedSpread": "UCF -3.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 3.5,
+     "formattedSpread": "UCF -3.5",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117519,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T02:00:00.000Z",
+   "homeTeamId": 23,
+   "homeTeam": "San José State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 32,
+   "awayTeamId": 167,
+   "awayTeam": "New Mexico",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -6.5,
+     "formattedSpread": "San José State -6.5",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -6.5,
+     "formattedSpread": "San José State -6.5",
+     "spreadOpen": null,
+     "overUnder": 69,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "San José State -7",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -7,
+     "formattedSpread": "San José State -7",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401110813,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 99,
+   "homeTeam": "LSU",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 328,
+   "awayTeam": "Utah State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -27,
+     "formattedSpread": "LSU -27",
+     "spreadOpen": null,
+     "overUnder": 72.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -27.5,
+     "formattedSpread": "LSU -27.5",
+     "spreadOpen": null,
+     "overUnder": 73.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -27.5,
+     "formattedSpread": "LSU -27.5",
+     "spreadOpen": null,
+     "overUnder": 73.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -27,
+     "formattedSpread": "LSU -27",
+     "spreadOpen": null,
+     "overUnder": 74,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112101,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 2305,
+   "homeTeam": "Kansas",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 201,
+   "awayTeam": "Oklahoma",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 32,
+     "formattedSpread": "Oklahoma -32",
+     "spreadOpen": null,
+     "overUnder": 67,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 32.5,
+     "formattedSpread": "Oklahoma -32.5",
+     "spreadOpen": null,
+     "overUnder": 67,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 32.5,
+     "formattedSpread": "Oklahoma -32.5",
+     "spreadOpen": null,
+     "overUnder": 67.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 32,
+     "formattedSpread": "Oklahoma -32",
+     "spreadOpen": null,
+     "overUnder": 67.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112126,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 2641,
+   "homeTeam": "Texas Tech",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 45,
+   "awayTeamId": 197,
+   "awayTeam": "Oklahoma State",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 9,
+     "formattedSpread": "Oklahoma State -9",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 9.5,
+     "formattedSpread": "Oklahoma State -9.5",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 9.5,
+     "formattedSpread": "Oklahoma State -9.5",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 9.5,
+     "formattedSpread": "Oklahoma State -9.5",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112194,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 130,
+   "homeTeam": "Michigan",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 2294,
+   "awayTeam": "Iowa",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -4,
+     "formattedSpread": "Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -4,
+     "formattedSpread": "Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -4,
+     "formattedSpread": "Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -4.5,
+     "formattedSpread": "Michigan -4.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112205,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 164,
+   "homeTeam": "Rutgers",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 7,
+   "awayTeamId": 120,
+   "awayTeam": "Maryland",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 48,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 14,
+     "formattedSpread": "Maryland -14",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 14,
+     "formattedSpread": "Maryland -14",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112260,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 213,
+   "homeTeam": "Penn State",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 2509,
+   "awayTeam": "Purdue",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -28.5,
+     "formattedSpread": "Penn State -28.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -28.5,
+     "formattedSpread": "Penn State -28.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -28.5,
+     "formattedSpread": "Penn State -28.5",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -29,
+     "formattedSpread": "Penn State -29",
+     "spreadOpen": null,
+     "overUnder": 55.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112269,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 275,
+   "homeTeam": "Wisconsin",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 48,
+   "awayTeamId": 2309,
+   "awayTeam": "Kent State",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -35,
+     "formattedSpread": "Wisconsin -35",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -35,
+     "formattedSpread": "Wisconsin -35",
+     "spreadOpen": null,
+     "overUnder": 58.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -35,
+     "formattedSpread": "Wisconsin -35",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -34.5,
+     "formattedSpread": "Wisconsin -34.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114328,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 349,
+   "homeTeam": "Army",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 33,
+   "awayTeamId": 2655,
+   "awayTeam": "Tulane",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "Tulane -2.5",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 2,
+     "formattedSpread": "Tulane -2",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 2,
+     "formattedSpread": "Tulane -2",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 2,
+     "formattedSpread": "Tulane -2",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117876,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:00:00.000Z",
+   "homeTeamId": 41,
+   "homeTeam": "UConn",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 22,
+   "awayTeamId": 58,
+   "awayTeam": "South Florida",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 48,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 10.5,
+     "formattedSpread": "South Florida -10.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 10.5,
+     "formattedSpread": "South Florida -10.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 11,
+     "formattedSpread": "South Florida -11",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 11,
+     "formattedSpread": "South Florida -11",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112473,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T16:30:00.000Z",
+   "homeTeamId": 97,
+   "homeTeam": "Louisville",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 41,
+   "awayTeamId": 103,
+   "awayTeam": "Boston College",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 39,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -3.5,
+     "formattedSpread": "Louisville -3.5",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -4,
+     "formattedSpread": "Louisville -4",
+     "spreadOpen": null,
+     "overUnder": 60,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -4,
+     "formattedSpread": "Louisville -4",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -4,
+     "formattedSpread": "Louisville -4",
+     "spreadOpen": null,
+     "overUnder": 61,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112088,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T18:00:00.000Z",
+   "homeTeamId": 66,
+   "homeTeam": "Iowa State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 49,
+   "awayTeamId": 2628,
+   "awayTeam": "TCU",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -3,
+     "formattedSpread": "Iowa State -3",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -3,
+     "formattedSpread": "Iowa State -3",
+     "spreadOpen": null,
+     "overUnder": 45.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3,
+     "formattedSpread": "Iowa State -3",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -3,
+     "formattedSpread": "Iowa State -3",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401119273,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:00:00.000Z",
+   "homeTeamId": 2117,
+   "homeTeam": "Central Michigan",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 2199,
+   "awayTeam": "Eastern Michigan",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 4,
+     "formattedSpread": "Eastern Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 4,
+     "formattedSpread": "Eastern Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4,
+     "formattedSpread": "Eastern Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 54,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 4,
+     "formattedSpread": "Eastern Michigan -4",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401110812,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 57,
+   "homeTeam": "Florida",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 2,
+   "awayTeam": "Auburn",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "Auburn -2.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 3,
+     "formattedSpread": "Auburn -3",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 2.5,
+     "formattedSpread": "Auburn -2.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 2.5,
+     "formattedSpread": "Auburn -2.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112077,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2306,
+   "homeTeam": "Kansas State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 12,
+   "awayTeamId": 239,
+   "awayTeam": "Baylor",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 1,
+     "formattedSpread": "Baylor -1",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -1.5,
+     "formattedSpread": "Kansas State -1.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": null,
+     "formattedSpread": "Baylor -NaN",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": null,
+     "formattedSpread": "Baylor -NaN",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112137,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 277,
+   "homeTeam": "West Virginia",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 251,
+   "awayTeam": "Texas",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 10.5,
+     "formattedSpread": "Texas -10.5",
+     "spreadOpen": null,
+     "overUnder": 62,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 10.5,
+     "formattedSpread": "Texas -10.5",
+     "spreadOpen": null,
+     "overUnder": 62,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 10.5,
+     "formattedSpread": "Texas -10.5",
+     "spreadOpen": null,
+     "overUnder": 62,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 10.5,
+     "formattedSpread": "Texas -10.5",
+     "spreadOpen": null,
+     "overUnder": 62,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112149,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 135,
+   "homeTeam": "Minnesota",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 40,
+   "awayTeamId": 356,
+   "awayTeam": "Illinois",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -14,
+     "formattedSpread": "Minnesota -14",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112476,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2390,
+   "homeTeam": "Miami",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 259,
+   "awayTeam": "Virginia Tech",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -14,
+     "formattedSpread": "Miami -14",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -14,
+     "formattedSpread": "Miami -14",
+     "spreadOpen": null,
+     "overUnder": 45.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -14,
+     "formattedSpread": "Miami -14",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -14,
+     "formattedSpread": "Miami -14",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114275,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2393,
+   "homeTeam": "Middle Tennessee",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 276,
+   "awayTeam": "Marshall",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 5,
+     "formattedSpread": "Marshall -5",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 4,
+     "formattedSpread": "Marshall -4",
+     "spreadOpen": null,
+     "overUnder": 53.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4.5,
+     "formattedSpread": "Marshall -4.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 4,
+     "formattedSpread": "Marshall -4",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114337,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 87,
+   "homeTeam": "Notre Dame",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 52,
+   "awayTeamId": 189,
+   "awayTeam": "Bowling Green",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -45.5,
+     "formattedSpread": "Notre Dame -45.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -45.5,
+     "formattedSpread": "Notre Dame -45.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -45.5,
+     "formattedSpread": "Notre Dame -45.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -45,
+     "formattedSpread": "Notre Dame -45",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117516,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2426,
+   "homeTeam": "Navy",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 2005,
+   "awayTeam": "Air Force",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 25,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Air Force -3",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 3,
+     "formattedSpread": "Air Force -3",
+     "spreadOpen": null,
+     "overUnder": 46,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Air Force -3",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 3,
+     "formattedSpread": "Air Force -3",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401119272,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2459,
+   "homeTeam": "Northern Illinois",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 2050,
+   "awayTeam": "Ball State",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -4,
+     "formattedSpread": "Northern Illinois -4",
+     "spreadOpen": null,
+     "overUnder": 55,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -3.5,
+     "formattedSpread": "Northern Illinois -3.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "Northern Illinois -3.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -3.5,
+     "formattedSpread": "Northern Illinois -3.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401119274,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2084,
+   "homeTeam": "Buffalo",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 195,
+   "awayTeam": "Ohio",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 3,
+     "formattedSpread": "Ohio -3",
+     "spreadOpen": null,
+     "overUnder": 53,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 3,
+     "formattedSpread": "Ohio -3",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3.5,
+     "formattedSpread": "Ohio -3.5",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 3,
+     "formattedSpread": "Ohio -3",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401119275,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2649,
+   "homeTeam": "Toledo",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2711,
+   "awayTeam": "Western Michigan",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -1.5,
+     "formattedSpread": "Toledo -1.5",
+     "spreadOpen": null,
+     "overUnder": 74,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -1.5,
+     "formattedSpread": "Toledo -1.5",
+     "spreadOpen": null,
+     "overUnder": 73.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -1.5,
+     "formattedSpread": "Toledo -1.5",
+     "spreadOpen": null,
+     "overUnder": 73.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -1.5,
+     "formattedSpread": "Toledo -1.5",
+     "spreadOpen": null,
+     "overUnder": 73.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401121949,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:30:00.000Z",
+   "homeTeamId": 2247,
+   "homeTeam": "Georgia State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 52,
+   "awayTeamId": 2032,
+   "awayTeam": "Arkansas State",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 6.5,
+     "formattedSpread": "Arkansas State -6.5",
+     "spreadOpen": null,
+     "overUnder": 69,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 6.5,
+     "formattedSpread": "Arkansas State -6.5",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 6.5,
+     "formattedSpread": "Arkansas State -6.5",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 6.5,
+     "formattedSpread": "Arkansas State -6.5",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117877,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T19:45:00.000Z",
+   "homeTeamId": 2433,
+   "homeTeam": "UL Monroe",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 33,
+   "awayTeamId": 235,
+   "awayTeam": "Memphis",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 16,
+     "formattedSpread": "Memphis -16",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 14.5,
+     "formattedSpread": "Memphis -14.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 15.5,
+     "formattedSpread": "Memphis -15.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 15.5,
+     "formattedSpread": "Memphis -15.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401110815,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T20:00:00.000Z",
+   "homeTeamId": 142,
+   "homeTeam": "Missouri",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 42,
+   "awayTeamId": 2653,
+   "awayTeam": "Troy",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -25.5,
+     "formattedSpread": "Missouri -25.5",
+     "spreadOpen": null,
+     "overUnder": 65,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -25,
+     "formattedSpread": "Missouri -25",
+     "spreadOpen": null,
+     "overUnder": 65.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -24.5,
+     "formattedSpread": "Missouri -24.5",
+     "spreadOpen": null,
+     "overUnder": 65.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -24.5,
+     "formattedSpread": "Missouri -24.5",
+     "spreadOpen": null,
+     "overUnder": 65,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112242,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T20:00:00.000Z",
+   "homeTeamId": 158,
+   "homeTeam": "Nebraska",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 77,
+   "awayTeam": "Northwestern",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -7.5,
+     "formattedSpread": "Nebraska -7.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -7.5,
+     "formattedSpread": "Nebraska -7.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7.5,
+     "formattedSpread": "Nebraska -7.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -7.5,
+     "formattedSpread": "Nebraska -7.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112475,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T20:00:00.000Z",
+   "homeTeamId": 59,
+   "homeTeam": "Georgia Tech",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 22,
+   "awayTeamId": 153,
+   "awayTeam": "North Carolina",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 9.5,
+     "formattedSpread": "North Carolina -9.5",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 10,
+     "formattedSpread": "North Carolina -10",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 10,
+     "formattedSpread": "North Carolina -10",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 10,
+     "formattedSpread": "North Carolina -10",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114167,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T20:30:00.000Z",
+   "homeTeamId": 38,
+   "homeTeam": "Colorado",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 12,
+   "awayTeam": "Arizona",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -2.5,
+     "formattedSpread": "Colorado -2.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -2.5,
+     "formattedSpread": "Colorado -2.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -2.5,
+     "formattedSpread": "Colorado -2.5",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -2,
+     "formattedSpread": "Colorado -2",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114276,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T22:00:00.000Z",
+   "homeTeamId": 295,
+   "homeTeam": "Old Dominion",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 3,
+   "awayTeamId": 98,
+   "awayTeam": "Western Kentucky",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 2.5,
+     "formattedSpread": "Western Kentucky -2.5",
+     "spreadOpen": null,
+     "overUnder": 42,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 2.5,
+     "formattedSpread": "Western Kentucky -2.5",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 3,
+     "formattedSpread": "Western Kentucky -3",
+     "spreadOpen": null,
+     "overUnder": 42.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 2.5,
+     "formattedSpread": "Western Kentucky -2.5",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401110816,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:00:00.000Z",
+   "homeTeamId": 2633,
+   "homeTeam": "Tennessee",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 14,
+   "awayTeamId": 61,
+   "awayTeam": "Georgia",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 43,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 24,
+     "formattedSpread": "Georgia -24",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 24.5,
+     "formattedSpread": "Georgia -24.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 24.5,
+     "formattedSpread": "Georgia -24.5",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 24.5,
+     "formattedSpread": "Georgia -24.5",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114274,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:00:00.000Z",
+   "homeTeamId": 2229,
+   "homeTeam": "Florida International",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 44,
+   "awayTeamId": 113,
+   "awayTeam": "Massachusetts",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -28,
+     "formattedSpread": "Florida International -28",
+     "spreadOpen": null,
+     "overUnder": 70.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -27.5,
+     "formattedSpread": "Florida International -27.5",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -28,
+     "formattedSpread": "Florida International -28",
+     "spreadOpen": null,
+     "overUnder": 69.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -27.5,
+     "formattedSpread": "Florida International -27.5",
+     "spreadOpen": null,
+     "overUnder": 70,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114277,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:00:00.000Z",
+   "homeTeamId": 5,
+   "homeTeam": "UAB",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 242,
+   "awayTeam": "Rice",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -10,
+     "formattedSpread": "UAB -10",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -10,
+     "formattedSpread": "UAB -10",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -10,
+     "formattedSpread": "UAB -10",
+     "spreadOpen": null,
+     "overUnder": 43.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -9.5,
+     "formattedSpread": "UAB -9.5",
+     "spreadOpen": null,
+     "overUnder": 43,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401110814,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:30:00.000Z",
+   "homeTeamId": 145,
+   "homeTeam": "Ole Miss",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 238,
+   "awayTeam": "Vanderbilt",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -6.5,
+     "formattedSpread": "Ole Miss -6.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -7,
+     "formattedSpread": "Ole Miss -7",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "Ole Miss -7",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -7,
+     "formattedSpread": "Ole Miss -7",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112216,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:30:00.000Z",
+   "homeTeamId": 194,
+   "homeTeam": "Ohio State",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 127,
+   "awayTeam": "Michigan State",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -19,
+     "formattedSpread": "Ohio State -19",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -19.5,
+     "formattedSpread": "Ohio State -19.5",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -20,
+     "formattedSpread": "Ohio State -20",
+     "spreadOpen": null,
+     "overUnder": 50.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -20,
+     "formattedSpread": "Ohio State -20",
+     "spreadOpen": null,
+     "overUnder": 51,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117878,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-05T23:30:00.000Z",
+   "homeTeamId": 2567,
+   "homeTeam": "SMU",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 43,
+   "awayTeamId": 202,
+   "awayTeam": "Tulsa",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 37,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -12,
+     "formattedSpread": "SMU -12",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -12,
+     "formattedSpread": "SMU -12",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -12,
+     "formattedSpread": "SMU -12",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -12,
+     "formattedSpread": "SMU -12",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401112474,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T00:00:00.000Z",
+   "homeTeamId": 150,
+   "homeTeam": "Duke",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 221,
+   "awayTeam": "Pittsburgh",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 33,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -3.5,
+     "formattedSpread": "Duke -3.5",
+     "spreadOpen": null,
+     "overUnder": 48.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -3.5,
+     "formattedSpread": "Duke -3.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -3.5,
+     "formattedSpread": "Duke -3.5",
+     "spreadOpen": null,
+     "overUnder": 47.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -3.5,
+     "formattedSpread": "Duke -3.5",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114177,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T00:00:00.000Z",
+   "homeTeamId": 2483,
+   "homeTeam": "Oregon",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 25,
+   "awayTeam": "California",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -21.5,
+     "formattedSpread": "Oregon -21.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -21.5,
+     "formattedSpread": "Oregon -21.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -21.5,
+     "formattedSpread": "Oregon -21.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -21.5,
+     "formattedSpread": "Oregon -21.5",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114278,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T00:00:00.000Z",
+   "homeTeamId": 2638,
+   "homeTeam": "UTEP",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 16,
+   "awayTeamId": 2636,
+   "awayTeam": "UTSA",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -1.5,
+     "formattedSpread": "UTEP -1.5",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -2,
+     "formattedSpread": "UTEP -2",
+     "spreadOpen": null,
+     "overUnder": 45,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -1.5,
+     "formattedSpread": "UTEP -1.5",
+     "spreadOpen": null,
+     "overUnder": 46.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -1.5,
+     "formattedSpread": "UTEP -1.5",
+     "spreadOpen": null,
+     "overUnder": 47,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114342,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T00:00:00.000Z",
+   "homeTeamId": 166,
+   "homeTeam": "New Mexico State",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 2335,
+   "awayTeam": "Liberty",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 4.5,
+     "formattedSpread": "Liberty -4.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 4.5,
+     "formattedSpread": "Liberty -4.5",
+     "spreadOpen": null,
+     "overUnder": 62.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 4,
+     "formattedSpread": "Liberty -4",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 4,
+     "formattedSpread": "Liberty -4",
+     "spreadOpen": null,
+     "overUnder": 63,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114203,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T01:00:00.000Z",
+   "homeTeamId": 26,
+   "homeTeam": "UCLA",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 204,
+   "awayTeam": "Oregon State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 48,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -4.5,
+     "formattedSpread": "UCLA -4.5",
+     "spreadOpen": null,
+     "overUnder": 63.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -4.5,
+     "formattedSpread": "UCLA -4.5",
+     "spreadOpen": null,
+     "overUnder": 64.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -4.5,
+     "formattedSpread": "UCLA -4.5",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -4.5,
+     "formattedSpread": "UCLA -4.5",
+     "spreadOpen": null,
+     "overUnder": 64,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117518,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T02:00:00.000Z",
+   "homeTeamId": 36,
+   "homeTeam": "Colorado State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 21,
+   "awayTeam": "San Diego State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 7.5,
+     "formattedSpread": "San Diego State -7.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 7.5,
+     "formattedSpread": "San Diego State -7.5",
+     "spreadOpen": null,
+     "overUnder": 49,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 6.5,
+     "formattedSpread": "San Diego State -6.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 6.5,
+     "formattedSpread": "San Diego State -6.5",
+     "spreadOpen": null,
+     "overUnder": 48,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401114209,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T02:30:00.000Z",
+   "homeTeamId": 24,
+   "homeTeam": "Stanford",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 23,
+   "awayTeamId": 264,
+   "awayTeam": "Washington",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 13.5,
+     "formattedSpread": "Washington -13.5",
+     "spreadOpen": null,
+     "overUnder": 52,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 14,
+     "formattedSpread": "Washington -14",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 12.5,
+     "formattedSpread": "Washington -12.5",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 13,
+     "formattedSpread": "Washington -13",
+     "spreadOpen": null,
+     "overUnder": 51.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401117517,
+   "season": 2019,
+   "seasonType": "regular",
+   "week": 6,
+   "startDate": "2019-10-06T02:30:00.000Z",
+   "homeTeamId": 2439,
+   "homeTeam": "UNLV",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 68,
+   "awayTeam": "Boise State",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": 24,
+     "formattedSpread": "Boise State -24",
+     "spreadOpen": null,
+     "overUnder": 57,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": 23.5,
+     "formattedSpread": "Boise State -23.5",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": 24,
+     "formattedSpread": "Boise State -24",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": 24.5,
+     "formattedSpread": "Boise State -24.5",
+     "spreadOpen": null,
+     "overUnder": 58,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

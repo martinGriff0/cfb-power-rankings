@@ -1,0 +1,76 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2018,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T17:34:13Z",
+  "week_end": "2018-12-09T20:00:00Z",
+  "records": 1,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401013376,
+   "season": 2018,
+   "seasonType": "regular",
+   "week": 15,
+   "startDate": "2018-12-08T20:00:00.000Z",
+   "homeTeamId": 349,
+   "homeTeam": "Army",
+   "homeConference": "FBS Independents",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 2426,
+   "awayTeam": "Navy",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "teamrankings",
+     "spread": -7,
+     "formattedSpread": "Army -7",
+     "spreadOpen": null,
+     "overUnder": 38.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "numberfire",
+     "spread": -7.5,
+     "formattedSpread": "Army -7.5",
+     "spreadOpen": null,
+     "overUnder": 37.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "consensus",
+     "spread": -7,
+     "formattedSpread": "Army -7",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "Caesars",
+     "spread": -7.5,
+     "formattedSpread": "Army -7.5",
+     "spreadOpen": null,
+     "overUnder": 39,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "meta": {
+  "endpoint": "/games",
+  "params": {
+   "year": 2016,
+   "seasonType": "both",
+   "classification": "fbs"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T17:34:13Z",
+  "week_end": "2016-12-11T20:00:00Z",
+  "records": 1,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 400868921,
+   "season": 2016,
+   "week": 15,
+   "seasonType": "regular",
+   "startDate": "2016-12-10T20:00:00.000Z",
+   "startTimeTBD": false,
+   "completed": true,
+   "neutralSite": true,
+   "conferenceGame": false,
+   "attendance": 71600,
+   "venueId": 3814,
+   "venue": "M&T Bank Stadium",
+   "homeId": 349,
+   "homeTeam": "Army",
+   "homeClassification": "fbs",
+   "homeConference": "FBS Independents",
+   "homePoints": 21,
+   "homeLineScores": [
+    7,
+    7,
+    0,
+    7
+   ],
+   "homePostgameWinProbability": 0.7245573997497559,
+   "homePregameElo": 1330,
+   "homePostgameElo": 1362,
+   "awayId": 2426,
+   "awayTeam": "Navy",
+   "awayClassification": "fbs",
+   "awayConference": "American Athletic",
+   "awayPoints": 17,
+   "awayLineScores": [
+    0,
+    0,
+    10,
+    7
+   ],
+   "awayPostgameWinProbability": 0.27544260025024414,
+   "awayPregameElo": 1733,
+   "awayPostgameElo": 1701,
+   "excitementIndex": 4.31608192254933,
+   "highlights": "https://www.youtube.com/watch?v=n2WOCl5qpVk",
+   "notes": null,
+   "playoff": null
+  }
+ ]
+}
