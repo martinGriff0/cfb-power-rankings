@@ -178,13 +178,20 @@ In order:
 
    | Tuning seasons 2021–24 | Priors off (r032) | Talent weight 15 (r039) |
    |---|---|---|
-   | MAE, all games | 13.16 | 12.81 (−0.35 ± 0.07, likely real) |
+   | MAE, all games | 13.16 | 12.81 (−0.35; 95% interval −0.51 to −0.20, team-clustered) |
    | MAE by season, 2021 / 22 / 23 / 24 | 13.41 / 13.01 / 13.12 / 13.10 | 13.11 / 12.51 / 12.80 / 12.81 |
    | MAE, weeks 1–6 | 13.61 | 12.82 |
    | ATS | 49.2% | 48.4% (within noise) |
 
-   Returning production added nothing on top of talent, whether measured by `usage` or `percentPPA`,
-   so its weight stays at 0. Next: a one-time check on the 2025 holdout, then turning it on.
+   Returning production (`usage` or `percentPPA`) gained at most 0.005 overall and made at least one
+   season worse every time, so its weight stays at 0.
+
+   **Astra review (2026-12-08): accepted as is, with follow-ups.** The cached 2025 talent numbers
+   differ from 247's Aug 26 release (Georgia and Alabama were revised; the first game was Aug 23),
+   and week 1 carries half the gain. So the holdout check waits until the talent inputs are shown to
+   be known before kickoff. Next: test lagged talent (each season uses the previous season's
+   composite, which is pre-kickoff by construction), fix the issues found, and fix the holdout pass
+   rule before spending any looks.
 2. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
    fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
    so with equal prior weights on offense and defense the overall rating and ranking don't change.
