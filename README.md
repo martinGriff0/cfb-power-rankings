@@ -167,6 +167,31 @@ v1 ships as is, and none of these require changing its design.
   unreliable.
 - **Watch the drift.** If 2022+ keeps pulling away from 2021, 2021 may need the same "older era" flag.
 
+**The evidence:** Power vs. Group of 5 head-to-head games, from the repo cache.
+- **Games:** completed FBS-vs-FBS games between a Power team and a G5 team.
+- **Power:** SEC, Big Ten, Big 12, ACC, Pac-12 and Notre Dame. The Pac-12 counts as G5 from 2024.
+- **Adjusted margin:** Power points minus G5 points, with 2.5 points of home field taken out. The ±
+  is one standard error.
+
+| Season | Games | Power win % | Adjusted margin |
+|---|---:|---:|---:|
+| 2016 | 108 | 78.7% | +15.1 ± 1.9 |
+| 2017 | 112 | 83.0% | +18.2 ± 1.9 |
+| 2018 | 112 | 81.2% | +16.6 ± 1.8 |
+| 2019 | 115 | 75.7% | +16.8 ± 2.0 |
+| 2020 | 19 | 68.4% | +6.4 ± 5.3 (COVID: half schedules) |
+| 2021 | 106 | 74.5% | +15.0 ± 1.9 |
+| 2022 | 106 | 83.0% | +17.2 ± 1.9 |
+| 2023 | 110 | 85.5% | +18.2 ± 1.9 |
+| 2024 | 112 | 83.9% | +20.0 ± 1.9 |
+| 2025 | 112 | 84.8% | +19.8 ± 1.8 |
+
+2016–19 average about +16.7 and 2023–25 about +19.3. That gap of about 2.6 points is about 1.8
+standard errors: suggestive, not proven. 2021 still looks like the older seasons, so the widening shows
+from about 2022–23, after the 2021 rule change. Caveats: head-to-head margins depend on which G5 teams
+get scheduled, and the 2.5-point home adjustment is a fixed assumption. 2020 is never graded, but it is
+still replayed, so it carries the ratings into 2021.
+
 In order:
 
 1. **Preseason priors from roster data.** Today a team starts each season at last season's rating
