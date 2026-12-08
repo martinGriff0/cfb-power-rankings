@@ -212,6 +212,19 @@ In order:
    - **Otherwise:** stop. The weights stay at 0, and from 2027 a talent snapshot is saved before each
      season's first kickoff, so same-season talent can be tested honestly.
 
+   **Result of the lagged test** (runs r049 vs r050, after the pre-registration above): passes all
+   three criteria.
+   - **Overall:** −0.342, which is 97% of the same-season gain; 95% interval −0.500 to −0.183.
+   - **Every season better:** 2021 −0.34, 2022 −0.46, 2023 −0.31, 2024 −0.25.
+   - **Weeks 1–6:** 13.61 → 12.83.
+   - **Same-season talent adds nothing beyond last season's:** +0.010, interval −0.016 to +0.035.
+     So the gain doesn't come from numbers revised after kickoff.
+
+   **Input evidence for the holdout.** The 2025 arm uses the 2024 composite. The cached 2024 values
+   match those published in August 2024, a year before the 2025 opener, for every team checked:
+   Alabama 1,018.28, Georgia 1,006.89, Clemson 924.63, and Ohio State third. The source is news
+   coverage of 247's release covering the top teams only, not 247's own page.
+
    **Holdout pass rule** (fixed before any look): one run of the two frozen arms on 2025
    FBS-vs-FBS games. Turn the prior on only if the upper end of the 95% interval for the paired MAE
    change (mean ± 1.96 × team-clustered standard error) is below zero. Anything else is
