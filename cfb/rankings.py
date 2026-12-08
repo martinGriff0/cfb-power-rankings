@@ -42,6 +42,13 @@ def snapshot_through(timeline: Timeline, week: int, last_regular: int) -> Snapsh
     return snap
 
 
+def _exact(x: float) -> float:
+    """Values are kept effectively exact (6 decimals) so pages sort on the real numbers, not the
+    rounded ones they show; ties are then virtually impossible. Six decimals rather than every
+    digit so last-bit floating-point differences between machines don't rewrite the files."""
+    return round(x, 6)
+
+
 def _rank(values: dict[str, float], rating: dict[str, float]) -> dict[str, int]:
     """1 = highest value. Equal values go to the higher-rated team, then by name (the same tie
     rule the rankings page uses when sorting any column)."""
@@ -70,9 +77,7 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
                 continue
             (wins if won else losses)[team] += 1
             opponents[team].append(opp)
-    # Shown values are stored at the precision the page displays (1 decimal), so two schedules
-    # that look equal are equal, and their SOS rank falls back to the higher-rated team.
-    sos = {t: round(fmean(now.rating(o) for o in opponents[t]), 1) for t in teams if opponents[t]}
+    sos = {t: fmean(now.rating(o) for o in opponents[t]) for t in teams if opponents[t]}
     sos_rank = _rank(sos, rating)
     conference = team_conferences(games)
 
@@ -86,14 +91,14 @@ def build_rankings(season: int, week: int, timeline: Timeline, games: list[Game]
                 "wins": wins[t],
                 "losses": losses[t],
                 "record": f"{wins[t]}-{losses[t]}",
-                "rating": round(rating[t], 2),
-                "srs": round(now.srs.get(t, 0.0), 1),
-                "elo": round(now.elo[t], 1),
-                "elo_points": round(now.elo_points(t), 1),
+                "rating": _exact(rating[t]),
+                "srs": _exact(now.srs.get(t, 0.0)),
+                "elo": _exact(now.elo[t]),
+                "elo_points": _exact(now.elo_points(t)),
                 "prev_rank": prev_rank.get(t),
                 "rank_change": (prev_rank[t] - rank[t]) if t in prev_rank else None,
-                "rating_change": round(rating[t] - prev_rating[t], 2) if t in prev_rating else None,
-                "sos": sos.get(t),
+                "rating_change": _exact(rating[t] - prev_rating[t]) if t in prev_rating else None,
+                "sos": _exact(sos[t]) if t in sos else None,
                 "sos_rank": sos_rank.get(t),
             }
         )

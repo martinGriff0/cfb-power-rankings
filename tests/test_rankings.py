@@ -55,7 +55,7 @@ def test_sos_is_mean_current_rating_of_opponents(season):
         for g in games
         if g.played and display_week(g, last) <= 5 and row["team"] in (g.home, g.away)
     ]
-    assert row["sos"] == pytest.approx(fmean(snap.rating(o) for o in opponents), abs=0.051)  # shown to 1 decimal
+    assert row["sos"] == pytest.approx(fmean(snap.rating(o) for o in opponents), abs=1e-6)
 
 
 def test_equal_values_rank_the_higher_rated_team_first():
@@ -67,7 +67,7 @@ def test_equal_values_rank_the_higher_rated_team_first():
     assert _rank(sos, rating) == {"C": 1, "B": 2, "A": 3, "D": 4}
 
 
-def test_sos_ranks_follow_the_shown_value_then_rating(season):
+def test_sos_ranks_follow_exact_sos_then_rating(season):
     games, timeline = season
     teams = [t for t in build_rankings(2022, 5, timeline, games, "t")["teams"] if t["sos"] is not None]
     by_sos_rank = sorted(teams, key=lambda t: t["sos_rank"])

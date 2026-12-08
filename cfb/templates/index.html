@@ -103,18 +103,17 @@ function change(row) {
 }
 
 // Every column of the table, in display order. Each one is sortable through the same comparator:
-// by its value, missing values last, and ties to the higher-rated team. "Higher-rated" uses the
-// exact rating, which the # column already encodes (it is ranked from the unrounded rating).
-// To add a column (e.g. offense/defense ratings), add an entry here and store its value in the
-// rankings JSON at the precision it is shown with, so numbers that look equal ARE equal and fall
-// back to the Rating tiebreak. `first` is the direction of the first click (desc = biggest first).
+// by its exact value (the JSON keeps values unrounded; the table only rounds for display), missing
+// values last, and genuine ties (Record, Change) to the higher-rated team, i.e. the # order.
+// To add a column (e.g. offense/defense ratings), add an entry here; `first` is the direction of
+// the first click (desc = biggest first).
 const COLUMNS = [
   { key: 'rank', label: '#', num: true, first: 'asc', value: r => r.rank, cell: r => r.rank },
   { key: 'team', label: 'Team', text: true, first: 'asc', value: r => r.team,
     cell: r => [el('span', { class: 'team', text: r.team }), el('span', { class: 'conf', text: r.conference })] },
   { key: 'record', label: 'Record', num: true, first: 'desc', title: 'Sort by winning percentage',
     value: r => (r.wins + r.losses) ? r.wins / (r.wins + r.losses) : null, cell: r => r.record },
-  { key: 'rating', label: 'Rating', num: true, first: 'desc', value: r => -r.rank, // exact rating order (# comes from the unrounded rating)
+  { key: 'rating', label: 'Rating', num: true, first: 'desc', value: r => r.rating,
     cell: r => el('strong', { text: signed(r.rating, 1) }) },
   { key: 'srs', label: 'SRS', num: true, parts: true, muted: true, first: 'desc', value: r => r.srs, cell: r => signed(r.srs, 1) },
   { key: 'elo', label: 'Elo (pts)', num: true, parts: true, muted: true, first: 'desc', value: r => r.elo_points, cell: r => signed(r.elo_points, 1) },
