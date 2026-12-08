@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2025,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-08T16:30:48Z",
+  "week_end": "2025-12-14T22:00:00Z",
+  "records": 5,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401833985,
+   "season": 2025,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2025-12-13T02:00:00.000Z",
+   "homeTeamId": 147,
+   "homeTeam": "Montana State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 44,
+   "awayTeamId": 2617,
+   "awayTeam": "Stephen F. Austin",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -15.5,
+     "formattedSpread": "Montana State -15.5",
+     "spreadOpen": null,
+     "overUnder": 56.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401833986,
+   "season": 2025,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2025-12-13T17:00:00.000Z",
+   "homeTeamId": 2627,
+   "homeTeam": "Tarleton State",
+   "homeConference": "UAC",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 222,
+   "awayTeam": "Villanova",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -14.5,
+     "formattedSpread": "Tarleton State -14.5",
+     "spreadOpen": null,
+     "overUnder": 54.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401762521,
+   "season": 2025,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2025-12-13T20:00:00.000Z",
+   "homeTeamId": 2426,
+   "homeTeam": "Navy",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 349,
+   "awayTeam": "Army",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "Navy -6.0",
+     "spreadOpen": -4.5,
+     "overUnder": 38,
+     "overUnderOpen": 37.5,
+     "homeMoneyline": -200,
+     "awayMoneyline": 170
+    },
+    {
+     "provider": "DraftKings",
+     "spread": -6,
+     "formattedSpread": "Navy -6",
+     "spreadOpen": null,
+     "overUnder": 37.5,
+     "overUnderOpen": null,
+     "homeMoneyline": -250,
+     "awayMoneyline": 205
+    },
+    {
+     "provider": "ESPN Bet",
+     "spread": -3.5,
+     "formattedSpread": "Navy -3.5",
+     "spreadOpen": -3.5,
+     "overUnder": 39.5,
+     "overUnderOpen": 39.5,
+     "homeMoneyline": -145,
+     "awayMoneyline": 125
+    }
+   ]
+  },
+  {
+   "id": 401833987,
+   "season": 2025,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2025-12-13T20:30:00.000Z",
+   "homeTeamId": 149,
+   "homeTeam": "Montana",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 52,
+   "awayTeamId": 233,
+   "awayTeam": "South Dakota",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 22,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -7.5,
+     "formattedSpread": "Montana -7.5",
+     "spreadOpen": null,
+     "overUnder": 59.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401836219,
+   "season": 2025,
+   "seasonType": "regular",
+   "week": 16,
+   "startDate": "2025-12-13T22:00:00.000Z",
+   "homeTeamId": 302,
+   "homeTeam": "UC Davis",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2287,
+   "awayTeam": "Illinois State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -3,
+     "formattedSpread": "UC Davis -3",
+     "spreadOpen": null,
+     "overUnder": 57.5,
+     "overUnderOpen": null,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  }
+ ]
+}
