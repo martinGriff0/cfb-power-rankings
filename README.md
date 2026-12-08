@@ -57,7 +57,8 @@ Every tunable lives in `config.yaml`, with a comment on each:
 - `model.blend.srs` / `model.blend.elo`: blend weights (normalized to sum to 1)
 - `srs.mov_cap`, `srs.hfa`, `srs.fit_hfa`, `srs.prior_games`, `srs.season_regression`
 - `elo.k`, `elo.hfa`, `elo.mov_cap`, `elo.season_regression`, `elo.elo_per_point`
-- `lines.providers`, `backtest.tune_seasons`, `backtest.holdout_seasons`, `report.*` (metric definitions)
+- `lines.providers`, `backtest.oldest_season` (2021), `backtest.tune_seasons`, `backtest.holdout_seasons`,
+  `report.*` (metric definitions)
 
 Try a value without editing the file with `--set key=value`, which is repeatable. Unknown keys are
 rejected, so a typo can't silently do nothing.
@@ -91,6 +92,8 @@ overall and when the model disagrees with the line by 3+, 7+ and 10+ points. The
 numbers appear as a baseline row in every report.
 
 **Avoid fooling yourself.**
+- Never grade a season before 2021 (`backtest.oldest_season`), the first season of the one-time
+  transfer exception. See the Roadmap ground rule.
 - Tune on 2023–2024 (`backtest.tune_seasons`). 2025 is the holdout, evaluated only with
   `--holdout`, reported in its own column, and counted. After 3 looks you get a loud warning.
 - Small differences are noise. ATS% has a standard error of about ±1.3 points at ~1,500 picks.
@@ -137,7 +140,15 @@ tests/               SRS and Elo known answers, no-leak, fetch planning, grading
 
 ## Roadmap
 
-v1 ships as is, and none of these require changing its design. In order:
+v1 ships as is, and none of these require changing its design.
+
+**Ground rule for all testing:** spreads, totals and any new feature are tested only on the 2021
+season or later. 2021 was the first season of the NCAA's one-time transfer exception, so earlier
+seasons were played under different roster rules. `backtest.oldest_season` enforces this, and asking
+to grade an earlier season is an error. Seasons before 2021 are still loaded, but only to warm up the
+ratings going into 2021; they are never graded.
+
+In order:
 
 1. **Offense/defense ratings.** Fit two equations per game: margin and total, which is the same as
    fitting each team's points. The margin half is today's SRS (overall rating = offense + defense),
