@@ -984,7 +984,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401636874,2024,4,regular,2024-09-22,tune,Colorado,Baylor,0,1,Big 12,Big 12,-3.0,-7.43,1.44,2.0,Bovada,closing,7,-10.0,-5.0,Baylor,0,1,-5.0,Baylor,L
 401643711,2024,4,regular,2024-09-22,tune,New Mexico,Fresno State,0,1,Mountain West,Mountain West,-16.81,-17.82,-15.81,-13.5,Bovada,closing,-17,0.19,3.5,Fresno State,1,1,-3.31,Fresno State,W
 401643717,2024,4,regular,2024-09-22,tune,Oregon State,Purdue,0,0,Pac-12,Big Ten,8.76,4.96,12.57,2.5,Bovada,closing,17,-8.24,-14.5,Oregon State,1,1,6.26,Oregon State,W
-401636872,2024,4,regular,2024-09-22,tune,BYU,Kansas State,0,1,Big 12,Big 12,-7.0,-6.45,-7.54,-7.0,Bovada,closing,29,-36.0,-36.0,Kansas State,0,0,0.0,BYU,W
+401636872,2024,4,regular,2024-09-22,tune,BYU,Kansas State,0,1,Big 12,Big 12,-7.0,-6.45,-7.54,-7.0,Bovada,closing,29,-36.0,-36.0,Kansas State,0,0,0.0,,
 401645331,2024,5,regular,2024-09-26,tune,Temple,Army,0,1,American Athletic,American Athletic,-12.93,-14.1,-11.77,-11.0,Bovada,closing,-28,15.07,17.0,Army,1,1,-1.93,Army,W
 401634767,2024,5,regular,2024-09-27,tune,Miami,Virginia Tech,0,1,ACC,ACC,10.19,12.5,7.89,18.0,Bovada,closing,4,6.19,14.0,Miami,1,1,-7.81,Virginia Tech,W
 401628501,2024,5,regular,2024-09-28,tune,Rutgers,Washington,0,1,Big Ten,Big Ten,-4.22,-0.28,-8.16,1.0,Bovada,closing,3,-7.22,-2.0,Washington,0,1,-5.22,Washington,L
@@ -1274,7 +1274,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401644758,2024,10,regular,2024-11-02,tune,Eastern Michigan,Toledo,0,1,Mid-American,Mid-American,-4.86,-5.82,-3.9,-10.0,Bovada,closing,-1,-3.86,-9.0,Toledo,1,1,5.14,Eastern Michigan,W
 401645359,2024,10,regular,2024-11-02,tune,UTSA,Memphis,0,1,American Athletic,American Athletic,-7.74,-8.07,-7.4,-7.0,Bovada,closing,8,-15.74,-15.0,Memphis,0,0,-0.74,Memphis,L
 401628407,2024,10,regular,2024-11-02,tune,Auburn,Vanderbilt,0,1,SEC,SEC,0.96,-0.4,2.32,8.5,Bovada,closing,-10,10.96,18.5,Auburn,0,0,-7.54,Vanderbilt,W
-401643821,2024,10,regular,2024-11-02,tune,App State,Old Dominion,0,1,Sun Belt,Sun Belt,-3.0,-6.35,0.36,-3.0,Bovada,closing,8,-11.0,-11.0,Old Dominion,0,0,0.0,App State,W
+401643821,2024,10,regular,2024-11-02,tune,App State,Old Dominion,0,1,Sun Belt,Sun Belt,-3.0,-6.35,0.36,-3.0,Bovada,closing,8,-11.0,-11.0,Old Dominion,0,0,0.0,,
 401645358,2024,10,regular,2024-11-02,tune,UAB,Tulsa,0,1,American Athletic,American Athletic,2.95,3.77,2.13,2.5,Bovada,closing,38,-35.05,-35.5,UAB,1,1,0.45,UAB,W
 401628408,2024,10,regular,2024-11-02,tune,Georgia,Florida,1,1,SEC,SEC,16.09,9.98,22.2,15.0,Bovada,closing,14,2.09,1.0,Georgia,1,1,1.09,Georgia,L
 401628534,2024,10,regular,2024-11-02,tune,Michigan State,Indiana,0,1,Big Ten,Big Ten,-8.77,-11.13,-6.42,-7.5,Bovada,closing,-37,28.23,29.5,Indiana,1,1,-1.27,Indiana,W
@@ -1291,7 +1291,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401643824,2024,10,regular,2024-11-02,tune,Troy,Coastal Carolina,0,1,Sun Belt,Sun Belt,-1.22,-2.67,0.23,-4.5,Bovada,closing,14,-15.22,-18.5,Coastal Carolina,0,0,3.28,Troy,W
 401645360,2024,10,regular,2024-11-02,tune,Rice,Navy,0,1,American Athletic,American Athletic,-13.92,-14.64,-13.21,-12.5,Bovada,closing,14,-27.92,-26.5,Navy,0,0,-1.42,Navy,L
 401628409,2024,10,regular,2024-11-02,tune,Mississippi State,Massachusetts,0,0,SEC,FBS Independents,10.04,10.75,9.34,19.5,Bovada,closing,25,-14.96,-5.5,Mississippi State,1,1,-9.46,Massachusetts,L
-401643749,2024,10,regular,2024-11-02,tune,Fresno State,Hawai'i,0,1,Mountain West,Mountain West,12.5,7.05,17.96,12.5,Bovada,closing,-1,13.5,13.5,Fresno State,0,0,0.0,Fresno State,L
+401643749,2024,10,regular,2024-11-02,tune,Fresno State,Hawai'i,0,1,Mountain West,Mountain West,12.5,7.05,17.96,12.5,Bovada,closing,-1,13.5,13.5,Fresno State,0,0,0.0,,
 401628411,2024,10,regular,2024-11-02,tune,South Carolina,Texas A&M,0,1,SEC,SEC,-0.59,1.36,-2.55,-3.0,Bovada,closing,24,-24.59,-27.0,Texas A&M,0,0,2.41,South Carolina,W
 401628535,2024,10,regular,2024-11-02,tune,Iowa,Wisconsin,0,1,Big Ten,Big Ten,6.84,6.14,7.54,2.5,Bovada,closing,32,-25.16,-29.5,Iowa,1,1,4.34,Iowa,W
 401628540,2024,10,regular,2024-11-02,tune,Washington,USC,0,1,Big Ten,Big Ten,2.09,-2.56,6.73,-2.0,Bovada,closing,5,-2.91,-7.0,Washington,1,0,4.09,Washington,W
@@ -1504,7 +1504,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401643847,2024,14,regular,2024-11-30,tune,Arkansas State,Old Dominion,0,1,Sun Belt,Sun Belt,0.22,-5.96,6.4,-5.5,Bovada,closing,-8,8.22,2.5,Arkansas State,0,1,5.72,Arkansas State,L
 401628437,2024,14,regular,2024-11-30,tune,Alabama,Auburn,0,1,SEC,SEC,18.51,15.65,21.36,11.0,Bovada,closing,14,4.51,-3.0,Alabama,1,1,7.51,Alabama,W
 401628443,2024,14,regular,2024-11-30,tune,Missouri,Arkansas,0,1,SEC,SEC,9.95,6.62,13.27,3.0,Bovada,closing,7,2.95,-4.0,Missouri,1,1,6.95,Missouri,W
-401628565,2024,14,regular,2024-11-30,tune,Penn State,Maryland,0,1,Big Ten,Big Ten,25.5,21.2,29.79,25.5,Bovada,closing,37,-11.5,-11.5,Penn State,1,1,-0.0,Maryland,L
+401628565,2024,14,regular,2024-11-30,tune,Penn State,Maryland,0,1,Big Ten,Big Ten,25.5,21.2,29.79,25.5,Bovada,closing,37,-11.5,-11.5,Penn State,1,1,0.0,,
 401628567,2024,14,regular,2024-11-30,tune,Michigan State,Rutgers,0,1,Big Ten,Big Ten,0.53,-1.15,2.22,1.5,Bovada,closing,-27,27.53,28.5,Michigan State,0,0,-0.97,Rutgers,W
 401628570,2024,14,regular,2024-11-30,tune,UCLA,Fresno State,0,0,Big Ten,Mountain West,4.1,6.87,1.32,7.5,Bovada,closing,7,-2.9,0.5,UCLA,1,1,-3.4,Fresno State,W
 401628571,2024,14,regular,2024-11-30,tune,USC,Notre Dame,0,0,Big Ten,FBS Independents,-8.79,-7.32,-10.26,-7.0,Bovada,closing,-14,5.21,7.0,Notre Dame,1,1,-1.79,Notre Dame,W

@@ -1,7 +1,7 @@
 {
  "run_id": "r002",
- "timestamp": "2026-12-08T14:16:52Z",
- "git_commit": "eff44ab",
+ "timestamp": "2026-12-08T14:37:17Z",
+ "git_commit": "20ffebe",
  "note": "tuning: SRS margin cap",
  "sweep": "srs.mov_cap=21",
  "tune_seasons": [
@@ -12,7 +12,7 @@
  "holdout_evaluated": false,
  "line_source": "Bovada closing 1590",
  "games": 1590,
- "seconds": 1.39,
+ "seconds": 1.28,
  "config": {
   "seasons": {
    "first": 2019

@@ -187,7 +187,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401531423,2023,4,regular,2023-09-23,tune,South Florida,Rice,0,1,American Athletic,American Athletic,-2.35,-2.93,-1.77,-2.5,Bovada,closing,13,-15.35,-15.5,Rice,0,0,0.15,South Florida,W
 401520257,2023,4,regular,2023-09-23,tune,Jacksonville State,Eastern Michigan,0,0,Conference USA,Mid-American,0.99,9.22,-7.23,6.5,Bovada,closing,21,-20.01,-14.5,Jacksonville State,1,1,-5.51,Eastern Michigan,L
 401531876,2023,4,regular,2023-09-23,tune,South Alabama,Central Michigan,0,0,Sun Belt,Mid-American,14.11,16.45,11.77,16.0,Bovada,closing,-4,18.11,20.0,South Alabama,0,0,-1.89,Central Michigan,W
-401520275,2023,4,regular,2023-09-23,tune,Florida International,Liberty,0,1,Conference USA,Conference USA,-10.0,-12.03,-7.97,-10.0,Bovada,closing,-32,22.0,22.0,Liberty,1,1,0.0,Florida International,L
+401520275,2023,4,regular,2023-09-23,tune,Florida International,Liberty,0,1,Conference USA,Conference USA,-10.0,-12.03,-7.97,-10.0,Bovada,closing,-32,22.0,22.0,Liberty,1,1,0.0,,
 401525508,2023,4,regular,2023-09-23,tune,Wake Forest,Georgia Tech,0,1,ACC,ACC,10.78,7.89,13.67,3.5,Bovada,closing,-14,24.78,17.5,Wake Forest,0,0,7.28,Wake Forest,L
 401520251,2023,4,regular,2023-09-23,tune,Florida,Charlotte,0,0,SEC,American Athletic,19.28,23.96,14.59,27.5,Bovada,closing,15,4.28,12.5,Florida,1,1,-8.22,Charlotte,W
 401520254,2023,4,regular,2023-09-23,tune,Houston,Sam Houston,0,0,Big 12,Conference USA,13.17,10.64,15.71,11.5,Bovada,closing,31,-17.83,-19.5,Houston,1,1,1.67,Houston,W
@@ -502,7 +502,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401525441,2023,10,regular,2023-11-04,tune,Clemson,Notre Dame,0,0,ACC,FBS Independents,-6.71,-8.09,-5.33,-3.0,Bovada,closing,8,-14.71,-11.0,Notre Dame,0,0,-3.71,Notre Dame,L
 401525884,2023,10,regular,2023-11-04,tune,Texas,Kansas State,0,1,Big 12,Big 12,3.89,3.31,4.47,3.5,Bovada,closing,3,0.89,0.5,Texas,1,1,0.39,Texas,L
 401524049,2023,10,regular,2023-11-04,tune,Utah,Arizona State,0,1,Pac-12,Pac-12,16.53,16.01,17.05,10.5,Bovada,closing,52,-35.47,-41.5,Utah,1,1,6.03,Utah,W
-401525542,2023,10,regular,2023-11-04,tune,Virginia,Georgia Tech,0,1,ACC,ACC,-0.0,-0.79,0.78,1.0,Bovada,closing,-28,28.0,29.0,Georgia Tech,1,0,-1.0,Georgia Tech,W
+401525542,2023,10,regular,2023-11-04,tune,Virginia,Georgia Tech,0,1,ACC,ACC,-0.0,-0.79,0.78,1.0,Bovada,closing,-28,28.0,29.0,Virginia,0,0,-1.0,Georgia Tech,W
 401531392,2023,10,regular,2023-11-04,tune,Temple,Navy,0,1,American Athletic,American Athletic,-8.41,-11.17,-5.66,-7.0,Bovada,closing,14,-22.41,-21.0,Navy,0,0,-1.41,Navy,L
 401520361,2023,10,regular,2023-11-04,tune,Air Force,Army,1,0,Mountain West,FBS Independents,16.94,15.73,18.14,18.0,Bovada,closing,-20,36.94,38.0,Air Force,0,0,-1.06,Army,W
 401531383,2023,10,regular,2023-11-04,tune,UAB,Florida Atlantic,0,1,American Athletic,American Athletic,0.47,0.4,0.53,-1.0,Bovada,closing,3,-2.53,-4.0,UAB,1,0,1.47,UAB,W

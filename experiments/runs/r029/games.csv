@@ -128,7 +128,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401531348,2023,3,regular,2023-09-16,tune,Southern Miss,Tulane,0,0,Sun Belt,American Athletic,-2.53,-0.53,-5.54,-7.5,Bovada,closing,-18,15.47,10.5,Tulane,1,1,4.97,Southern Miss,L
 401520233,2023,3,regular,2023-09-16,tune,Michigan State,Washington,0,0,Big Ten,Pac-12,-8.14,-9.32,-6.36,-15.0,Bovada,closing,-34,25.86,19.0,Washington,1,1,6.86,Michigan State,L
 401531403,2023,3,regular,2023-09-16,tune,Charlotte,Georgia State,0,0,American Athletic,Sun Belt,-2.94,1.61,-9.78,-6.0,Bovada,closing,-16,13.06,10.0,Georgia State,1,1,3.06,Charlotte,L
-401520224,2023,3,regular,2023-09-16,tune,Florida,Tennessee,0,1,SEC,SEC,-5.0,-1.49,-10.27,-5.0,Bovada,closing,13,-18.0,-18.0,Tennessee,0,0,-0.0,Tennessee,L
+401520224,2023,3,regular,2023-09-16,tune,Florida,Tennessee,0,1,SEC,SEC,-5.0,-1.49,-10.27,-5.0,Bovada,closing,13,-18.0,-18.0,Tennessee,0,0,0.0,,
 401520229,2023,3,regular,2023-09-16,tune,Louisiana Tech,North Texas,0,0,Conference USA,American Athletic,7.83,11.02,3.03,4.5,Bovada,closing,-3,10.83,7.5,Louisiana Tech,0,0,3.33,Louisiana Tech,L
 401520237,2023,3,regular,2023-09-16,tune,Nebraska,Northern Illinois,0,0,Big Ten,Mid-American,12.09,13.0,10.73,11.5,Bovada,closing,24,-11.91,-12.5,Nebraska,1,1,0.59,Nebraska,W
 401520247,2023,3,regular,2023-09-16,tune,UNLV,Vanderbilt,0,0,Mountain West,SEC,3.28,4.6,1.29,-4.5,Bovada,closing,3,0.28,-7.5,UNLV,1,0,7.78,UNLV,W
@@ -184,7 +184,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401532405,2023,4,regular,2023-09-23,tune,Bowling Green,Ohio,0,1,Mid-American,Mid-American,-1.5,2.94,-8.16,-13.0,Bovada,closing,-31,29.5,18.0,Ohio,1,1,11.5,Bowling Green,L
 401520269,2023,4,regular,2023-09-23,tune,Tennessee,UTSA,0,0,SEC,American Athletic,8.53,8.23,8.98,24.5,Bovada,closing,31,-22.47,-6.5,Tennessee,1,1,-15.97,UTSA,L
 401525846,2023,4,regular,2023-09-23,tune,Iowa State,Oklahoma State,0,1,Big 12,Big 12,7.36,11.07,1.78,3.5,Bovada,closing,7,0.36,-3.5,Iowa State,1,1,3.86,Iowa State,W
-401531423,2023,4,regular,2023-09-23,tune,South Florida,Rice,0,1,American Athletic,American Athletic,-2.5,-2.29,-2.81,-2.5,Bovada,closing,13,-15.5,-15.5,Rice,0,0,-0.0,Rice,L
+401531423,2023,4,regular,2023-09-23,tune,South Florida,Rice,0,1,American Athletic,American Athletic,-2.5,-2.29,-2.81,-2.5,Bovada,closing,13,-15.5,-15.5,Rice,0,0,0.0,,
 401520257,2023,4,regular,2023-09-23,tune,Jacksonville State,Eastern Michigan,0,0,Conference USA,Mid-American,0.37,6.81,-9.29,6.5,Bovada,closing,21,-20.63,-14.5,Jacksonville State,1,1,-6.13,Eastern Michigan,L
 401531876,2023,4,regular,2023-09-23,tune,South Alabama,Central Michigan,0,0,Sun Belt,Mid-American,17.68,18.2,16.9,16.0,Bovada,closing,-4,21.68,20.0,South Alabama,0,0,1.68,South Alabama,L
 401520275,2023,4,regular,2023-09-23,tune,Florida International,Liberty,0,1,Conference USA,Conference USA,-13.09,-14.74,-10.62,-10.0,Bovada,closing,-32,18.91,22.0,Liberty,1,1,-3.09,Liberty,W
@@ -264,7 +264,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401520291,2023,5,regular,2023-09-30,tune,Tennessee,South Carolina,0,1,SEC,SEC,9.54,8.04,11.79,13.0,Bovada,closing,21,-11.46,-8.0,Tennessee,1,1,-3.46,South Carolina,L
 401525438,2023,5,regular,2023-09-30,tune,Duke,Notre Dame,0,0,ACC,FBS Independents,1.25,2.67,-0.89,-5.5,Bovada,closing,-7,8.25,1.5,Duke,0,1,6.75,Duke,L
 401531404,2023,5,regular,2023-09-30,tune,SMU,Charlotte,0,1,American Athletic,American Athletic,16.15,13.88,19.55,23.5,Bovada,closing,18,-1.85,5.5,SMU,1,1,-7.35,Charlotte,W
-401525516,2023,5,regular,2023-10-01,tune,Virginia Tech,Pittsburgh,0,1,ACC,ACC,-2.5,-0.79,-5.06,-2.5,Bovada,closing,17,-19.5,-19.5,Pittsburgh,0,0,-0.0,Pittsburgh,L
+401525516,2023,5,regular,2023-10-01,tune,Virginia Tech,Pittsburgh,0,1,ACC,ACC,-2.5,-0.79,-5.06,-2.5,Bovada,closing,17,-19.5,-19.5,Pittsburgh,0,0,0.0,,
 401525853,2023,5,regular,2023-10-01,tune,TCU,West Virginia,0,1,Big 12,Big 12,12.02,9.83,15.3,11.0,Bovada,closing,-3,15.02,14.0,TCU,0,0,1.02,TCU,L
 401531882,2023,5,regular,2023-10-01,tune,UL Monroe,App State,0,1,Sun Belt,Sun Belt,-6.43,-7.71,-4.51,-13.5,Bovada,closing,-1,-5.43,-12.5,App State,1,1,7.07,UL Monroe,W
 401532589,2023,5,regular,2023-10-01,tune,Air Force,San Diego State,0,1,Mountain West,Mountain West,17.77,16.36,19.88,11.0,Bovada,closing,39,-21.23,-28.0,Air Force,1,1,6.77,Air Force,W
@@ -1194,7 +1194,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401645349,2024,8,regular,2024-10-19,tune,Memphis,North Texas,0,1,American Athletic,American Athletic,9.04,7.24,11.74,10.5,Bovada,closing,8,1.04,2.5,Memphis,1,1,-1.46,North Texas,W
 401628393,2024,8,regular,2024-10-19,tune,Florida,Kentucky,0,1,SEC,SEC,-0.69,-0.93,-0.33,-2.5,Bovada,closing,28,-28.69,-30.5,Kentucky,0,0,1.81,Florida,W
 401635590,2024,8,regular,2024-10-20,tune,Stanford,SMU,0,1,ACC,ACC,-17.74,-15.65,-20.89,-16.5,Bovada,closing,-30,12.26,13.5,SMU,1,1,-1.24,SMU,W
-401643734,2024,8,regular,2024-10-20,tune,Air Force,Colorado State,0,1,Mountain West,Mountain West,-6.0,-9.15,-1.27,-6.0,Bovada,closing,-8,2.0,2.0,Colorado State,1,1,-0.0,Colorado State,W
+401643734,2024,8,regular,2024-10-20,tune,Air Force,Colorado State,0,1,Mountain West,Mountain West,-6.0,-9.15,-1.27,-6.0,Bovada,closing,-8,2.0,2.0,Colorado State,1,1,0.0,,
 401643739,2024,8,regular,2024-10-20,tune,Oregon State,UNLV,0,0,Pac-12,Mountain West,-2.09,-5.03,2.31,-6.5,Bovada,closing,-8,5.91,1.5,UNLV,1,1,4.41,Oregon State,L
 401636903,2024,8,regular,2024-10-20,tune,Utah,TCU,0,1,Big 12,Big 12,5.51,3.84,8.01,3.0,Bovada,closing,-6,11.51,9.0,Utah,0,0,2.51,Utah,L
 401640984,2024,9,regular,2024-10-22,tune,Florida International,Sam Houston,1,1,Conference USA,Conference USA,-10.72,-8.17,-14.54,-5.0,Bovada,closing,-3,-7.72,-2.0,Sam Houston,1,1,-5.72,Sam Houston,L

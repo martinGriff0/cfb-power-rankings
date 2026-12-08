@@ -169,7 +169,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401531338,2023,4,regular,2023-09-23,tune,Northern Illinois,Tulsa,0,0,Mid-American,American Athletic,-4.09,-2.71,-5.46,4.0,Bovada,closing,-8,3.91,12.0,Tulsa,1,0,-8.09,Tulsa,W
 401532406,2023,4,regular,2023-09-23,tune,Toledo,Western Michigan,0,1,Mid-American,Mid-American,13.75,13.51,13.99,21.5,Bovada,closing,18,-4.25,3.5,Toledo,1,1,-7.75,Western Michigan,W
 401531871,2023,4,regular,2023-09-23,tune,Ball State,Georgia Southern,0,0,Mid-American,Sun Belt,-0.84,-1.63,-0.06,-6.0,Bovada,closing,-37,36.16,31.0,Georgia Southern,1,1,5.16,Ball State,L
-401520250,2023,4,regular,2023-09-23,tune,Alabama,Ole Miss,0,1,SEC,SEC,7.0,3.48,10.53,7.0,Bovada,closing,14,-7.0,-7.0,Alabama,1,1,0.0,Alabama,W
+401520250,2023,4,regular,2023-09-23,tune,Alabama,Ole Miss,0,1,SEC,SEC,7.0,3.48,10.53,7.0,Bovada,closing,14,-7.0,-7.0,Alabama,1,1,0.0,,
 401520255,2023,4,regular,2023-09-23,tune,Illinois,Florida Atlantic,0,0,Big Ten,American Athletic,10.44,10.1,10.78,16.5,Bovada,closing,6,4.44,10.5,Illinois,1,1,-6.06,Florida Atlantic,W
 401520261,2023,4,regular,2023-09-23,tune,Michigan State,Maryland,0,1,Big Ten,Big Ten,-2.26,-2.33,-2.19,-7.5,Bovada,closing,-22,19.74,14.5,Maryland,1,1,5.24,Michigan State,L
 401520263,2023,4,regular,2023-09-23,tune,Nebraska,Louisiana Tech,0,0,Big Ten,Conference USA,9.91,9.2,10.61,21.0,Bovada,closing,14,-4.09,7.0,Nebraska,1,1,-11.09,Louisiana Tech,W

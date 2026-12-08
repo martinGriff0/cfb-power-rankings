@@ -1,7 +1,7 @@
 {
  "run_id": "r030",
- "timestamp": "2026-12-08T14:23:19Z",
- "git_commit": "eff44ab",
+ "timestamp": "2026-12-08T14:37:58Z",
+ "git_commit": "20ffebe",
  "note": "tuning: blend (SRS weight; Elo weight 0.5)",
  "sweep": "model.blend.srs=1.0",
  "tune_seasons": [
@@ -12,7 +12,7 @@
  "holdout_evaluated": false,
  "line_source": "Bovada closing 1590",
  "games": 1590,
- "seconds": 1.34,
+ "seconds": 1.28,
  "config": {
   "seasons": {
    "first": 2019

@@ -363,7 +363,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401525525,2023,7,regular,2023-10-14,tune,Pittsburgh,Louisville,0,1,ACC,ACC,-9.32,-8.0,-10.64,-7.0,Bovada,closing,17,-26.32,-24.0,Louisville,0,0,-2.32,Louisville,L
 401520319,2023,7,regular,2023-10-14,tune,LSU,Auburn,0,1,SEC,SEC,10.17,7.85,12.5,11.0,Bovada,closing,30,-19.83,-19.0,LSU,1,1,-0.83,Auburn,L
 401524030,2023,7,regular,2023-10-14,tune,Washington State,Arizona,0,1,Pac-12,Pac-12,10.63,9.74,11.52,8.0,Bovada,closing,-38,48.63,46.0,Washington State,0,0,2.63,Washington State,L
-401525866,2023,7,regular,2023-10-14,tune,Texas Tech,Kansas State,0,1,Big 12,Big 12,1.0,1.16,0.84,1.0,Bovada,closing,-17,18.0,18.0,Texas Tech,0,0,-0.0,Kansas State,W
+401525866,2023,7,regular,2023-10-14,tune,Texas Tech,Kansas State,0,1,Big 12,Big 12,1.0,1.16,0.84,1.0,Bovada,closing,-17,18.0,18.0,Texas Tech,0,0,0.0,,
 401531889,2023,7,regular,2023-10-14,tune,Georgia State,Marshall,0,1,Sun Belt,Sun Belt,0.74,1.8,-0.33,1.5,Bovada,closing,17,-16.26,-15.5,Georgia State,1,1,-0.76,Marshall,L
 401531891,2023,7,regular,2023-10-14,tune,Texas State,UL Monroe,0,1,Sun Belt,Sun Belt,11.31,11.93,10.68,19.0,Bovada,closing,1,10.31,18.0,Texas State,1,1,-7.69,UL Monroe,W
 401532598,2023,7,regular,2023-10-14,tune,Air Force,Wyoming,0,1,Mountain West,Mountain West,12.44,12.78,12.1,13.0,Bovada,closing,7,5.44,6.0,Air Force,1,1,-0.56,Wyoming,W
@@ -1201,7 +1201,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401641011,2024,9,regular,2024-10-23,tune,Louisiana Tech,UTEP,0,1,Conference USA,Conference USA,6.87,7.44,6.29,6.5,Bovada,closing,4,2.87,2.5,Louisiana Tech,1,1,0.37,Louisiana Tech,L
 401640993,2024,9,regular,2024-10-23,tune,Kennesaw State,Liberty,0,1,Conference USA,Conference USA,-22.54,-17.75,-27.32,-27.0,Bovada,closing,3,-25.54,-30.0,Liberty,0,0,4.46,Kennesaw State,W
 401641003,2024,9,regular,2024-10-23,tune,Jacksonville State,Middle Tennessee,0,1,Conference USA,Conference USA,13.82,13.9,13.74,20.5,Bovada,closing,22,-8.18,-1.5,Jacksonville State,1,1,-6.68,Middle Tennessee,L
-401643815,2024,9,regular,2024-10-24,tune,Old Dominion,Georgia Southern,0,1,Sun Belt,Sun Belt,-1.0,-1.15,-0.85,-1.0,Bovada,closing,28,-29.0,-29.0,Georgia Southern,0,0,-0.0,Georgia Southern,L
+401643815,2024,9,regular,2024-10-24,tune,Old Dominion,Georgia Southern,0,1,Sun Belt,Sun Belt,-1.0,-1.15,-0.85,-1.0,Bovada,closing,28,-29.0,-29.0,Georgia Southern,0,0,0.0,,
 401634770,2024,9,regular,2024-10-24,tune,Pittsburgh,Syracuse,0,1,ACC,ACC,4.09,3.76,4.42,5.0,Bovada,closing,28,-23.91,-23.0,Pittsburgh,1,1,-0.91,Syracuse,L
 401634771,2024,9,regular,2024-10-25,tune,Boston College,Louisville,0,1,ACC,ACC,-3.4,-5.38,-1.43,-7.0,Bovada,closing,-4,0.6,-3.0,Louisville,1,1,3.6,Boston College,W
 401643740,2024,9,regular,2024-10-26,tune,UNLV,Boise State,0,1,Mountain West,Mountain West,-0.13,-1.56,1.3,-4.0,Bovada,closing,-5,4.87,1.0,Boise State,1,1,3.87,UNLV,L

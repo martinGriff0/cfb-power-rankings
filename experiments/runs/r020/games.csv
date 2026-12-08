@@ -786,7 +786,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401551773,2023,1,postseason,2023-12-30,tune,Florida State,Georgia,1,0,ACC,SEC,-3.94,-2.98,-4.91,-23.5,Bovada,closing,-60,56.06,36.5,Georgia,1,1,19.56,Florida State,L
 401554566,2023,1,postseason,2023-12-30,tune,Wyoming,Toledo,1,0,Mountain West,Mid-American,-6.1,-4.54,-7.66,4.5,Bovada,closing,1,-7.1,3.5,Toledo,0,1,-10.6,Toledo,W
 401551778,2023,1,postseason,2024-01-01,tune,LSU,Wisconsin,1,0,SEC,Big Ten,9.32,7.84,10.81,9.5,Bovada,closing,4,5.32,5.5,LSU,1,1,-0.18,Wisconsin,W
-401551780,2023,1,postseason,2024-01-01,tune,Tennessee,Iowa,1,0,SEC,Big Ten,-0.0,3.22,-3.23,4.5,Bovada,closing,35,-35.0,-30.5,Iowa,0,1,-4.5,Iowa,L
+401551780,2023,1,postseason,2024-01-01,tune,Tennessee,Iowa,1,0,SEC,Big Ten,-0.0,3.22,-3.23,4.5,Bovada,closing,35,-35.0,-30.5,Tennessee,1,1,-4.5,Iowa,L
 401551782,2023,1,postseason,2024-01-01,tune,Oregon,Liberty,1,0,Pac-12,Conference USA,5.82,6.88,4.76,18.5,Bovada,closing,39,-33.18,-20.5,Oregon,1,1,-12.68,Liberty,L
 401551786,2023,1,postseason,2024-01-01,tune,Michigan,Alabama,1,0,Big Ten,SEC,4.61,5.98,3.23,2.0,Bovada,closing,7,-2.39,-5.0,Michigan,1,1,2.61,Michigan,W
 401551788,2023,1,postseason,2024-01-02,tune,Washington,Texas,1,0,Pac-12,Big 12,-2.34,-4.57,-0.1,-3.0,Bovada,closing,6,-8.34,-9.0,Texas,0,0,0.66,Washington,W
@@ -1144,7 +1144,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401641038,2024,8,regular,2024-10-16,tune,Sam Houston,Western Kentucky,0,1,Conference USA,Conference USA,-1.86,-1.78,-1.94,1.0,Bovada,closing,-17,15.14,18.0,Western Kentucky,1,0,-2.86,Western Kentucky,W
 401640983,2024,8,regular,2024-10-17,tune,UTEP,Florida International,0,1,Conference USA,Conference USA,-2.41,-3.22,-1.59,-7.0,Bovada,closing,9,-11.41,-16.0,Florida International,0,0,4.59,UTEP,W
 401643810,2024,8,regular,2024-10-17,tune,Marshall,Georgia State,0,1,Sun Belt,Sun Belt,9.46,8.6,10.32,9.5,Bovada,closing,15,-5.54,-5.5,Marshall,1,1,-0.04,Georgia State,L
-401634768,2024,8,regular,2024-10-17,tune,Virginia Tech,Boston College,0,1,ACC,ACC,8.0,7.66,8.33,8.0,Bovada,closing,21,-13.0,-13.0,Virginia Tech,1,1,-0.0,Boston College,L
+401634768,2024,8,regular,2024-10-17,tune,Virginia Tech,Boston College,0,1,ACC,ACC,8.0,7.66,8.33,8.0,Bovada,closing,21,-13.0,-13.0,Virginia Tech,1,1,0.0,,
 401634769,2024,8,regular,2024-10-18,tune,Duke,Florida State,0,1,ACC,ACC,7.67,6.33,9.01,3.0,Bovada,closing,7,0.67,-4.0,Duke,1,1,4.67,Duke,W
 401628523,2024,8,regular,2024-10-19,tune,Purdue,Oregon,0,1,Big Ten,Big Ten,-20.34,-15.62,-25.06,-29.5,Bovada,closing,-35,14.66,5.5,Oregon,1,1,9.16,Purdue,L
 401636898,2024,8,regular,2024-10-19,tune,BYU,Oklahoma State,0,1,Big 12,Big 12,11.51,10.04,12.97,8.5,Bovada,closing,3,8.51,5.5,BYU,1,1,3.01,BYU,L

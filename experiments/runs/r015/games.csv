@@ -52,7 +52,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401520182,2023,1,regular,2023-09-03,tune,Florida State,LSU,1,0,ACC,SEC,0.68,0.62,0.74,-1.5,Bovada,closing,21,-20.32,-22.5,Florida State,1,0,2.18,Florida State,W
 401525468,2023,1,regular,2023-09-05,tune,Duke,Clemson,0,1,ACC,ACC,-1.14,-2.26,-0.02,-12.5,Bovada,closing,21,-22.14,-33.5,Clemson,0,0,11.36,Duke,W
 401520195,2023,2,regular,2023-09-08,tune,Kansas,Illinois,0,0,Big 12,Big Ten,0.85,2.54,-0.85,4.0,Bovada,closing,11,-10.15,-7.0,Kansas,1,1,-3.15,Illinois,L
-401520216,2023,2,regular,2023-09-09,tune,Wake Forest,Vanderbilt,0,0,ACC,SEC,9.5,9.2,9.8,9.5,Bovada,closing,16,-6.5,-6.5,Wake Forest,1,1,0.0,Wake Forest,W
+401520216,2023,2,regular,2023-09-09,tune,Wake Forest,Vanderbilt,0,0,ACC,SEC,9.5,9.2,9.8,9.5,Bovada,closing,16,-6.5,-6.5,Wake Forest,1,1,0.0,,
 401520188,2023,2,regular,2023-09-09,tune,Colorado,Nebraska,0,0,Pac-12,Big Ten,-1.01,-0.32,-1.69,3.0,Bovada,closing,22,-23.01,-19.0,Nebraska,0,1,-4.01,Nebraska,L
 401520191,2023,2,regular,2023-09-09,tune,Georgia,Ball State,0,0,SEC,Mid-American,33.44,23.76,43.12,42.0,Bovada,closing,42,-8.56,0.0,Georgia,1,1,-8.56,Ball State,P
 401520215,2023,2,regular,2023-09-09,tune,Virginia Tech,Purdue,0,0,ACC,Big Ten,-0.23,2.81,-3.26,1.5,Bovada,closing,-7,6.77,8.5,Purdue,1,0,-1.73,Purdue,W
@@ -662,7 +662,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401531917,2023,12,regular,2023-11-18,tune,Georgia Southern,Old Dominion,0,1,Sun Belt,Sun Belt,7.75,6.36,9.14,5.5,Bovada,closing,-3,10.75,8.5,Georgia Southern,0,0,2.25,Georgia Southern,L
 401524061,2023,12,regular,2023-11-18,tune,Stanford,California,0,1,Pac-12,Pac-12,-3.75,-2.86,-4.65,-7.0,Bovada,closing,-12,8.25,5.0,California,1,1,3.25,Stanford,L
 401525896,2023,12,regular,2023-11-19,tune,Kansas,Kansas State,0,1,Big 12,Big 12,-6.48,-7.68,-5.28,-7.0,Bovada,closing,-4,-2.48,-3.0,Kansas State,1,1,0.52,Kansas,W
-401532619,2023,12,regular,2023-11-19,tune,Utah State,Boise State,0,1,Mountain West,Mountain West,-5.0,-2.96,-7.05,-5.0,Bovada,closing,-35,30.0,30.0,Boise State,1,1,-0.0,Boise State,W
+401532619,2023,12,regular,2023-11-19,tune,Utah State,Boise State,0,1,Mountain West,Mountain West,-5.0,-2.96,-7.05,-5.0,Bovada,closing,-35,30.0,30.0,Boise State,1,1,0.0,,
 401520402,2023,12,regular,2023-11-19,tune,Arkansas,Florida International,0,0,SEC,Conference USA,21.23,18.48,23.99,26.5,Bovada,closing,24,-2.77,2.5,Arkansas,1,1,-5.27,Florida International,W
 401520413,2023,12,regular,2023-11-19,tune,Missouri,Florida,0,1,SEC,SEC,17.45,10.59,24.31,12.5,Bovada,closing,2,15.45,10.5,Missouri,1,1,4.95,Missouri,L
 401520418,2023,12,regular,2023-11-19,tune,South Carolina,Kentucky,0,1,SEC,SEC,0.29,0.66,-0.09,2.5,Bovada,closing,3,-2.71,-0.5,South Carolina,1,1,-2.21,Kentucky,L

@@ -55,7 +55,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401520216,2023,2,regular,2023-09-09,tune,Wake Forest,Vanderbilt,0,0,ACC,SEC,9.8,9.2,10.4,9.5,Bovada,closing,16,-6.2,-6.5,Wake Forest,1,1,0.3,Wake Forest,W
 401520188,2023,2,regular,2023-09-09,tune,Colorado,Nebraska,0,0,Pac-12,Big Ten,-0.89,-0.32,-1.46,3.0,Bovada,closing,22,-22.89,-19.0,Nebraska,0,1,-3.89,Nebraska,L
 401520191,2023,2,regular,2023-09-09,tune,Georgia,Ball State,0,0,SEC,Mid-American,31.05,23.76,38.34,42.0,Bovada,closing,42,-10.95,0.0,Georgia,1,1,-10.95,Ball State,P
-401520215,2023,2,regular,2023-09-09,tune,Virginia Tech,Purdue,0,0,ACC,Big Ten,-0.0,2.81,-2.81,1.5,Bovada,closing,-7,7.0,8.5,Purdue,1,0,-1.5,Purdue,W
+401520215,2023,2,regular,2023-09-09,tune,Virginia Tech,Purdue,0,0,ACC,Big Ten,-0.0,2.81,-2.81,1.5,Bovada,closing,-7,7.0,8.5,Virginia Tech,0,0,-1.5,Purdue,W
 401523999,2023,2,regular,2023-09-09,tune,Baylor,Utah,0,0,Big 12,Pac-12,-9.22,-6.24,-12.21,-7.0,Bovada,closing,-7,-2.22,0.0,Utah,1,1,-2.22,Utah,P
 401525436,2023,2,regular,2023-09-09,tune,NC State,Notre Dame,0,0,ACC,FBS Independents,-3.39,-1.09,-5.69,-7.0,Bovada,closing,-21,17.61,14.0,Notre Dame,1,1,3.61,NC State,L
 401525498,2023,2,regular,2023-09-09,tune,Virginia,James Madison,0,0,ACC,Sun Belt,-7.95,-5.33,-10.57,-6.0,Bovada,closing,-1,-6.95,-5.0,James Madison,1,1,-1.95,James Madison,L
@@ -1273,7 +1273,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401644757,2024,10,regular,2024-11-02,tune,Akron,Buffalo,0,1,Mid-American,Mid-American,-3.49,-1.83,-5.16,-1.0,Bovada,closing,-11,7.51,10.0,Buffalo,1,1,-2.49,Buffalo,W
 401644758,2024,10,regular,2024-11-02,tune,Eastern Michigan,Toledo,0,1,Mid-American,Mid-American,-4.94,-5.1,-4.78,-10.0,Bovada,closing,-1,-3.94,-9.0,Toledo,1,1,5.06,Eastern Michigan,W
 401645359,2024,10,regular,2024-11-02,tune,UTSA,Memphis,0,1,American Athletic,American Athletic,-9.43,-5.78,-13.08,-7.0,Bovada,closing,8,-17.43,-15.0,Memphis,0,0,-2.43,Memphis,L
-401628407,2024,10,regular,2024-11-02,tune,Auburn,Vanderbilt,0,1,SEC,SEC,-0.0,2.01,-2.02,8.5,Bovada,closing,-10,10.0,18.5,Vanderbilt,1,0,-8.5,Vanderbilt,W
+401628407,2024,10,regular,2024-11-02,tune,Auburn,Vanderbilt,0,1,SEC,SEC,-0.0,2.01,-2.02,8.5,Bovada,closing,-10,10.0,18.5,Auburn,0,0,-8.5,Vanderbilt,W
 401643821,2024,10,regular,2024-11-02,tune,App State,Old Dominion,0,1,Sun Belt,Sun Belt,-4.89,-2.83,-6.95,-3.0,Bovada,closing,8,-12.89,-11.0,Old Dominion,0,0,-1.89,Old Dominion,L
 401645358,2024,10,regular,2024-11-02,tune,UAB,Tulsa,0,1,American Athletic,American Athletic,1.88,2.9,0.87,2.5,Bovada,closing,38,-36.12,-35.5,UAB,1,1,-0.62,Tulsa,L
 401628408,2024,10,regular,2024-11-02,tune,Georgia,Florida,1,1,SEC,SEC,18.73,10.45,27.0,15.0,Bovada,closing,14,4.73,1.0,Georgia,1,1,3.73,Georgia,L

@@ -35,7 +35,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401523996,2023,1,regular,2023-09-02,tune,USC,Nevada,0,0,Pac-12,Mountain West,21.75,19.41,24.1,38.0,Bovada,closing,52,-30.25,-14.0,USC,1,1,-16.25,Nevada,L
 401520173,2023,1,regular,2023-09-02,tune,Texas A&M,New Mexico,0,0,SEC,Mountain West,18.28,15.32,21.23,38.0,Bovada,closing,42,-23.72,-4.0,Texas A&M,1,1,-19.72,New Mexico,L
 401520175,2023,1,regular,2023-09-02,tune,UL Monroe,Army,0,0,Sun Belt,FBS Independents,-4.27,-3.25,-5.29,-8.5,Bovada,closing,4,-8.27,-12.5,Army,0,0,4.23,UL Monroe,W
-401523990,2023,1,regular,2023-09-02,tune,Colorado State,Washington State,0,0,Mountain West,Pac-12,-8.5,-9.27,-7.73,-8.5,Bovada,closing,-26,17.5,17.5,Washington State,1,1,0.0,Colorado State,L
+401523990,2023,1,regular,2023-09-02,tune,Colorado State,Washington State,0,0,Mountain West,Pac-12,-8.5,-9.27,-7.73,-8.5,Bovada,closing,-26,17.5,17.5,Washington State,1,1,0.0,,
 401525817,2023,1,regular,2023-09-02,tune,Baylor,Texas State,0,0,Big 12,Sun Belt,14.61,13.21,16.02,27.0,Bovada,closing,-11,25.61,38.0,Baylor,0,0,-12.39,Texas State,W
 401525819,2023,1,regular,2023-09-02,tune,Houston,UTSA,0,0,Big 12,American Athletic,0.99,1.51,0.47,-2.5,Bovada,closing,3,-2.01,-5.5,Houston,1,0,3.49,Houston,W
 401520149,2023,1,regular,2023-09-02,tune,Alabama,Middle Tennessee,0,0,SEC,Conference USA,20.67,18.67,22.68,39.5,Bovada,closing,49,-28.33,-9.5,Alabama,1,1,-18.83,Middle Tennessee,L
@@ -1060,7 +1060,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401628503,2024,6,regular,2024-10-05,tune,Northwestern,Indiana,1,1,Big Ten,Big Ten,-7.87,-12.92,-2.82,-12.5,Bovada,closing,-17,9.13,4.5,Indiana,1,1,4.63,Northwestern,L
 401628504,2024,6,regular,2024-10-05,tune,Ohio State,Iowa,0,1,Big Ten,Big Ten,12.22,12.86,11.58,17.0,Bovada,closing,28,-15.78,-11.0,Ohio State,1,1,-4.78,Iowa,L
 401629033,2024,6,regular,2024-10-05,tune,UConn,Temple,0,0,FBS Independents,American Athletic,16.86,18.69,15.03,17.5,Bovada,closing,9,7.86,8.5,UConn,1,1,-0.64,Temple,W
-401635573,2024,6,regular,2024-10-05,tune,Stanford,Virginia Tech,0,1,ACC,ACC,-8.5,-8.33,-8.66,-8.5,Bovada,closing,-24,15.5,15.5,Virginia Tech,1,1,0.0,Stanford,L
+401635573,2024,6,regular,2024-10-05,tune,Stanford,Virginia Tech,0,1,ACC,ACC,-8.5,-8.33,-8.66,-8.5,Bovada,closing,-24,15.5,15.5,Virginia Tech,1,1,0.0,,
 401643799,2024,6,regular,2024-10-05,tune,Marshall,App State,0,1,Sun Belt,Sun Belt,4.34,7.28,1.4,3.0,Bovada,closing,15,-10.66,-12.0,Marshall,1,1,1.34,Marshall,W
 401644684,2024,6,regular,2024-10-05,tune,Toledo,Miami (OH),0,1,Mid-American,Mid-American,13.49,15.59,11.39,4.5,Bovada,closing,10,3.49,-5.5,Toledo,1,1,8.99,Toledo,W
 401644740,2024,6,regular,2024-10-05,tune,Akron,Bowling Green,0,1,Mid-American,Mid-American,-10.85,-12.69,-9.0,-16.5,Bovada,closing,-7,-3.85,-9.5,Bowling Green,1,1,5.65,Akron,W

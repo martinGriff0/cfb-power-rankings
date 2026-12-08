@@ -589,7 +589,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401531912,2023,11,regular,2023-11-11,tune,Coastal Carolina,Texas State,0,1,Sun Belt,Sun Belt,6.77,4.34,9.19,-3.0,Bovada,closing,8,-1.23,-11.0,Coastal Carolina,1,0,9.77,Coastal Carolina,W
 401520380,2023,11,regular,2023-11-11,tune,Arkansas,Auburn,0,1,SEC,SEC,2.77,2.31,3.24,2.0,Bovada,closing,-38,40.77,40.0,Arkansas,0,0,0.77,Arkansas,L
 401524051,2023,11,regular,2023-11-11,tune,California,Washington State,0,1,Pac-12,Pac-12,2.2,-0.85,5.25,2.0,Bovada,closing,3,-0.8,-1.0,California,1,1,0.2,California,W
-401531416,2023,11,regular,2023-11-11,tune,Florida Atlantic,East Carolina,0,1,American Athletic,American Athletic,7.5,6.07,8.92,7.5,Bovada,closing,-15,22.5,22.5,Florida Atlantic,0,0,-0.0,East Carolina,W
+401531416,2023,11,regular,2023-11-11,tune,Florida Atlantic,East Carolina,0,1,American Athletic,American Athletic,7.5,6.07,8.92,7.5,Bovada,closing,-15,22.5,22.5,Florida Atlantic,0,0,0.0,,
 401531916,2023,11,regular,2023-11-11,tune,South Alabama,Arkansas State,0,1,Sun Belt,Sun Belt,8.74,8.29,9.2,15.0,Bovada,closing,7,1.74,8.0,South Alabama,1,1,-6.26,Arkansas State,W
 401524054,2023,11,regular,2023-11-11,tune,Oregon State,Stanford,0,1,Pac-12,Pac-12,26.42,19.8,33.04,21.5,Bovada,closing,45,-18.58,-23.5,Oregon State,1,1,4.92,Oregon State,W
 401520382,2023,11,regular,2023-11-12,tune,Georgia,Ole Miss,0,1,SEC,SEC,13.26,5.08,21.45,11.0,Bovada,closing,35,-21.74,-24.0,Georgia,1,1,2.26,Georgia,W
@@ -665,7 +665,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401532619,2023,12,regular,2023-11-19,tune,Utah State,Boise State,0,1,Mountain West,Mountain West,-4.35,-2.9,-5.81,-5.0,Bovada,closing,-35,30.65,30.0,Boise State,1,1,0.65,Utah State,L
 401520402,2023,12,regular,2023-11-19,tune,Arkansas,Florida International,0,0,SEC,Conference USA,21.61,19.34,23.87,26.5,Bovada,closing,24,-2.39,2.5,Arkansas,1,1,-4.89,Florida International,W
 401520413,2023,12,regular,2023-11-19,tune,Missouri,Florida,0,1,SEC,SEC,14.77,12.34,17.2,12.5,Bovada,closing,2,12.77,10.5,Missouri,1,1,2.27,Missouri,L
-401520418,2023,12,regular,2023-11-19,tune,South Carolina,Kentucky,0,1,SEC,SEC,-0.0,0.76,-0.76,2.5,Bovada,closing,3,-3.0,-0.5,Kentucky,0,1,-2.5,Kentucky,L
+401520418,2023,12,regular,2023-11-19,tune,South Carolina,Kentucky,0,1,SEC,SEC,-0.0,0.76,-0.76,2.5,Bovada,closing,3,-3.0,-0.5,South Carolina,1,1,-2.5,Kentucky,L
 401520422,2023,12,regular,2023-11-19,tune,Wisconsin,Nebraska,0,1,Big Ten,Big Ten,4.12,4.31,3.94,7.0,Bovada,closing,7,-2.88,0.0,Wisconsin,1,1,-2.88,Nebraska,P
 401524060,2023,12,regular,2023-11-19,tune,Oregon State,Washington,0,1,Pac-12,Pac-12,-2.2,-1.78,-2.62,1.0,Bovada,closing,-2,-0.2,3.0,Washington,1,0,-3.2,Washington,W
 401520409,2023,12,regular,2023-11-19,tune,LSU,Georgia State,0,0,SEC,Sun Belt,21.68,20.6,22.76,32.0,Bovada,closing,42,-20.32,-10.0,LSU,1,1,-10.32,Georgia State,L
@@ -1124,7 +1124,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401628391,2024,7,regular,2024-10-12,tune,Tennessee,Florida,0,1,SEC,SEC,15.31,10.63,19.99,14.0,Bovada,closing,6,9.31,8.0,Tennessee,1,1,1.31,Tennessee,L
 401643727,2024,7,regular,2024-10-12,tune,New Mexico,Air Force,0,1,Mountain West,Mountain West,-1.77,-0.84,-2.7,7.0,Bovada,closing,15,-16.77,-8.0,Air Force,0,1,-8.77,Air Force,L
 401643730,2024,7,regular,2024-10-12,tune,Fresno State,Washington State,0,0,Mountain West,Pac-12,-2.34,-8.33,3.64,-3.5,Bovada,closing,-8,5.66,4.5,Washington State,1,1,1.16,Fresno State,L
-401643808,2024,7,regular,2024-10-12,tune,Texas State,Arkansas State,0,1,Sun Belt,Sun Belt,13.5,12.94,14.05,13.5,Bovada,closing,32,-18.5,-18.5,Texas State,1,1,-0.0,Arkansas State,L
+401643808,2024,7,regular,2024-10-12,tune,Texas State,Arkansas State,0,1,Sun Belt,Sun Belt,13.5,12.94,14.05,13.5,Bovada,closing,32,-18.5,-18.5,Texas State,1,1,0.0,,
 401645343,2024,7,regular,2024-10-12,tune,Florida Atlantic,North Texas,0,1,American Athletic,American Athletic,-5.73,-2.29,-9.17,-5.5,Bovada,closing,-4,-1.73,-1.5,North Texas,1,1,-0.23,North Texas,L
 401645344,2024,7,regular,2024-10-12,tune,Rice,UTSA,0,1,American Athletic,American Athletic,-6.84,-0.64,-13.04,-3.5,Bovada,closing,2,-8.84,-5.5,UTSA,0,0,-3.34,UTSA,L
 401628388,2024,7,regular,2024-10-12,tune,LSU,Ole Miss,0,1,SEC,SEC,-1.47,-4.84,1.91,-4.0,Bovada,closing,3,-4.47,-7.0,Ole Miss,0,0,2.53,LSU,W

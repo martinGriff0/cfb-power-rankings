@@ -1086,7 +1086,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401643725,2024,6,regular,2024-10-06,tune,San Diego State,Hawai'i,0,1,Mountain West,Mountain West,1.0,-3.6,5.6,1.5,Bovada,closing,3,-2.0,-1.5,San Diego State,1,1,-0.5,Hawai'i,L
 401635568,2024,6,regular,2024-10-06,tune,California,Miami,0,1,ACC,ACC,-8.31,-14.3,-2.32,-10.0,Bovada,closing,-1,-7.31,-9.0,Miami,1,1,1.69,California,W
 401636887,2024,6,regular,2024-10-06,tune,Arizona,Texas Tech,0,1,Big 12,Big 12,3.97,-0.43,8.38,6.0,Bovada,closing,-6,9.97,12.0,Arizona,0,0,-2.03,Texas Tech,W
-401640982,2024,7,regular,2024-10-08,tune,Liberty,Florida International,0,1,Conference USA,Conference USA,16.0,3.73,28.28,16.0,Bovada,closing,7,9.0,9.0,Liberty,1,1,0.0,Liberty,L
+401640982,2024,7,regular,2024-10-08,tune,Liberty,Florida International,0,1,Conference USA,Conference USA,16.0,3.73,28.28,16.0,Bovada,closing,7,9.0,9.0,Liberty,1,1,0.0,,
 401641002,2024,7,regular,2024-10-09,tune,Jacksonville State,New Mexico State,0,1,Conference USA,Conference USA,13.78,18.07,9.49,21.0,Bovada,closing,41,-27.22,-20.0,Jacksonville State,1,1,-7.22,New Mexico State,L
 401643803,2024,7,regular,2024-10-10,tune,James Madison,Coastal Carolina,0,1,Sun Belt,Sun Belt,9.94,8.11,11.76,7.0,Bovada,closing,32,-22.06,-25.0,James Madison,1,1,2.94,James Madison,W
 401641009,2024,7,regular,2024-10-11,tune,Louisiana Tech,Middle Tennessee,0,1,Conference USA,Conference USA,0.83,2.24,-0.58,5.0,Bovada,closing,27,-26.17,-22.0,Louisiana Tech,1,1,-4.17,Middle Tennessee,L
@@ -1525,7 +1525,7 @@ game_id,season,week,season_type,date,split,home,away,neutral,conference_game,hom
 401628441,2024,14,regular,2024-12-01,tune,LSU,Oklahoma,0,1,SEC,SEC,5.84,6.25,5.44,6.0,Bovada,closing,20,-14.16,-14.0,LSU,1,1,-0.16,Oklahoma,L
 401628564,2024,14,regular,2024-12-01,tune,Indiana,Purdue,0,1,Big Ten,Big Ten,28.19,27.57,28.81,29.0,Bovada,closing,66,-37.81,-37.0,Indiana,1,1,-0.81,Purdue,L
 401628445,2024,14,regular,2024-12-01,tune,Texas A&M,Texas,0,1,SEC,SEC,-7.28,-5.64,-8.93,-4.5,Bovada,closing,-10,2.72,5.5,Texas,1,1,-2.78,Texas,W
-401628569,2024,14,regular,2024-12-01,tune,Oregon,Washington,0,1,Big Ten,Big Ten,17.5,15.87,19.13,17.5,Bovada,closing,28,-10.5,-10.5,Oregon,1,1,-0.0,Washington,L
+401628569,2024,14,regular,2024-12-01,tune,Oregon,Washington,0,1,Big Ten,Big Ten,17.5,15.87,19.13,17.5,Bovada,closing,28,-10.5,-10.5,Oregon,1,1,0.0,,
 401636944,2024,14,regular,2024-12-01,tune,Iowa State,Kansas State,0,1,Big 12,Big 12,2.93,2.31,3.54,1.5,Bovada,closing,8,-5.07,-6.5,Iowa State,1,1,1.43,Iowa State,W
 401635640,2024,14,regular,2024-12-01,tune,Virginia Tech,Virginia,0,1,ACC,ACC,13.94,15.13,12.75,4.5,Bovada,closing,20,-6.06,-15.5,Virginia Tech,1,1,9.44,Virginia Tech,W
 401643772,2024,14,regular,2024-12-01,tune,UNLV,Nevada,0,1,Mountain West,Mountain West,24.53,18.15,30.92,17.5,Bovada,closing,24,0.53,-6.5,UNLV,1,1,7.03,UNLV,W
