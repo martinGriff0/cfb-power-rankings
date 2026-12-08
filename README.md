@@ -368,6 +368,21 @@ In order:
        5,458 games, 990 of them past the cap.
      - All 15 files of the 2026 rankings, rebuilt with the new code, match in all 31,230 existing
        fields; only the offense/defense fields were added.
+   - **Level-prior fix** (Astra review, `b2bcc9e`): the 20 pseudo-games now act on the published
+     scoring level, and each season's team-effect priors are centered on its FBS teams. Margins
+     can't move, and the checks confirm it:
+     - r058 matches r056 in all 27 columns of all 5,458 games;
+     - every 2026 pregame SRS margin, Elo margin and blended spread (901 games, unrounded) is
+       unchanged;
+     - the rebuilt 2026 files match in every legacy field (31,215; all but the generation
+       timestamps).
+
+     What moved, by week:
+     - **Offense and defense:** at most 0.03 points (week 1), and 0.0005 or less from week 5 on.
+     - **Their ranks:** only in weeks 1–3, by at most two places.
+     - **Points per team:** week 1 went 25.80 → 25.86, week 2 25.81 → 25.84, and from week 3 on it
+       differs by 0.01 or less.
+     - **Predicted totals for 2021–24:** at most 1.29 points; MAE unchanged to two decimals.
    - **Not done here:** grading totals against betting lines is item 3. From r057 on, `games.csv`
      has `model_total` and `actual_total` for it.
 3. **Totals backtest.** Grade the model's total against Bovada's closing over/under the same way spreads

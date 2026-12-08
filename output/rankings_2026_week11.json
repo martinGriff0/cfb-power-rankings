@@ -2,7 +2,7 @@
  "season": 2026,
  "week": 11,
  "week_label": "Week 11",
- "generated_at": "2026-12-08T18:47:43Z",
+ "generated_at": "2026-12-08T19:35:23Z",
  "games_through": "2026-11-15",
  "games_played": 752,
  "fbs_teams": 138,
@@ -43,9 +43,9 @@
    "rating_change": 1.258762,
    "sos": 6.660046,
    "sos_rank": 18,
-   "offense": 14.333304,
+   "offense": 14.333349,
    "offense_rank": 2,
-   "defense": 10.592273,
+   "defense": 10.592227,
    "defense_rank": 5
   },
   {
@@ -64,9 +64,9 @@
    "rating_change": -0.321059,
    "sos": 12.281396,
    "sos_rank": 3,
-   "offense": 13.243456,
+   "offense": 13.243192,
    "offense_rank": 3,
-   "defense": 10.48266,
+   "defense": 10.482924,
    "defense_rank": 6
   },
   {
@@ -85,9 +85,9 @@
    "rating_change": 0.214342,
    "sos": 3.464305,
    "sos_rank": 31,
-   "offense": 12.100778,
+   "offense": 12.100547,
    "offense_rank": 4,
-   "defense": 9.770495,
+   "defense": 9.770727,
    "defense_rank": 8
   },
   {
@@ -106,9 +106,9 @@
    "rating_change": 0.369847,
    "sos": 14.138195,
    "sos_rank": 1,
-   "offense": 7.129651,
+   "offense": 7.129461,
    "offense_rank": 20,
-   "defense": 12.447885,
+   "defense": 12.448076,
    "defense_rank": 1
   },
   {
@@ -127,9 +127,9 @@
    "rating_change": 0.450149,
    "sos": 4.069492,
    "sos_rank": 26,
-   "offense": 16.108664,
+   "offense": 16.108615,
    "offense_rank": 1,
-   "defense": 4.152653,
+   "defense": 4.152702,
    "defense_rank": 35
   },
   {
@@ -148,9 +148,9 @@
    "rating_change": 0.257215,
    "sos": 7.816109,
    "sos_rank": 12,
-   "offense": 9.620081,
+   "offense": 9.619891,
    "offense_rank": 12,
-   "defense": 7.290855,
+   "defense": 7.291045,
    "defense_rank": 17
   },
   {
@@ -169,9 +169,9 @@
    "rating_change": 1.586029,
    "sos": 6.001135,
    "sos_rank": 21,
-   "offense": 6.935637,
+   "offense": 6.935689,
    "offense_rank": 22,
-   "defense": 11.216061,
+   "defense": 11.216009,
    "defense_rank": 4
   },
   {
@@ -190,9 +190,9 @@
    "rating_change": 0.950986,
    "sos": 1.440018,
    "sos_rank": 44,
-   "offense": 2.963183,
+   "offense": 2.963177,
    "offense_rank": 45,
-   "defense": 11.660095,
+   "defense": 11.660101,
    "defense_rank": 2
   },
   {
@@ -211,9 +211,9 @@
    "rating_change": 0.995621,
    "sos": 7.613376,
    "sos_rank": 14,
-   "offense": 7.844054,
+   "offense": 7.844088,
    "offense_rank": 17,
-   "defense": 6.772081,
+   "defense": 6.772047,
    "defense_rank": 20
   },
   {
@@ -232,9 +232,9 @@
    "rating_change": 0.49621,
    "sos": 0.489599,
    "sos_rank": 50,
-   "offense": 10.96932,
+   "offense": 10.969325,
    "offense_rank": 6,
-   "defense": 5.288394,
+   "defense": 5.28839,
    "defense_rank": 27
   },
   {
@@ -253,9 +253,9 @@
    "rating_change": -0.743169,
    "sos": 8.770539,
    "sos_rank": 9,
-   "offense": 10.053217,
+   "offense": 10.053327,
    "offense_rank": 9,
-   "defense": 8.653593,
+   "defense": 8.653483,
    "defense_rank": 13
   },
   {
@@ -274,9 +274,9 @@
    "rating_change": -1.431767,
    "sos": 13.513939,
    "sos_rank": 2,
-   "offense": 10.736103,
+   "offense": 10.735875,
    "offense_rank": 7,
-   "defense": 4.351043,
+   "defense": 4.351271,
    "defense_rank": 33
   },
   {
@@ -295,9 +295,9 @@
    "rating_change": 3.462372,
    "sos": -1.542884,
    "sos_rank": 65,
-   "offense": 8.77088,
+   "offense": 8.770875,
    "offense_rank": 14,
-   "defense": 6.142027,
+   "defense": 6.142031,
    "defense_rank": 23
   },
   {
@@ -316,9 +316,9 @@
    "rating_change": 0.511435,
    "sos": 0.010584,
    "sos_rank": 58,
-   "offense": 0.275737,
+   "offense": 0.275747,
    "offense_rank": 67,
-   "defense": 11.350303,
+   "defense": 11.350293,
    "defense_rank": 3
   },
   {
@@ -337,9 +337,9 @@
    "rating_change": 0.409015,
    "sos": 0.794596,
    "sos_rank": 49,
-   "offense": 5.399114,
+   "offense": 5.398893,
    "offense_rank": 27,
-   "defense": 9.32338,
+   "defense": 9.323601,
    "defense_rank": 10
   },
   {
@@ -358,9 +358,9 @@
    "rating_change": 2.128342,
    "sos": -3.564633,
    "sos_rank": 70,
-   "offense": 9.389557,
+   "offense": 9.389529,
    "offense_rank": 13,
-   "defense": 3.087995,
+   "defense": 3.088023,
    "defense_rank": 45
   },
   {
@@ -379,9 +379,9 @@
    "rating_change": 1.383636,
    "sos": 10.020676,
    "sos_rank": 7,
-   "offense": -0.987196,
+   "offense": -0.987337,
    "offense_rank": 77,
-   "defense": 9.786682,
+   "defense": 9.786823,
    "defense_rank": 7
   },
   {
@@ -400,9 +400,9 @@
    "rating_change": -1.047144,
    "sos": 7.15708,
    "sos_rank": 16,
-   "offense": 7.425735,
+   "offense": 7.425563,
    "offense_rank": 19,
-   "defense": 2.240558,
+   "defense": 2.24073,
    "defense_rank": 48
   },
   {
@@ -421,9 +421,9 @@
    "rating_change": 0.772256,
    "sos": 2.45761,
    "sos_rank": 35,
-   "offense": 9.895933,
+   "offense": 9.895951,
    "offense_rank": 10,
-   "defense": 2.788248,
+   "defense": 2.788229,
    "defense_rank": 46
   },
   {
@@ -442,9 +442,9 @@
    "rating_change": 1.918963,
    "sos": 3.656632,
    "sos_rank": 28,
-   "offense": 3.253707,
+   "offense": 3.253706,
    "offense_rank": 42,
-   "defense": 8.848834,
+   "defense": 8.848835,
    "defense_rank": 12
   },
   {
@@ -463,9 +463,9 @@
    "rating_change": -0.738514,
    "sos": 6.626852,
    "sos_rank": 19,
-   "offense": 5.277077,
+   "offense": 5.277123,
    "offense_rank": 29,
-   "defense": 5.144469,
+   "defense": 5.144423,
    "defense_rank": 28
   },
   {
@@ -484,9 +484,9 @@
    "rating_change": 1.445627,
    "sos": 1.397451,
    "sos_rank": 45,
-   "offense": 3.817592,
+   "offense": 3.817381,
    "offense_rank": 37,
-   "defense": 4.957863,
+   "defense": 4.958074,
    "defense_rank": 29
   },
   {
@@ -505,9 +505,9 @@
    "rating_change": 0.133152,
    "sos": 0.017584,
    "sos_rank": 57,
-   "offense": 3.300083,
+   "offense": 3.300093,
    "offense_rank": 41,
-   "defense": 6.921403,
+   "defense": 6.921392,
    "defense_rank": 19
   },
   {
@@ -526,9 +526,9 @@
    "rating_change": 3.226738,
    "sos": 11.61548,
    "sos_rank": 4,
-   "offense": 3.148531,
+   "offense": 3.148355,
    "offense_rank": 43,
-   "defense": 5.935471,
+   "defense": 5.935648,
    "defense_rank": 25
   },
   {
@@ -547,9 +547,9 @@
    "rating_change": 0.011106,
    "sos": -0.920013,
    "sos_rank": 62,
-   "offense": 6.652341,
+   "offense": 6.652339,
    "offense_rank": 23,
-   "defense": 4.178856,
+   "defense": 4.178857,
    "defense_rank": 34
   },
   {
@@ -568,9 +568,9 @@
    "rating_change": 2.086458,
    "sos": 10.898864,
    "sos_rank": 6,
-   "offense": 5.746364,
+   "offense": 5.746469,
    "offense_rank": 26,
-   "defense": 3.256645,
+   "defense": 3.25654,
    "defense_rank": 43
   },
   {
@@ -589,9 +589,9 @@
    "rating_change": -4.650566,
    "sos": 5.6098,
    "sos_rank": 23,
-   "offense": 6.47618,
+   "offense": 6.476253,
    "offense_rank": 24,
-   "defense": 1.378067,
+   "defense": 1.377994,
    "defense_rank": 56
   },
   {
@@ -610,9 +610,9 @@
    "rating_change": -2.292751,
    "sos": 8.413422,
    "sos_rank": 10,
-   "offense": 4.810496,
+   "offense": 4.810533,
    "offense_rank": 33,
-   "defense": 3.530664,
+   "defense": 3.530626,
    "defense_rank": 40
   },
   {
@@ -631,9 +631,9 @@
    "rating_change": 0.062594,
    "sos": -4.439441,
    "sos_rank": 76,
-   "offense": 9.821501,
+   "offense": 9.821492,
    "offense_rank": 11,
-   "defense": -0.159296,
+   "defense": -0.159287,
    "defense_rank": 68
   },
   {
@@ -652,9 +652,9 @@
    "rating_change": -1.456562,
    "sos": 7.277741,
    "sos_rank": 15,
-   "offense": -0.498601,
+   "offense": -0.498597,
    "offense_rank": 73,
-   "defense": 8.592531,
+   "defense": 8.592527,
    "defense_rank": 14
   },
   {
@@ -673,9 +673,9 @@
    "rating_change": 1.644468,
    "sos": -0.479405,
    "sos_rank": 60,
-   "offense": 2.636195,
+   "offense": 2.636198,
    "offense_rank": 47,
-   "defense": 8.474903,
+   "defense": 8.4749,
    "defense_rank": 15
   },
   {
@@ -694,9 +694,9 @@
    "rating_change": 1.128399,
    "sos": 0.325638,
    "sos_rank": 53,
-   "offense": 1.653554,
+   "offense": 1.653595,
    "offense_rank": 56,
-   "defense": 3.365709,
+   "defense": 3.365668,
    "defense_rank": 41
   },
   {
@@ -715,9 +715,9 @@
    "rating_change": -1.293507,
    "sos": 1.322988,
    "sos_rank": 46,
-   "offense": 3.511899,
+   "offense": 3.511953,
    "offense_rank": 40,
-   "defense": 6.059137,
+   "defense": 6.059083,
    "defense_rank": 24
   },
   {
@@ -736,9 +736,9 @@
    "rating_change": -0.152593,
    "sos": 3.519553,
    "sos_rank": 30,
-   "offense": 4.176976,
+   "offense": 4.177039,
    "offense_rank": 36,
-   "defense": 5.452368,
+   "defense": 5.452305,
    "defense_rank": 26
   },
   {
@@ -757,9 +757,9 @@
    "rating_change": -3.486386,
    "sos": -1.969006,
    "sos_rank": 66,
-   "offense": 5.220457,
+   "offense": 5.220453,
    "offense_rank": 31,
-   "defense": 0.145629,
+   "defense": 0.145632,
    "defense_rank": 65
   },
   {
@@ -778,9 +778,9 @@
    "rating_change": -3.185875,
    "sos": 0.418415,
    "sos_rank": 52,
-   "offense": 5.213787,
+   "offense": 5.213782,
    "offense_rank": 32,
-   "defense": 3.12479,
+   "defense": 3.124795,
    "defense_rank": 44
   },
   {
@@ -799,9 +799,9 @@
    "rating_change": -1.786732,
    "sos": 2.992098,
    "sos_rank": 33,
-   "offense": -1.729531,
+   "offense": -1.729433,
    "offense_rank": 82,
-   "defense": 9.018115,
+   "defense": 9.018017,
    "defense_rank": 11
   },
   {
@@ -820,9 +820,9 @@
    "rating_change": -0.210473,
    "sos": 4.253747,
    "sos_rank": 25,
-   "offense": 2.614017,
+   "offense": 2.614067,
    "offense_rank": 49,
-   "defense": 3.999188,
+   "defense": 3.999138,
    "defense_rank": 37
   },
   {
@@ -841,9 +841,9 @@
    "rating_change": -1.083924,
    "sos": 5.64224,
    "sos_rank": 22,
-   "offense": -4.239572,
+   "offense": -4.239763,
    "offense_rank": 100,
-   "defense": 7.188758,
+   "defense": 7.188948,
    "defense_rank": 18
   },
   {
@@ -862,9 +862,9 @@
    "rating_change": -0.462092,
    "sos": 6.511527,
    "sos_rank": 20,
-   "offense": 1.692028,
+   "offense": 1.692096,
    "offense_rank": 55,
-   "defense": 6.172371,
+   "defense": 6.172303,
    "defense_rank": 22
   },
   {
@@ -883,9 +883,9 @@
    "rating_change": 0.596802,
    "sos": -0.32852,
    "sos_rank": 59,
-   "offense": -3.619209,
+   "offense": -3.619221,
    "offense_rank": 99,
-   "defense": 9.647802,
+   "defense": 9.647814,
    "defense_rank": 9
   },
   {
@@ -904,9 +904,9 @@
    "rating_change": 1.364159,
    "sos": 3.645307,
    "sos_rank": 29,
-   "offense": 4.740171,
+   "offense": 4.740245,
    "offense_rank": 34,
-   "defense": 1.160245,
+   "defense": 1.160171,
    "defense_rank": 57
   },
   {
@@ -925,9 +925,9 @@
    "rating_change": 4.739209,
    "sos": 9.796053,
    "sos_rank": 8,
-   "offense": -0.179835,
+   "offense": -0.179795,
    "offense_rank": 71,
-   "defense": 3.997723,
+   "defense": 3.997684,
    "defense_rank": 38
   },
   {
@@ -946,9 +946,9 @@
    "rating_change": 1.94552,
    "sos": -7.310641,
    "sos_rank": 88,
-   "offense": 8.434028,
+   "offense": 8.43406,
    "offense_rank": 15,
-   "defense": -3.310514,
+   "defense": -3.310546,
    "defense_rank": 102
   },
   {
@@ -967,9 +967,9 @@
    "rating_change": -4.581783,
    "sos": 1.851975,
    "sos_rank": 38,
-   "offense": -4.597097,
+   "offense": -4.597121,
    "offense_rank": 102,
-   "defense": 7.574314,
+   "defense": 7.574338,
    "defense_rank": 16
   },
   {
@@ -988,9 +988,9 @@
    "rating_change": -2.163368,
    "sos": 1.254639,
    "sos_rank": 47,
-   "offense": 11.511083,
+   "offense": 11.511108,
    "offense_rank": 5,
-   "defense": -3.288319,
+   "defense": -3.288344,
    "defense_rank": 100
   },
   {
@@ -1009,9 +1009,9 @@
    "rating_change": 2.414047,
    "sos": 0.217639,
    "sos_rank": 54,
-   "offense": 1.799859,
+   "offense": 1.799883,
    "offense_rank": 54,
-   "defense": -0.846718,
+   "defense": -0.846742,
    "defense_rank": 77
   },
   {
@@ -1030,9 +1030,9 @@
    "rating_change": 2.121328,
    "sos": -4.659158,
    "sos_rank": 77,
-   "offense": 2.569883,
+   "offense": 2.569918,
    "offense_rank": 50,
-   "defense": -0.788817,
+   "defense": -0.788852,
    "defense_rank": 76
   },
   {
@@ -1051,9 +1051,9 @@
    "rating_change": 2.575124,
    "sos": 2.89231,
    "sos_rank": 34,
-   "offense": 3.526098,
+   "offense": 3.526127,
    "offense_rank": 39,
-   "defense": 1.030942,
+   "defense": 1.030913,
    "defense_rank": 58
   },
   {
@@ -1072,9 +1072,9 @@
    "rating_change": -1.68579,
    "sos": -0.554578,
    "sos_rank": 61,
-   "offense": -0.206309,
+   "offense": -0.206313,
    "offense_rank": 72,
-   "defense": 4.636024,
+   "defense": 4.636027,
    "defense_rank": 32
   },
   {
@@ -1093,9 +1093,9 @@
    "rating_change": 0.120858,
    "sos": -2.630047,
    "sos_rank": 68,
-   "offense": 8.099686,
+   "offense": 8.099719,
    "offense_rank": 16,
-   "defense": -4.198516,
+   "defense": -4.198549,
    "defense_rank": 109
   },
   {
@@ -1114,9 +1114,9 @@
    "rating_change": 0.202582,
    "sos": 7.05461,
    "sos_rank": 17,
-   "offense": -2.199276,
+   "offense": -2.1992,
    "offense_rank": 88,
-   "defense": 1.717046,
+   "defense": 1.71697,
    "defense_rank": 53
   },
   {
@@ -1135,9 +1135,9 @@
    "rating_change": -2.177745,
    "sos": -4.888021,
    "sos_rank": 79,
-   "offense": 10.224554,
+   "offense": 10.224522,
    "offense_rank": 8,
-   "defense": -7.100272,
+   "defense": -7.10024,
    "defense_rank": 122
   },
   {
@@ -1156,9 +1156,9 @@
    "rating_change": 1.692904,
    "sos": -0.959404,
    "sos_rank": 63,
-   "offense": -2.491634,
+   "offense": -2.491668,
    "offense_rank": 93,
-   "defense": 4.888451,
+   "defense": 4.888485,
    "defense_rank": 30
   },
   {
@@ -1177,9 +1177,9 @@
    "rating_change": -3.289798,
    "sos": 11.231494,
    "sos_rank": 5,
-   "offense": 2.634342,
+   "offense": 2.634191,
    "offense_rank": 48,
-   "defense": -0.668658,
+   "defense": -0.668508,
    "defense_rank": 72
   },
   {
@@ -1198,9 +1198,9 @@
    "rating_change": 3.536455,
    "sos": 0.450258,
    "sos_rank": 51,
-   "offense": 1.361799,
+   "offense": 1.361812,
    "offense_rank": 58,
-   "defense": 1.609031,
+   "defense": 1.609019,
    "defense_rank": 54
   },
   {
@@ -1219,9 +1219,9 @@
    "rating_change": 0.709325,
    "sos": -8.539219,
    "sos_rank": 96,
-   "offense": 3.641324,
+   "offense": 3.641281,
    "offense_rank": 38,
-   "defense": -0.767227,
+   "defense": -0.767184,
    "defense_rank": 74
   },
   {
@@ -1240,9 +1240,9 @@
    "rating_change": -3.792729,
    "sos": -10.777726,
    "sos_rank": 114,
-   "offense": 5.30965,
+   "offense": 5.30945,
    "offense_rank": 28,
-   "defense": -2.171212,
+   "defense": -2.171013,
    "defense_rank": 86
   },
   {
@@ -1261,9 +1261,9 @@
    "rating_change": -0.612647,
    "sos": -16.469097,
    "sos_rank": 138,
-   "offense": -0.123936,
+   "offense": -0.123876,
    "offense_rank": 70,
-   "defense": 4.118996,
+   "defense": 4.118935,
    "defense_rank": 36
   },
   {
@@ -1282,9 +1282,9 @@
    "rating_change": -1.77742,
    "sos": 3.1865,
    "sos_rank": 32,
-   "offense": -1.976558,
+   "offense": -1.976495,
    "offense_rank": 86,
-   "defense": 0.403781,
+   "defense": 0.403718,
    "defense_rank": 64
   },
   {
@@ -1303,9 +1303,9 @@
    "rating_change": -1.042477,
    "sos": 8.208074,
    "sos_rank": 11,
-   "offense": -2.327645,
+   "offense": -2.327758,
    "offense_rank": 90,
-   "defense": 3.801795,
+   "defense": 3.801908,
    "defense_rank": 39
   },
   {
@@ -1324,9 +1324,9 @@
    "rating_change": -1.860983,
    "sos": -12.281695,
    "sos_rank": 127,
-   "offense": 0.926262,
+   "offense": 0.926314,
    "offense_rank": 62,
-   "defense": 3.285836,
+   "defense": 3.285784,
    "defense_rank": 42
   },
   {
@@ -1345,9 +1345,9 @@
    "rating_change": 3.903647,
    "sos": 4.796544,
    "sos_rank": 24,
-   "offense": -0.632258,
+   "offense": -0.632207,
    "offense_rank": 74,
-   "defense": -2.793208,
+   "defense": -2.793259,
    "defense_rank": 93
   },
   {
@@ -1366,9 +1366,9 @@
    "rating_change": 1.244724,
    "sos": -8.138368,
    "sos_rank": 94,
-   "offense": -2.001308,
+   "offense": -2.001277,
    "offense_rank": 87,
-   "defense": 1.919322,
+   "defense": 1.919291,
    "defense_rank": 50
   },
   {
@@ -1387,9 +1387,9 @@
    "rating_change": -3.759934,
    "sos": -4.255126,
    "sos_rank": 75,
-   "offense": 2.979537,
+   "offense": 2.97957,
    "offense_rank": 44,
-   "defense": -4.098286,
+   "defense": -4.098318,
    "defense_rank": 108
   },
   {
@@ -1408,9 +1408,9 @@
    "rating_change": 0.577257,
    "sos": -13.205413,
    "sos_rank": 130,
-   "offense": -2.846579,
+   "offense": -2.846528,
    "offense_rank": 96,
-   "defense": 6.272909,
+   "defense": 6.272857,
    "defense_rank": 21
   },
   {
@@ -1429,9 +1429,9 @@
    "rating_change": 1.926329,
    "sos": -7.427382,
    "sos_rank": 89,
-   "offense": 0.703176,
+   "offense": 0.70319,
    "offense_rank": 65,
-   "defense": 0.623147,
+   "defense": 0.623134,
    "defense_rank": 59
   },
   {
@@ -1450,9 +1450,9 @@
    "rating_change": -2.596494,
    "sos": 1.640559,
    "sos_rank": 42,
-   "offense": 2.352758,
+   "offense": 2.352757,
    "offense_rank": 51,
-   "defense": -2.926696,
+   "defense": -2.926695,
    "defense_rank": 94
   },
   {
@@ -1471,9 +1471,9 @@
    "rating_change": 0.990696,
    "sos": 0.102275,
    "sos_rank": 55,
-   "offense": 1.848802,
+   "offense": 1.848848,
    "offense_rank": 53,
-   "defense": -1.57604,
+   "defense": -1.576086,
    "defense_rank": 81
   },
   {
@@ -1492,9 +1492,9 @@
    "rating_change": -1.752119,
    "sos": -10.072508,
    "sos_rank": 107,
-   "offense": -1.945444,
+   "offense": -1.945465,
    "offense_rank": 84,
-   "defense": 1.848193,
+   "defense": 1.848214,
    "defense_rank": 51
   },
   {
@@ -1513,9 +1513,9 @@
    "rating_change": 0.776788,
    "sos": -14.625688,
    "sos_rank": 135,
-   "offense": 1.903712,
+   "offense": 1.903696,
    "offense_rank": 52,
-   "defense": -3.007212,
+   "defense": -3.007197,
    "defense_rank": 97
   },
   {
@@ -1534,9 +1534,9 @@
    "rating_change": -2.170128,
    "sos": 1.519881,
    "sos_rank": 43,
-   "offense": 1.090379,
+   "offense": 1.090406,
    "offense_rank": 59,
-   "defense": -0.197495,
+   "defense": -0.197522,
    "defense_rank": 69
   },
   {
@@ -1555,9 +1555,9 @@
    "rating_change": 0.033629,
    "sos": -5.824172,
    "sos_rank": 84,
-   "offense": 0.287708,
+   "offense": 0.287947,
    "offense_rank": 66,
-   "defense": -1.126385,
+   "defense": -1.126623,
    "defense_rank": 79
   },
   {
@@ -1576,9 +1576,9 @@
    "rating_change": 1.041362,
    "sos": -10.943054,
    "sos_rank": 116,
-   "offense": -1.345994,
+   "offense": -1.34598,
    "offense_rank": 80,
-   "defense": 0.600652,
+   "defense": 0.600639,
    "defense_rank": 61
   },
   {
@@ -1597,9 +1597,9 @@
    "rating_change": -0.185944,
    "sos": -5.708128,
    "sos_rank": 82,
-   "offense": -0.82335,
+   "offense": -0.823522,
    "offense_rank": 76,
-   "defense": 1.794866,
+   "defense": 1.795037,
    "defense_rank": 52
   },
   {
@@ -1618,9 +1618,9 @@
    "rating_change": 1.111403,
    "sos": -11.449583,
    "sos_rank": 119,
-   "offense": -2.483064,
+   "offense": -2.483098,
    "offense_rank": 92,
-   "defense": 2.079989,
+   "defense": 2.080023,
    "defense_rank": 49
   },
   {
@@ -1639,9 +1639,9 @@
    "rating_change": 3.366538,
    "sos": 4.058927,
    "sos_rank": 27,
-   "offense": -3.228874,
+   "offense": -3.228885,
    "offense_rank": 97,
-   "defense": 1.535063,
+   "defense": 1.535074,
    "defense_rank": 55
   },
   {
@@ -1660,9 +1660,9 @@
    "rating_change": -0.413283,
    "sos": 7.687345,
    "sos_rank": 13,
-   "offense": 4.214795,
+   "offense": 4.214888,
    "offense_rank": 35,
-   "defense": -2.77583,
+   "defense": -2.775922,
    "defense_rank": 92
   },
   {
@@ -1683,7 +1683,7 @@
    "sos_rank": 56,
    "offense": 0.845802,
    "offense_rank": 64,
-   "defense": -3.893655,
+   "defense": -3.893654,
    "defense_rank": 105
   },
   {
@@ -1702,9 +1702,9 @@
    "rating_change": 3.657167,
    "sos": -8.631284,
    "sos_rank": 97,
-   "offense": 2.80823,
+   "offense": 2.808212,
    "offense_rank": 46,
-   "defense": -3.530082,
+   "defense": -3.530064,
    "defense_rank": 104
   },
   {
@@ -1723,9 +1723,9 @@
    "rating_change": 4.539039,
    "sos": 2.426924,
    "sos_rank": 36,
-   "offense": -1.027625,
+   "offense": -1.027627,
    "offense_rank": 78,
-   "defense": -3.376001,
+   "defense": -3.375999,
    "defense_rank": 103
   },
   {
@@ -1744,9 +1744,9 @@
    "rating_change": -0.407442,
    "sos": -2.037886,
    "sos_rank": 67,
-   "offense": 1.076345,
+   "offense": 1.076409,
    "offense_rank": 60,
-   "defense": -2.097996,
+   "defense": -2.098059,
    "defense_rank": 85
   },
   {
@@ -1765,9 +1765,9 @@
    "rating_change": 1.751748,
    "sos": -7.595409,
    "sos_rank": 90,
-   "offense": -2.353357,
+   "offense": -2.35358,
    "offense_rank": 91,
-   "defense": -1.124256,
+   "defense": -1.124034,
    "defense_rank": 78
   },
   {
@@ -1786,9 +1786,9 @@
    "rating_change": -3.370994,
    "sos": 0.827611,
    "sos_rank": 48,
-   "offense": 7.052955,
+   "offense": 7.053006,
    "offense_rank": 21,
-   "defense": -7.846434,
+   "defense": -7.846486,
    "defense_rank": 127
   },
   {
@@ -1807,9 +1807,9 @@
    "rating_change": 1.693978,
    "sos": 2.290489,
    "sos_rank": 37,
-   "offense": 0.980186,
+   "offense": 0.980238,
    "offense_rank": 61,
-   "defense": -2.712209,
+   "defense": -2.712262,
    "defense_rank": 91
   },
   {
@@ -1828,9 +1828,9 @@
    "rating_change": 0.85873,
    "sos": -12.080101,
    "sos_rank": 125,
-   "offense": -1.230161,
+   "offense": -1.230153,
    "offense_rank": 79,
-   "defense": 0.100685,
+   "defense": 0.100677,
    "defense_rank": 66
   },
   {
@@ -1849,9 +1849,9 @@
    "rating_change": -0.406012,
    "sos": -8.264011,
    "sos_rank": 95,
-   "offense": -5.11472,
+   "offense": -5.114701,
    "offense_rank": 106,
-   "defense": 0.606666,
+   "defense": 0.606647,
    "defense_rank": 60
   },
   {
@@ -1870,9 +1870,9 @@
    "rating_change": 0.082263,
    "sos": -2.923665,
    "sos_rank": 69,
-   "offense": 0.245231,
+   "offense": 0.245456,
    "offense_rank": 68,
-   "defense": -2.688147,
+   "defense": -2.688372,
    "defense_rank": 90
   },
   {
@@ -1891,9 +1891,9 @@
    "rating_change": 0.124756,
    "sos": -5.493161,
    "sos_rank": 81,
-   "offense": 5.229366,
+   "offense": 5.229418,
    "offense_rank": 30,
-   "defense": -3.165694,
+   "defense": -3.165746,
    "defense_rank": 99
   },
   {
@@ -1912,9 +1912,9 @@
    "rating_change": -0.329435,
    "sos": 1.674751,
    "sos_rank": 41,
-   "offense": -4.971137,
+   "offense": -4.971087,
    "offense_rank": 104,
-   "defense": 0.4604,
+   "defense": 0.460349,
    "defense_rank": 62
   },
   {
@@ -1933,9 +1933,9 @@
    "rating_change": -1.981457,
    "sos": -7.182815,
    "sos_rank": 87,
-   "offense": 7.639137,
+   "offense": 7.639119,
    "offense_rank": 18,
-   "defense": -10.99417,
+   "defense": -10.994152,
    "defense_rank": 135
   },
   {
@@ -1954,9 +1954,9 @@
    "rating_change": 0.728634,
    "sos": -4.188851,
    "sos_rank": 74,
-   "offense": -6.640288,
+   "offense": -6.640591,
    "offense_rank": 116,
-   "defense": -0.381932,
+   "defense": -0.381629,
    "defense_rank": 71
   },
   {
@@ -1975,9 +1975,9 @@
    "rating_change": 2.534218,
    "sos": -8.920754,
    "sos_rank": 99,
-   "offense": -6.348429,
+   "offense": -6.348428,
    "offense_rank": 114,
-   "defense": -0.132928,
+   "defense": -0.132929,
    "defense_rank": 67
   },
   {
@@ -1996,9 +1996,9 @@
    "rating_change": 2.531612,
    "sos": -11.649213,
    "sos_rank": 120,
-   "offense": -1.91529,
+   "offense": -1.915354,
    "offense_rank": 83,
-   "defense": -4.029415,
+   "defense": -4.02935,
    "defense_rank": 107
   },
   {
@@ -2017,9 +2017,9 @@
    "rating_change": 1.896932,
    "sos": -5.329699,
    "sos_rank": 80,
-   "offense": -1.699997,
+   "offense": -1.699943,
    "offense_rank": 81,
-   "defense": -4.362786,
+   "defense": -4.36284,
    "defense_rank": 111
   },
   {
@@ -2038,9 +2038,9 @@
    "rating_change": -2.657414,
    "sos": -14.511856,
    "sos_rank": 134,
-   "offense": -3.379903,
+   "offense": -3.379893,
    "offense_rank": 98,
-   "defense": -3.101536,
+   "defense": -3.101546,
    "defense_rank": 98
   },
   {
@@ -2059,9 +2059,9 @@
    "rating_change": -2.673211,
    "sos": -14.401211,
    "sos_rank": 133,
-   "offense": -2.212199,
+   "offense": -2.212222,
    "offense_rank": 89,
-   "defense": -1.94374,
+   "defense": -1.943717,
    "defense_rank": 83
   },
   {
@@ -2080,9 +2080,9 @@
    "rating_change": 1.929681,
    "sos": -13.211518,
    "sos_rank": 131,
-   "offense": -5.40306,
+   "offense": -5.402809,
    "offense_rank": 108,
-   "defense": -2.514259,
+   "defense": -2.51451,
    "defense_rank": 88
   },
   {
@@ -2101,9 +2101,9 @@
    "rating_change": -1.89875,
    "sos": 1.67564,
    "sos_rank": 40,
-   "offense": -4.506962,
+   "offense": -4.506911,
    "offense_rank": 101,
-   "defense": -4.517396,
+   "defense": -4.517447,
    "defense_rank": 112
   },
   {
@@ -2122,9 +2122,9 @@
    "rating_change": 0.593679,
    "sos": -15.171132,
    "sos_rank": 136,
-   "offense": -8.935462,
+   "offense": -8.935399,
    "offense_rank": 126,
-   "defense": -0.331242,
+   "defense": -0.331305,
    "defense_rank": 70
   },
   {
@@ -2143,9 +2143,9 @@
    "rating_change": -1.680535,
    "sos": 1.732429,
    "sos_rank": 39,
-   "offense": -0.781536,
+   "offense": -0.781499,
    "offense_rank": 75,
-   "defense": -7.774989,
+   "defense": -7.775026,
    "defense_rank": 126
   },
   {
@@ -2164,9 +2164,9 @@
    "rating_change": 1.133352,
    "sos": -9.832937,
    "sos_rank": 106,
-   "offense": 1.541894,
+   "offense": 1.54196,
    "offense_rank": 57,
-   "defense": -8.254912,
+   "defense": -8.254979,
    "defense_rank": 128
   },
   {
@@ -2185,9 +2185,9 @@
    "rating_change": -1.942394,
    "sos": -3.821475,
    "sos_rank": 72,
-   "offense": -11.784247,
+   "offense": -11.784232,
    "offense_rank": 135,
-   "defense": 4.775955,
+   "defense": 4.77594,
    "defense_rank": 31
   },
   {
@@ -2206,9 +2206,9 @@
    "rating_change": 2.179664,
    "sos": -4.13756,
    "sos_rank": 73,
-   "offense": -6.684681,
+   "offense": -6.684668,
    "offense_rank": 117,
-   "defense": -0.763425,
+   "defense": -0.763439,
    "defense_rank": 73
   },
   {
@@ -2227,9 +2227,9 @@
    "rating_change": -2.097055,
    "sos": -12.191063,
    "sos_rank": 126,
-   "offense": 0.866469,
+   "offense": 0.866528,
    "offense_rank": 63,
-   "defense": -6.996416,
+   "defense": -6.996475,
    "defense_rank": 121
   },
   {
@@ -2248,9 +2248,9 @@
    "rating_change": 1.14999,
    "sos": -10.450096,
    "sos_rank": 111,
-   "offense": -5.724728,
+   "offense": -5.724725,
    "offense_rank": 111,
-   "defense": -2.933838,
+   "defense": -2.933841,
    "defense_rank": 95
   },
   {
@@ -2269,9 +2269,9 @@
    "rating_change": 0.791278,
    "sos": -9.660291,
    "sos_rank": 104,
-   "offense": -8.227669,
+   "offense": -8.227652,
    "offense_rank": 121,
-   "defense": 0.449599,
+   "defense": 0.449581,
    "defense_rank": 63
   },
   {
@@ -2290,9 +2290,9 @@
    "rating_change": 1.46623,
    "sos": -10.991037,
    "sos_rank": 117,
-   "offense": 0.136139,
+   "offense": 0.136147,
    "offense_rank": 69,
-   "defense": -6.677532,
+   "defense": -6.67754,
    "defense_rank": 120
   },
   {
@@ -2311,9 +2311,9 @@
    "rating_change": -1.395771,
    "sos": -10.719631,
    "sos_rank": 113,
-   "offense": -5.018391,
+   "offense": -5.018402,
    "offense_rank": 105,
-   "defense": -3.906525,
+   "defense": -3.906515,
    "defense_rank": 106
   },
   {
@@ -2332,9 +2332,9 @@
    "rating_change": 1.084963,
    "sos": -10.254381,
    "sos_rank": 109,
-   "offense": -5.877955,
+   "offense": -5.877972,
    "offense_rank": 112,
-   "defense": -2.404867,
+   "defense": -2.40485,
    "defense_rank": 87
   },
   {
@@ -2353,9 +2353,9 @@
    "rating_change": -1.424101,
    "sos": -9.625068,
    "sos_rank": 103,
-   "offense": -6.423298,
+   "offense": -6.423226,
    "offense_rank": 115,
-   "defense": -6.244192,
+   "defense": -6.244263,
    "defense_rank": 119
   },
   {
@@ -2374,9 +2374,9 @@
    "rating_change": -1.321774,
    "sos": -11.658011,
    "sos_rank": 121,
-   "offense": -10.803933,
+   "offense": -10.803949,
    "offense_rank": 134,
-   "defense": 2.486458,
+   "defense": 2.486473,
    "defense_rank": 47
   },
   {
@@ -2395,9 +2395,9 @@
    "rating_change": 1.404887,
    "sos": -10.868949,
    "sos_rank": 115,
-   "offense": -5.617762,
+   "offense": -5.617786,
    "offense_rank": 110,
-   "defense": -2.958207,
+   "defense": -2.958183,
    "defense_rank": 96
   },
   {
@@ -2416,9 +2416,9 @@
    "rating_change": -0.396953,
    "sos": -7.707031,
    "sos_rank": 91,
-   "offense": -11.836593,
+   "offense": -11.836575,
    "offense_rank": 136,
-   "defense": -1.567698,
+   "defense": -1.567716,
    "defense_rank": 80
   },
   {
@@ -2437,7 +2437,7 @@
    "rating_change": 2.79738,
    "sos": -8.912251,
    "sos_rank": 98,
-   "offense": -2.800944,
+   "offense": -2.800945,
    "offense_rank": 95,
    "defense": -7.647116,
    "defense_rank": 124
@@ -2458,9 +2458,9 @@
    "rating_change": 1.521285,
    "sos": -11.771939,
    "sos_rank": 123,
-   "offense": -8.37175,
+   "offense": -8.371703,
    "offense_rank": 122,
-   "defense": -0.768927,
+   "defense": -0.768975,
    "defense_rank": 75
   },
   {
@@ -2479,9 +2479,9 @@
    "rating_change": -0.454304,
    "sos": -9.736789,
    "sos_rank": 105,
-   "offense": -8.759892,
+   "offense": -8.76009,
    "offense_rank": 124,
-   "defense": -2.629891,
+   "defense": -2.629693,
    "defense_rank": 89
   },
   {
@@ -2500,9 +2500,9 @@
    "rating_change": -1.58323,
    "sos": -10.582682,
    "sos_rank": 112,
-   "offense": -8.501757,
+   "offense": -8.501774,
    "offense_rank": 123,
-   "defense": -3.297538,
+   "defense": -3.297521,
    "defense_rank": 101
   },
   {
@@ -2521,9 +2521,9 @@
    "rating_change": 0.570439,
    "sos": -11.395856,
    "sos_rank": 118,
-   "offense": -1.960244,
+   "offense": -1.960213,
    "offense_rank": 85,
-   "defense": -7.737786,
+   "defense": -7.737816,
    "defense_rank": 125
   },
   {
@@ -2542,9 +2542,9 @@
    "rating_change": -0.861054,
    "sos": -11.812995,
    "sos_rank": 124,
-   "offense": -9.692845,
+   "offense": -9.692952,
    "offense_rank": 130,
-   "defense": -1.698219,
+   "defense": -1.698113,
    "defense_rank": 82
   },
   {
@@ -2563,9 +2563,9 @@
    "rating_change": -2.274093,
    "sos": -5.782413,
    "sos_rank": 83,
-   "offense": -5.323129,
+   "offense": -5.32311,
    "offense_rank": 107,
-   "defense": -5.471469,
+   "defense": -5.471488,
    "defense_rank": 115
   },
   {
@@ -2584,9 +2584,9 @@
    "rating_change": -0.416556,
    "sos": -1.256792,
    "sos_rank": 64,
-   "offense": -6.055041,
+   "offense": -6.054962,
    "offense_rank": 113,
-   "defense": -4.359414,
+   "defense": -4.359493,
    "defense_rank": 110
   },
   {
@@ -2605,9 +2605,9 @@
    "rating_change": -0.784076,
    "sos": -7.875761,
    "sos_rank": 92,
-   "offense": -2.503911,
+   "offense": -2.503831,
    "offense_rank": 94,
-   "defense": -12.338205,
+   "defense": -12.338285,
    "defense_rank": 137
   },
   {
@@ -2626,9 +2626,9 @@
    "rating_change": -0.263679,
    "sos": -12.510333,
    "sos_rank": 129,
-   "offense": -7.80159,
+   "offense": -7.801549,
    "offense_rank": 120,
-   "defense": -6.076224,
+   "defense": -6.076265,
    "defense_rank": 118
   },
   {
@@ -2647,9 +2647,9 @@
    "rating_change": 0.812936,
    "sos": -10.252574,
    "sos_rank": 108,
-   "offense": -7.794658,
+   "offense": -7.794627,
    "offense_rank": 119,
-   "defense": -4.956234,
+   "defense": -4.956265,
    "defense_rank": 113
   },
   {
@@ -2668,9 +2668,9 @@
    "rating_change": 0.737646,
    "sos": -12.437348,
    "sos_rank": 128,
-   "offense": -4.944143,
+   "offense": -4.94414,
    "offense_rank": 103,
-   "defense": -7.433633,
+   "defense": -7.433635,
    "defense_rank": 123
   },
   {
@@ -2689,9 +2689,9 @@
    "rating_change": -1.893861,
    "sos": -3.750635,
    "sos_rank": 71,
-   "offense": 6.191977,
+   "offense": 6.192001,
    "offense_rank": 25,
-   "defense": -19.036854,
+   "defense": -19.036878,
    "defense_rank": 138
   },
   {
@@ -2710,9 +2710,9 @@
    "rating_change": -0.794742,
    "sos": -15.599563,
    "sos_rank": 137,
-   "offense": -9.302213,
+   "offense": -9.301984,
    "offense_rank": 128,
-   "defense": -1.981403,
+   "defense": -1.981633,
    "defense_rank": 84
   },
   {
@@ -2731,9 +2731,9 @@
    "rating_change": -1.901259,
    "sos": -8.997983,
    "sos_rank": 100,
-   "offense": -5.446254,
+   "offense": -5.446243,
    "offense_rank": 109,
-   "defense": -9.604524,
+   "defense": -9.604535,
    "defense_rank": 131
   },
   {
@@ -2752,9 +2752,9 @@
    "rating_change": -1.015244,
    "sos": -11.769636,
    "sos_rank": 122,
-   "offense": -8.837588,
+   "offense": -8.837544,
    "offense_rank": 125,
-   "defense": -5.22802,
+   "defense": -5.228064,
    "defense_rank": 114
   },
   {
@@ -2773,9 +2773,9 @@
    "rating_change": 0.368081,
    "sos": -4.837541,
    "sos_rank": 78,
-   "offense": -7.780824,
+   "offense": -7.78073,
    "offense_rank": 118,
-   "defense": -9.072554,
+   "defense": -9.072648,
    "defense_rank": 130
   },
   {
@@ -2794,9 +2794,9 @@
    "rating_change": -1.047371,
    "sos": -9.479081,
    "sos_rank": 102,
-   "offense": -10.526337,
+   "offense": -10.526281,
    "offense_rank": 133,
-   "defense": -5.599636,
+   "defense": -5.599692,
    "defense_rank": 116
   },
   {
@@ -2815,9 +2815,9 @@
    "rating_change": -0.939099,
    "sos": -9.457221,
    "sos_rank": 101,
-   "offense": -10.207159,
+   "offense": -10.207104,
    "offense_rank": 131,
-   "defense": -9.854071,
+   "defense": -9.854125,
    "defense_rank": 132
   },
   {
@@ -2836,9 +2836,9 @@
    "rating_change": -1.024743,
    "sos": -8.130154,
    "sos_rank": 93,
-   "offense": -9.633761,
+   "offense": -9.633713,
    "offense_rank": 129,
-   "defense": -10.613044,
+   "defense": -10.613092,
    "defense_rank": 134
   },
   {
@@ -2857,9 +2857,9 @@
    "rating_change": -1.057405,
    "sos": -13.413184,
    "sos_rank": 132,
-   "offense": -12.60438,
+   "offense": -12.604546,
    "offense_rank": 137,
-   "defense": -8.299772,
+   "defense": -8.299606,
    "defense_rank": 129
   },
   {
@@ -2878,9 +2878,9 @@
    "rating_change": -0.661007,
    "sos": -6.597614,
    "sos_rank": 85,
-   "offense": -9.282852,
+   "offense": -9.282771,
    "offense_rank": 127,
-   "defense": -10.031495,
+   "defense": -10.031576,
    "defense_rank": 133
   },
   {
@@ -2899,9 +2899,9 @@
    "rating_change": -1.506383,
    "sos": -10.269014,
    "sos_rank": 110,
-   "offense": -13.372174,
+   "offense": -13.372165,
    "offense_rank": 138,
-   "defense": -5.775568,
+   "defense": -5.775577,
    "defense_rank": 117
   },
   {
@@ -2920,9 +2920,9 @@
    "rating_change": -1.395156,
    "sos": -7.021531,
    "sos_rank": 86,
-   "offense": -10.484426,
+   "offense": -10.484353,
    "offense_rank": 132,
-   "defense": -12.030166,
+   "defense": -12.030239,
    "defense_rank": 136
   }
  ]
