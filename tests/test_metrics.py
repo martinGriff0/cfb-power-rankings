@@ -397,8 +397,10 @@ def test_totals_table_lists_each_season_before_the_pooled_result():
     rows = [total_row(31, 24, 58.0, 52.5, 1), total_row(17, 10, 41.0, 52.5, 2)]
     rows[1]["season"] = 2024
     table = totals_table(compute(rows, cfg), cfg, "tune").splitlines()
-    labels = [line[:18].strip() for line in table[1:]]
-    assert labels[:3] == ["Season 2023", "Season 2024", "Pooled"]
+    labels = [line[:20].strip() for line in table[1:]]
+    assert labels[:3] == ["Season 2023", "Season 2024", "Pooled 2023-2024"]
+    assert "Spread <= 3" not in labels or labels.index("Spread <= 3") > 2  # spread-size strata come after the pool
+    assert "52.5" not in table[0] and "1-0-0" in table[3]  # band cells carry their W-L-P record
 
 
 # ---- the totals benchmark and the sealed holdout (Astra item 3 review) --------------------------
@@ -502,3 +504,36 @@ def test_compare_leaves_out_games_whose_recorded_score_changed(monkeypatch):
     text = _compare(monkeypatch, rows_a, rows_b)
     assert "graded different games (or recorded different final margins)" in text  # no metric changes
     assert "1 shared games are left out" in text and "Paired MAE change, tune games (2)" in text
+
+
+def test_totals_from_cache_to_summary(tmp_path):
+    """A small fictional cache, end to end: Bovada closing totals only (an opening-only Bovada total
+    and another book's total stay blank), and the band edges are inclusive at exactly 3.0."""
+    from cfb.backtest import evaluation_rows
+    from cfb.cache import RawCache
+    from cfb.config import load_config
+    from cfb.lines import load_totals
+    from cfb.metrics import compute
+
+    from .synthetic import make_league
+
+    cfg = load_config()
+    league = make_league()
+    games = sorted((g for g in league[2022] if g.fbs_vs_fbs and g.season_type == "regular"), key=lambda g: g.id)[:4]
+    predicted = {r["game_id"]: r["model_total"] for r in evaluation_rows(cfg, league, {}, [2022])}
+    quotes = [
+        [{"provider": "Bovada", "overUnder": predicted[games[0].id] - 3.0}],  # edge exactly 3.0: in the 3+ band
+        [{"provider": "Bovada", "overUnder": round(predicted[games[1].id] - 2.99, 2)}],  # edge 2.99: not in it
+        [{"provider": "Bovada", "overUnder": None, "overUnderOpen": 50.0}],  # opening only: no total line
+        [{"provider": "DraftKings", "overUnder": 50.0}],  # another book only: no total line
+    ]
+    cache = RawCache(tmp_path)
+    records = [{"id": g.id, "season": 2022, "week": g.week, "lines": q} for g, q in zip(games, quotes)]
+    cache.write(cache.week_path("lines", 2022, ("regular", 1)), {"fetched_at": "2023-01-01T00:00:00Z", "records": 4}, records)
+    totals = load_totals(cache, [2022], {"providers": cfg["lines"]["total_providers"], "prefer": "closing"}, fallback=False)
+    assert set(totals) == {games[0].id, games[1].id}
+    rows = evaluation_rows(cfg, league, {}, [2022], totals=totals)
+    edges = {r["game_id"]: r["total_edge"] for r in rows if r["line_total"] is not None}
+    assert edges == {games[0].id: 3.0, games[1].id: 2.99}
+    m = compute(rows, cfg)["tune"]["all"]
+    assert m["n_total_lined"] == 2 and sum(int(x) for x in m["ou3"].split("-")) == 1 and m["total_n"] == len(rows)

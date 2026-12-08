@@ -117,7 +117,7 @@
     <p class="hint" id="run-meta"></p>
     <div class="grid2">
       <div>
-        <h3>Error by week: model vs. line</h3>
+        <h3>Spread error by week: model vs. line</h3>
         <p class="hint">Mean absolute error of the predicted margin by week, on the same games for both (games with a line).</p>
         <div class="legend" id="week-legend"></div>
         <div class="chart" id="week-chart"></div>
@@ -135,11 +135,11 @@
         <details id="scatter-details"><summary>Table view (every game, biggest misses first)</summary><div class="table-wrap" id="scatter-table"></div></details>
       </div>
     </div>
-    <h3>Breakdown</h3>
+    <h3>Spread breakdown</h3>
     <p class="hint">"Line" columns are the betting line's own numbers on the same games. Diff = model MAE minus line MAE (negative = model beat the line).</p>
     <div class="table-wrap" id="breakdown"></div>
     <h3>Totals against the betting total</h3>
-    <p class="hint" id="totals-hint">The model's pregame predicted total (its SRS totals fit) against the closing over/under, on the same games. Each season first, then pooled. Bias = predicted minus actual points (positive = too many). Over/under: the model takes the over when it predicts more points than the line; columns 3+, 7+ and 10+ count only games where it disagrees with the line by at least that much.</p>
+    <p class="hint" id="totals-hint">The model's pregame predicted total (its SRS totals fit) against the closing over/under, on the same games. Each season first, then pooled (naming its years); each band shows its rate and W-L-P record. Bias = predicted minus actual points (positive = too many). Over/under: the model takes the over when it predicts more points than the line; columns 3+, 7+ and 10+ count only games where it disagrees with the line by at least that much.</p>
     <div class="table-wrap" id="totals"></div>
   </section>
 
@@ -397,26 +397,41 @@ function renderTotals(run) {
   const split = state.games === 'holdout' || state.games === 'extra' ? state.games : 'tune';
   const ms = run.metrics[split];
   if (!ms || !ms.all || ms.all.n_total_lined == null) {
-    host.append(el('p', { class: 'hint', text: 'This run has no totals: grading against the betting total starts with roadmap item 3 (r059 on).' }));
+    host.append(el('p', { class: 'hint', text: 'This run has no totals grades: grading against the betting total starts with r059 (roadmap item 3).' }));
     return;
   }
+  if (!ms.all.n_total_lined) {
+    host.append(el('p', { class: 'hint', text: 'No game in this split has a betting total, so there are no totals grades.' }));
+    return;
+  }
+  // this run's own settings, not today's: bands and the early-week cutoff
+  const parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } };
+  const edges = parse(run.config['report.edge_thresholds']) || D.edges, early = run.config['report.early_max_week'] || 6;
   const seasons = Object.keys(ms).filter(k => /^s\d+$/.test(k)).sort();
-  const order = seasons.concat(['all'], ['early', 'late', 'post'].filter(k => ms[k]));
-  const labelOf = k => k === 'all' ? 'Pooled' : (D.groups.find(g => g.key === k) || { label: k }).label;
-  const heads = ['', 'Games', 'Model MAE', 'Line MAE', 'Diff', 'Model bias', 'Line bias', 'O/U W-L-P', 'O/U%'].concat(D.edges.map(e => 'O/U ' + e + '+'));
+  const buckets = Object.keys(ms).filter(k => k.startsWith('line_'));
+  const order = seasons.concat(['all'], ['early', 'late', 'post', 'conf', 'nonconf'].filter(k => ms[k]), buckets);
+  const spread = k => { const [lo, hi] = k.slice(5).split('_');
+    return lo.endsWith('p') ? 'Spread > ' + lo.slice(0, -1) : lo === '0' ? 'Spread ≤ ' + hi : 'Spread ' + (+lo + 0.5) + '–' + hi; };
+  const labelOf = k => k === 'all' ? 'Pooled ' + seasonsLabel(seasons.map(x => +x.slice(1)))
+    : /^s\d+$/.test(k) ? 'Season ' + k.slice(1) : k === 'early' ? 'Weeks 1–' + early : k === 'late' ? 'Weeks ' + (early + 1) + '+'
+    : k === 'post' ? 'Postseason' : k === 'conf' ? 'Conference' : k === 'nonconf' ? 'Non-conference' : spread(k);
+  const heads = ['', 'Games', 'Model MAE', 'Line MAE', 'Diff', 'Model bias', 'Line bias', 'O/U W-L-P', 'O/U%'].concat(edges.map(e => 'O/U ' + e + '+'));
   const t = el('table');
   t.append(el('thead', {}, el('tr', {}, ...heads.map((h, k) => el('th', { class: k ? 'num' : '', text: h })))));
   const tb = el('tbody');
+  const chosen = /^\d+$/.test(state.games) ? 's' + state.games : 'all';
   for (const k of order) {
     const m = ms[k]; if (!m || !m.n_total_lined) continue;
-    tb.append(el('tr', { class: k === 'all' ? 'selected' : '' }, el('td', { text: labelOf(k) }), el('td', { class: 'num', text: m.n_total_lined }),
+    tb.append(el('tr', { class: k === chosen ? 'selected' : '' }, el('td', { text: labelOf(k) }), el('td', { class: 'num', text: m.n_total_lined }),
       el('td', { class: 'num', text: f2(m.total_mae_lined) }), el('td', { class: 'num', text: f2(m.line_total_mae) }),
       el('td', { class: 'num', text: signed(m.total_mae_vs_line, 2) }), el('td', { class: 'num', text: signed(m.total_bias_lined, 2) }),
       el('td', { class: 'num', text: signed(m.line_total_bias, 2) }), el('td', { class: 'num', text: m.ou }), el('td', { class: 'num', text: pct(m.ou_pct) }),
-      ...D.edges.map(e => el('td', { class: 'num', text: pct(m['ou' + e + '_pct']) }))));
+      ...edges.map(e => el('td', { class: 'num', text: pct(m['ou' + e + '_pct']) + ' (' + m['ou' + e] + ')' }))));
   }
   t.append(tb); host.append(t);
-  if (run.total_lines) host.append(el('p', { class: 'hint', text: 'Totals lines used: ' + run.total_lines + '.' }));
+  host.append(el('p', { class: 'hint', text: 'This table always covers the whole ' + (split === 'tune' ? 'set of graded seasons' : split) +
+    '; the highlighted row is the one picked above. Spread rows group games by the size of the betting spread.' +
+    (run.total_lines ? ' Totals lines used: ' + run.total_lines + '.' : '') }));
 }
 
 function weekly(run, idx) {

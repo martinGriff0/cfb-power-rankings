@@ -198,29 +198,36 @@ def overview_table(metrics: dict, cfg: dict, seasons: dict[str, list[int]]) -> s
 
 
 def totals_table(metrics: dict, cfg: dict, split: str) -> str:
-    """Totals against the betting total for one split: every season first, then the pooled result,
-    then weeks 1-N, N+1 onward and the postseason. Empty when the run has no totals."""
+    """Totals against the betting total for one split: every season first, then the pooled result
+    (naming its years), then weeks, postseason, conference and spread size. Each over/under band
+    shows its rate and its W-L-P record. Empty when the split has no totals grades."""
     by_group = metrics.get(split) or {}
-    if "n_total_lined" not in by_group.get("all", {}):
+    if not by_group.get("all", {}).get("n_total_lined"):
         return ""
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
-    head = (
-        f"{split.upper() + ' totals':18}{'games':>6} {'model MAE':>9} {'line MAE':>9} {'diff':>6} {'model bias':>10} "
-        f"{'line bias':>9} {'O/U W-L-P':>12} {'O/U%':>6}" + "".join(f" {'>=' + str(e):>6}" for e in edges)
-    )
     seasons = sorted(k for k in by_group if k.startswith("s") and k[1:].isdigit())
-    order = seasons + ["all"] + [k for k in ("early", "late", "post") if k in by_group]
+    rest = [k for k in ("early", "late", "post", "conf", "nonconf") if k in by_group]
+    rest += [k for k, _, _ in line_bucket_keys(cfg["report"]["line_buckets"]) if k in by_group]
+    head = (
+        f"{split.upper() + ' totals':20}{'games':>6} {'model MAE':>9} {'line MAE':>9} {'diff':>6} {'model bias':>10} "
+        f"{'line bias':>9} {'O/U W-L-P':>12} {'O/U%':>6}" + "".join(f" {'O/U ' + str(e) + '+':>18}" for e in edges)
+    )
     out = [head]
-    for key in order:
+    for key in seasons + ["all"] + rest:
         m = by_group[key]
         if not m.get("n_total_lined"):
             continue
-        label = "Pooled" if key == "all" else group_label(key, cfg)
+        if key == "all":
+            label = f"Pooled {seasons_label(int(k[1:]) for k in seasons)}"
+        elif key.startswith("line_"):
+            label = group_label(key, cfg).replace("Line", "Spread", 1)  # strata by the spread's size
+        else:
+            label = group_label(key, cfg)
         out.append(
-            f"{label:18}{m['n_total_lined']:>6} {num(m['total_mae_lined']):>9} {num(m['line_total_mae']):>9} "
+            f"{label:20}{m['n_total_lined']:>6} {num(m['total_mae_lined']):>9} {num(m['line_total_mae']):>9} "
             f"{num(m['total_mae_vs_line'], signed=True):>6} {num(m['total_bias_lined'], signed=True):>10} "
             f"{num(m['line_total_bias'], signed=True):>9} {m['ou']:>12} {pct(m['ou_pct']):>6}"
-            + "".join(f" {pct(m[f'ou{e}_pct']):>6}" for e in edges)
+            + "".join(f" {pct(m[f'ou{e}_pct']) + ' ' + m[f'ou{e}']:>18}" for e in edges)
         )
     return "\n".join(out)
 
