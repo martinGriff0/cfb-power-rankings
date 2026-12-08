@@ -188,7 +188,7 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
             out("\n(Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.)")
         ma, mb = sa["metrics"][split], sb["metrics"][split]
         out(f"\nMetric changes, {split.upper()} {seasons_label(sa[split + '_seasons'])}  ({a} -> {b}; '+' = better)")
-        head = f"{'':18}{'games':>6}" + "".join(f" {label:>20}" for _, label, _, _ in metric_defs)
+        head = f"{'':18}{'games':>6}" + "".join(f" {label:>21}" for _, label, _, _ in metric_defs)
         out(head)
         for group in ma:
             if group not in mb or not ma[group]["n"]:
@@ -198,12 +198,12 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
                 va, vb = ma[group].get(key), mb[group].get(key)
                 fmt = pct if kind == "pct" else num
                 if va is None or vb is None:
-                    cells.append(f"{'-':>20}")
+                    cells.append(f"{'-':>21}")
                     continue
                 delta = (vb - va) * (100 if kind == "pct" else 1)
                 better = "+" if delta * sign > 1e-12 else ("-" if delta * sign < -1e-12 else " ")
-                cells.append(f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):4.1f}")
-            out(f"{group_label(group, cfg):18}{ma[group]['n']:>6}" + "".join(f" {c:>20}" for c in cells))
+                cells.append(f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.2f}" if kind == "num" else f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.1f}")
+            out(f"{group_label(group, cfg):18}{ma[group]['n']:>6}" + "".join(f" {c:>21}" for c in cells))
         line = ma["all"]
         out(f"{'line (baseline)':18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])} (same games, unchanged)")
 
@@ -213,6 +213,16 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
     if not common:
         out("\nThe two runs share no games.")
         return
+
+    for split in SPLITS:  # is the MAE change bigger than game-to-game noise?
+        ids = [g for g in common if ra[g]["split"] == split]
+        if len(ids) < 2:
+            continue
+        diffs = [abs(rb[g]["model_error"]) - abs(ra[g]["model_error"]) for g in ids]
+        mean = sum(diffs) / len(diffs)
+        se = (sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1) / len(diffs)) ** 0.5
+        verdict = "likely real" if abs(mean) > 2 * se else "within noise"
+        out(f"\nPaired MAE change, {split} games ({len(ids)}): {mean:+.3f} +/- {se:.3f} (1 SE) -> {verdict}")
 
     def moved(gid):
         return abs(rb[gid]["model_margin"] - ra[gid]["model_margin"])

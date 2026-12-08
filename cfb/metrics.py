@@ -152,6 +152,10 @@ def overview_table(metrics: dict, cfg: dict, seasons: dict[str, list[int]]) -> s
         )
         if m["n_lined"] != m["n"]:
             lines.append(f"{'model, lined only':18}{m['n_lined']:>6} {num(m['model_mae_lined']):>7} {pct(m['model_su_lined']):>7}")
+        w, l, _ = (int(x) for x in m["ats"].split("-"))
+        if w + l:
+            se = 100 * (0.25 / (w + l)) ** 0.5
+            lines.append(f"  (ATS% noise: +/-{se:.1f} pts (1 SE) over {w + l} decided picks; the edge>= columns have fewer picks and more noise)")
         lines.append("")
     return "\n".join(lines).rstrip()
 
