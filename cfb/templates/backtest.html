@@ -198,6 +198,9 @@ const runLabel = r => r.id + ' · ' + (r.note || '(no note)') + (r.sweep ? ' [' 
 const wk = i => G.type[i] === 'P' ? 'post' : 'wk ' + G.week[i];
 const game = i => G.away[i] + ' @ ' + G.home[i];
 const lineOf = (run, i) => (run.line_diff && (i in run.line_diff)) ? run.line_diff[i] : G.line[i];
+// each game is stored once; a run whose line source or recorded final margin differs keeps its own (cfb/report.py)
+const srcOf = (run, i) => (run.src_diff && (i in run.src_diff)) ? run.src_diff[i] : G.src[i];
+const actualOf = (run, i) => (run.actual_diff && (i in run.actual_diff)) ? run.actual_diff[i] : G.actual[i];
 const allM = (run, split) => ((run.metrics[split] || {}).all) || null;
 const prevRun = id => { const k = D.runs.findIndex(r => r.id === id); return k > 0 ? D.runs[k - 1] : null; };
 
@@ -245,7 +248,7 @@ function stats(run, idx) {
   const p = D.preds[run.id];
   let n = 0, ae = 0, su = 0, nl = 0, aeL = 0, aeML = 0, suL = 0, nSuL = 0, w = 0, l = 0, push = 0;
   for (const i of idx) {
-    const pred = p[i], act = G.actual[i], line = lineOf(run, i);
+    const pred = p[i], act = actualOf(run, i), line = lineOf(run, i);
     n++; ae += Math.abs(pred - act); su += ((pred >= 0) === (act > 0)) ? 1 : 0;
     if (line == null) continue;
     nl++; aeL += Math.abs(line - act); aeML += Math.abs(pred - act);
@@ -286,6 +289,7 @@ function logColumns() {
     { key: 'id', label: 'Run', get: r => +r.id.slice(1), show: r => r.id },
     { key: 'when', label: 'When (UTC)', get: r => r.timestamp, show: r => r.timestamp.slice(0, 16).replace('T', ' ') },
     { key: 'commit', label: 'Commit', get: r => r.commit },
+    { key: 'seasons', label: 'Graded seasons', get: r => seasonsLabel(r.tune) + (r.cohort === 'context' ? ' (context)' : ''), cls: 'muted' },
     { key: 'note', label: 'Note', get: r => (r.note || '') + (r.sweep ? ' [' + r.sweep + ']' : ''), cls: 'wrap' },
     { key: 'diff', label: 'Differs from current config', get: diffText, cls: 'wrap muted' },
     { key: 'mae', label: 'MAE', num: true, get: r => t(r).model_mae, show: r => f2(t(r).model_mae) },
@@ -313,12 +317,13 @@ function renderLog() {
   }
   table.append(el('thead', {}, head));
   const body = el('tbody');
-  const latest = D.runs[D.runs.length - 1], lm = allM(latest, 'tune');
+  const base = RUN[D.default_run] || D.runs[D.runs.length - 1], lm = allM(base, 'tune');
   if (lm) {
     const tr = el('tr', { class: 'baseline' });
     for (const c of cols) {
       let v = '';
-      if (c.key === 'note') v = 'betting line (baseline), same games';
+      if (c.key === 'note') v = 'betting line (baseline): ' + base.id + ', ' + seasonsLabel(base.tune) + ' games';
+      if (c.key === 'seasons') v = seasonsLabel(base.tune);
       if (c.key === 'mae') v = f2(lm.line_mae);
       if (c.key === 'su') v = pct(lm.line_su_pct);
       if (c.key === 'hmae') { const hm = D.runs.slice().reverse().map(r => allM(r, 'holdout')).find(Boolean); v = hm ? f2(hm.line_mae) : ''; }
@@ -354,7 +359,8 @@ function selectRun(id) {
   const run = RUN[id];
   $('#run-select').value = id;
   const sel = $('#games-select'); sel.textContent = '';
-  sel.append(el('option', { value: 'tune' }, 'All tuning games (' + seasonsLabel(run.tune) + ')'));
+  sel.append(el('option', { value: 'tune' }, run.cohort === 'context'
+    ? 'Context: ' + seasonsLabel(run.tune) + ' (not the configured tuning set)' : 'Configured tuning set (' + seasonsLabel(run.tune) + ')'));
   for (const s of run.tune) sel.append(el('option', { value: String(s) }, 'Season ' + s));
   if (run.holdout && run.holdout.length) sel.append(el('option', { value: 'holdout' }, 'Holdout (' + seasonsLabel(run.holdout) + ')'));
   if (run.extra && run.extra.length) sel.append(el('option', { value: 'extra' }, 'Extra data, pre-2021 (' + seasonsLabel(run.extra) + '), robustness only'));
@@ -377,7 +383,8 @@ function renderRun() {
     tile('Straight-up picks', pct(s.su), 'line favorite: ' + pct(s.lineSu) + ' · ' + s.n + ' games'),
     tile('Against the spread', pct(s.ats), s.w + '-' + s.l + '-' + s.push + ' (W-L-push) · ±' + (s.w + s.l ? (50 / Math.sqrt(s.w + s.l)).toFixed(1) : '–') + ' pts noise (1 SE)'),
   );
-  $('#run-meta').textContent = 'Commit ' + run.commit + ' · ' + run.timestamp.replace('T', ' ').slice(0, 16) + ' UTC · lines: ' + run.lines +
+  $('#run-meta').textContent = (run.cohort_label ? run.cohort_label.charAt(0).toUpperCase() + run.cohort_label.slice(1) + ' · ' : '') +
+    'Commit ' + run.commit + ' · ' + run.timestamp.replace('T', ' ').slice(0, 16) + ' UTC · lines: ' + run.lines +
     (Object.keys(run.diff).length ? ' · differs from current config: ' + diffText(run) : ' · same recorded settings as the current config.yaml (the code may differ: see the commit)');
   renderWeekChart(run, idx);
   renderScatter(run, idx);
@@ -418,7 +425,7 @@ function weekly(run, idx) {
     const line = lineOf(run, i); if (line == null) continue;
     const key = G.type[i] === 'P' ? 99 : G.week[i];
     let b = buckets.get(key); if (!b) buckets.set(key, b = { key, n: 0, m: 0, l: 0 });
-    b.n++; b.m += Math.abs(p[i] - G.actual[i]); b.l += Math.abs(line - G.actual[i]);
+    b.n++; b.m += Math.abs(p[i] - actualOf(run, i)); b.l += Math.abs(line - actualOf(run, i));
   }
   return [...buckets.values()].sort((a, b) => a.key - b.key)
     .map(b => ({ label: b.key === 99 ? 'Post' : String(b.key), n: b.n, model: b.m / b.n, line: b.l / b.n }));
@@ -508,7 +515,7 @@ function renderScatter(run, idx) {
   for (const i of idx) {
     const pred = which === 'model' ? p[i] : lineOf(run, i);
     if (pred == null) continue;
-    pts.push({ i, x: pred, y: G.actual[i] });
+    pts.push({ i, x: pred, y: actualOf(run, i) });
   }
   if (!pts.length) { host.append(el('p', { class: 'hint', text: 'Nothing to plot.' })); return; }
   const W = Math.max(320, Math.round(host.clientWidth || 520)), H = Math.min(380, Math.round(W * 0.82));
@@ -546,7 +553,7 @@ function renderScatter(run, idx) {
     tip.append(el('div', { class: 't-title' }, G.season[i] + ' ' + wk(i) + ' · ' + game(i)));
     tip.append(el('div', { class: 't-row' }, el('strong', {}, signed(p[i], 1)), el('span', { class: 't-name', text: 'model' })));
     tip.append(el('div', { class: 't-row' }, el('strong', {}, line == null ? '–' : signed(line, 1)), el('span', { class: 't-name', text: 'line' })));
-    tip.append(el('div', { class: 't-row' }, el('strong', {}, signed(G.actual[i], 0)), el('span', { class: 't-name', text: 'actual (home − away)' })));
+    tip.append(el('div', { class: 't-row' }, el('strong', {}, signed(actualOf(run, i), 0)), el('span', { class: 't-name', text: 'actual (home − away)' })));
     tip.style.display = 'block';
     const scale = host.clientWidth / W, tx = x(best.x) * scale, ty = y(best.y) * scale, tw = tip.offsetWidth;
     tip.style.left = (tx + 14 + tw > host.clientWidth ? tx - 14 - tw : tx + 14) + 'px';
@@ -563,7 +570,7 @@ function renderScatter(run, idx) {
 function renderScatterTable(run, idx) {
   const host = $('#scatter-table'); host.textContent = '';
   const p = D.preds[run.id];
-  const order = idx.slice().sort((a, b) => Math.abs(p[b] - G.actual[b]) - Math.abs(p[a] - G.actual[a]));
+  const order = idx.slice().sort((a, b) => Math.abs(p[b] - actualOf(run, b)) - Math.abs(p[a] - actualOf(run, a)));
   const t = el('table');
   t.append(el('thead', {}, el('tr', {}, ...['Season', 'Week', 'Game', 'Model', 'Line', 'Actual', 'Model error'].map((h, k) => el('th', { class: k > 2 ? 'num' : '', text: h })))));
   const tb = el('tbody');
@@ -571,7 +578,7 @@ function renderScatterTable(run, idx) {
     const line = lineOf(run, i);
     tb.append(el('tr', {}, el('td', { text: G.season[i] }), el('td', { text: wk(i) }), el('td', { text: game(i) }),
       el('td', { class: 'num', text: signed(p[i], 1) }), el('td', { class: 'num', text: line == null ? '–' : signed(line, 1) }),
-      el('td', { class: 'num', text: signed(G.actual[i], 0) }), el('td', { class: 'num', text: signed(p[i] - G.actual[i], 1) })));
+      el('td', { class: 'num', text: signed(actualOf(run, i), 0) }), el('td', { class: 'num', text: signed(p[i] - actualOf(run, i), 1) })));
   }
   t.append(tb); host.append(t);
 }
@@ -623,7 +630,7 @@ function flipsTable(title, ids, A, B) {
       const line = lineOf(B, i);
       tb.append(el('tr', {}, el('td', {}, G.season[i] + ' ' + wk(i) + ' · ' + game(i)),
         el('td', { class: 'num', text: signed(pa[i], 1) }), el('td', { class: 'num', text: signed(pb[i], 1) }),
-        el('td', { class: 'num', text: f1(moved(i)) }), el('td', { class: 'num', text: signed(G.actual[i], 0) }),
+        el('td', { class: 'num', text: f1(moved(i)) }), el('td', { class: 'num', text: signed(actualOf(A, i), 0) }),
         el('td', { class: 'num', text: line == null ? '–' : signed(line, 1) })));
     }
   };
@@ -659,38 +666,63 @@ function renderCompare() {
     t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
   }
 
+  // Like with like (Astra item 3 review): changes only when both runs graded the same games with the
+  // same recorded final scores; ATS changes only when they also used the same lines (quote and source).
+  const pa = D.preds[A.id], pb = D.preds[B.id];
+  const sameOutcome = i => actualOf(A, i) === actualOf(B, i);
+  const sameLine = i => lineOf(A, i) === lineOf(B, i) && srcOf(A, i) === srcOf(B, i);
+  const cohortOf = (R, split) => split === 'tune' ? (R.cohort_label || 'tuning seasons ' + seasonsLabel(R.tune))
+    : split === 'holdout' ? 'holdout ' + seasonsLabel(R.holdout) : 'extra data (pre-2021) ' + seasonsLabel(R.extra || []);
+  const pairCell = (va, vb, fmt) => el('td', { class: 'num', text: (isNum(va) ? fmt(va) : '–') + ' | ' + (isNum(vb) ? fmt(vb) : '–') });
   for (const split of ['tune', 'holdout', 'extra']) {
     const ma = A.metrics[split], mb = B.metrics[split];
     if (!ma || !mb) continue;
-    const label = split === 'tune' ? 'tuning seasons ' + seasonsLabel(A.tune) : split === 'holdout' ? 'holdout ' + seasonsLabel(A.holdout) : 'extra data (pre-2021) ' + seasonsLabel(A.extra || []);
-    body.append(el('h3', { text: 'Metric changes · ' + label }));
-    if (split === 'holdout') body.append(el('p', { class: 'hint', text: 'Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.' }));
-    if (split === 'extra') body.append(el('p', { class: 'hint', text: 'Pre-2021 seasons: a robustness check only. They never feed a tuning choice or a pass/fail rule.' }));
-    const heads = ['', 'Games', 'MAE (− better)', 'SU% (+ better)', 'ATS% (+ better)'].concat(D.edges.map(e => 'ATS ' + e + '+'));
-    const t = el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((h, k) => el('th', { class: k ? 'num' : '', text: h })))));
-    const tb = el('tbody');
-    for (const g of D.groups) {
-      const a = ma[g.key], b = mb[g.key]; if (!a || !b || !a.n) continue;
-      tb.append(el('tr', {}, el('td', { text: g.label }), el('td', { class: 'num', text: a.n }),
-        deltaCell(a.model_mae, b.model_mae, 'num', true), deltaCell(a.su_pct, b.su_pct, 'pct', false), deltaCell(a.ats_pct, b.ats_pct, 'pct', false),
-        ...D.edges.map(e => deltaCell(a['ats' + e + '_pct'], b['ats' + e + '_pct'], 'pct', false))));
+    const fp = (R, k) => (R[k] || {})[split];
+    const sameGames = fp(A, 'games_fp') !== undefined && fp(A, 'games_fp') === fp(B, 'games_fp');
+    const sameLines = sameGames && fp(A, 'line_fp') === fp(B, 'line_fp');
+    if (!sameGames) {
+      body.append(el('h3', { text: 'Each run on its own · ' + (split === 'tune' ? 'graded seasons' : split === 'holdout' ? 'holdout' : 'extra data (pre-2021)') }));
+      body.append(el('p', { class: 'hint', text: 'The two runs graded different games (or recorded different final scores), so no changes are shown: only each run\'s own figures.' }));
+      const heads = ['Run', 'Cohort', 'Games', 'Model MAE', 'SU%', 'ATS W-L-P', 'ATS%', 'Line MAE', 'Games with a line'];
+      const t = el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((h, k) => el('th', { class: k > 1 ? 'num' : '', text: h })))));
+      const tb = el('tbody');
+      for (const [R, m] of [[A, ma.all], [B, mb.all]]) {
+        tb.append(el('tr', {}, el('td', { text: R.id }), el('td', { text: cohortOf(R, split) }), el('td', { class: 'num', text: m.n }),
+          el('td', { class: 'num', text: f2(m.model_mae) }), el('td', { class: 'num', text: pct(m.su_pct) }), el('td', { class: 'num', text: m.ats }),
+          el('td', { class: 'num', text: pct(m.ats_pct) }), el('td', { class: 'num', text: f2(m.line_mae) }), el('td', { class: 'num', text: m.n_lined })));
+      }
+      t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
+    } else {
+      body.append(el('h3', { text: 'Metric changes · ' + cohortOf(A, split) }));
+      if (split === 'holdout') body.append(el('p', { class: 'hint', text: 'Both runs evaluated the holdout. Comparing holdout numbers is itself a look at it.' }));
+      if (split === 'extra') body.append(el('p', { class: 'hint', text: 'Pre-2021 seasons: a robustness check only. They never feed a tuning choice or a pass/fail rule.' }));
+      if (!sameLines) body.append(el('p', { class: 'hint', text: 'The two runs graded against different lines: the ATS columns show each run\'s own figure (A | B), with no change.' }));
+      const heads = ['', 'Games', 'MAE (− better)', 'SU% (+ better)', 'ATS% (+ better)'].concat(D.edges.map(e => 'ATS ' + e + '+'));
+      const t = el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((h, k) => el('th', { class: k ? 'num' : '', text: h })))));
+      const tb = el('tbody');
+      const atsCell = (va, vb) => sameLines ? deltaCell(va, vb, 'pct', false) : pairCell(va, vb, pct);
+      for (const g of D.groups) {
+        const a = ma[g.key], b = mb[g.key]; if (!a || !b || !a.n) continue;
+        tb.append(el('tr', {}, el('td', { text: g.label }), el('td', { class: 'num', text: a.n }),
+          deltaCell(a.model_mae, b.model_mae, 'num', true), deltaCell(a.su_pct, b.su_pct, 'pct', false), atsCell(a.ats_pct, b.ats_pct),
+          ...D.edges.map(e => atsCell(a['ats' + e + '_pct'], b['ats' + e + '_pct']))));
+      }
+      // the baseline is "unchanged" only for the same lines on the same games; otherwise each run's own
+      const baselines = sameLines ? [['line (baseline): same lines, same games', ma.all]]
+        : [['line · ' + A.id + ' (' + ((A.line_src || {})[split] || '?') + ')', ma.all], ['line · ' + B.id + ' (' + ((B.line_src || {})[split] || '?') + ')', mb.all]];
+      for (const [name, la] of baselines) {
+        tb.append(el('tr', { class: 'baseline' }, el('td', { text: name }), el('td', { class: 'num', text: la.n_lined }),
+          el('td', { class: 'num', text: f2(la.line_mae) }), el('td', { class: 'num', text: pct(la.line_su_pct) }), el('td', { class: 'num', text: '–' }), ...D.edges.map(() => el('td', { class: 'num', text: '–' }))));
+      }
+      t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
     }
-    // "unchanged" only when both runs graded against the same lines on the same games; otherwise each run's own baseline
-    const sameLines = (A.line_fp || {})[split] !== undefined && (A.line_fp || {})[split] === (B.line_fp || {})[split];
-    const baselines = sameLines ? [['line (baseline): same lines, same games', ma.all]]
-      : [['line · ' + A.id + ' (' + ((A.line_src || {})[split] || '?') + ')', ma.all], ['line · ' + B.id + ' (' + ((B.line_src || {})[split] || '?') + ')', mb.all]];
-    for (const [name, la] of baselines) {
-      tb.append(el('tr', { class: 'baseline' }, el('td', { text: name }), el('td', { class: 'num', text: la.n_lined }),
-        el('td', { class: 'num', text: f2(la.line_mae) }), el('td', { class: 'num', text: pct(la.line_su_pct) }), el('td', { class: 'num', text: '–' }), ...D.edges.map(() => el('td', { class: 'num', text: '–' }))));
-    }
-    if (!sameLines) body.append(el('p', { class: 'hint', text: 'The two runs graded against different lines or games, so each has its own baseline.' }));
-    t.append(tb); body.append(el('div', { class: 'table-wrap' }, t));
 
-    // paired change: is it bigger than game-to-game noise? (team-clustered, as in `python -m cfb compare`)
-    const pa = D.preds[A.id], pb = D.preds[B.id], idx = [];
-    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) idx.push(i);
+    // paired change on the shared games with the same recorded outcome (team-clustered, as in `python -m cfb compare`)
+    const idx = []; let differing = 0;
+    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) { if (sameOutcome(i)) idx.push(i); else differing++; }
+    if (differing) body.append(el('p', { class: 'hint', text: differing + ' shared games are left out: the runs recorded different final scores for them.' }));
     if (idx.length > 1) {
-      const d = idx.map(i => Math.abs(pb[i] - G.actual[i]) - Math.abs(pa[i] - G.actual[i]));
+      const d = idx.map(i => Math.abs(pb[i] - actualOf(B, i)) - Math.abs(pa[i] - actualOf(A, i)));
       const p = pairedChange(d, idx.map(i => G.home[i]), idx.map(i => G.away[i]));
       if (p.seTeam === null) {  // an unusable clustered estimate is reported as such, never replaced by the independent SE
         body.append(el('p', { class: 'verdict' }, 'Paired MAE change on ' + p.n + ' shared games: ', el('strong', { text: signed(p.mean, 3) }),
@@ -705,18 +737,18 @@ function renderCompare() {
     }
   }
 
-  const pa = D.preds[A.id], pb = D.preds[B.id];
-  const su = (p, i) => ((p[i] >= 0) === (G.actual[i] > 0));
-  const ats = (run, p, i) => { const line = lineOf(run, i); if (line == null) return null; const e = p[i] - line; if (e === 0 || G.actual[i] === line) return null; return (G.actual[i] > line) === (e > 0); };
-  const splitLabel = { tune: 'tuning seasons', holdout: 'holdout', extra: 'extra data (pre-2021, robustness only)' };
+  const su = (R, p, i) => ((p[i] >= 0) === (actualOf(R, i) > 0));
+  const ats = (R, p, i) => { const line = lineOf(R, i); if (line == null) return null; const e = p[i] - line, act = actualOf(R, i); if (e === 0 || act === line) return null; return (act > line) === (e > 0); };
+  const splitLabel = { tune: 'graded seasons', holdout: 'holdout', extra: 'extra data (pre-2021, robustness only)' };
   for (const split of ['tune', 'holdout', 'extra']) {  // never mix extra data or the holdout into the tuning totals
     const common = [];
-    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split) common.push(i);
+    for (let i = 0; i < NG; i++) if (pa[i] != null && pb[i] != null && G.split[i] === split && sameOutcome(i)) common.push(i);
     if (!common.length) continue;
-    const suRW = common.filter(i => su(pa, i) && !su(pb, i)), suWR = common.filter(i => !su(pa, i) && su(pb, i));
-    const atsRW = common.filter(i => ats(A, pa, i) === true && ats(B, pb, i) === false), atsWR = common.filter(i => ats(A, pa, i) === false && ats(B, pb, i) === true);
+    const atsCommon = common.filter(sameLine);  // ATS flips only where both runs used the same line
+    const suRW = common.filter(i => su(A, pa, i) && !su(B, pb, i)), suWR = common.filter(i => !su(A, pa, i) && su(B, pb, i));
+    const atsRW = atsCommon.filter(i => ats(A, pa, i) === true && ats(B, pb, i) === false), atsWR = atsCommon.filter(i => ats(A, pa, i) === false && ats(B, pb, i) === true);
     body.append(el('h3', { text: 'Flipped picks · ' + splitLabel[split] }));
-    body.append(el('p', { class: 'verdict' }, common.length + ' shared games: straight-up net ',
+    body.append(el('p', { class: 'verdict' }, common.length + ' shared games (' + atsCommon.length + ' with the same line): straight-up net ',
       el('strong', { text: signed(suWR.length - suRW.length, 0) }), ', against the spread net ', el('strong', { text: signed(atsWR.length - atsRW.length, 0) }),
       '. Sorted by how far the predicted margin moved (home − away).'));
     const grid = el('div', { class: 'flips' });
@@ -735,7 +767,7 @@ function fillRunSelect(sel) {
 function init() {
   renderHeader();
   if (!D.runs.length) { renderLog(); $('#run-card').hidden = true; $('#compare-card').hidden = true; return; }
-  const latest = D.runs[D.runs.length - 1];
+  const latest = RUN[D.default_run] || D.runs[D.runs.length - 1];  // the latest run on the configured tuning set
   fillRunSelect($('#run-select')); fillRunSelect($('#cmp-a')); fillRunSelect($('#cmp-b'));
   $('#run-select').addEventListener('change', ev => selectRun(ev.target.value));
   $('#games-select').addEventListener('change', ev => { state.games = ev.target.value; renderRun(); });
@@ -747,7 +779,7 @@ function init() {
       renderScatter(RUN[state.run], gamesFor(RUN[state.run], state.games));
     });
   }
-  state.cmpA = D.runs[0].id; state.cmpB = latest.id;
+  state.cmpA = D.runs[0].id; state.cmpB = latest.id;  // v1 against the latest tuning-set run: like with like
   $('#cmp-a').value = state.cmpA; $('#cmp-b').value = state.cmpB;
   $('#cmp-a').addEventListener('change', ev => { state.cmpA = ev.target.value; renderCompare(); });
   $('#cmp-b').addEventListener('change', ev => { state.cmpB = ev.target.value; renderCompare(); });

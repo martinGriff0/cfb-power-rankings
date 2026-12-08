@@ -233,6 +233,8 @@ def cmd_backtest(args, cfg) -> int:
         raise ConfigError("--extra needs backtest.extra_seasons in config.yaml")
     extra_first = int(bt.get("extra_warmup_from", min(extra) - 1)) if extra else 0
     sweep_key, sweep_values = parse_sweep(args.sweep) if args.sweep else (None, [None])
+    configured = load_config(args.config)["backtest"]["tune_seasons"]  # the file's own tuning set, without --set
+    cohort_of_run = "tuning set" if sorted(tune) == sorted(configured) else "context"
     if holdout:
         holdout_warning(cfg, holdout, len(sweep_values))
     if extra:
@@ -307,6 +309,7 @@ def cmd_backtest(args, cfg) -> int:
             "tune_seasons": tune,
             "holdout_seasons": holdout,
             "holdout_evaluated": bool(holdout),
+            "cohort": cohort_of_run,
             "extra_seasons": extra,
             "line_source": line_source,
             "total_line_source": total_source,
@@ -333,6 +336,8 @@ def print_run(s: dict, cfg: dict) -> None:
     print(f"Lines used: {s['line_source']}")
     if s.get("total_line_source"):
         print(f"Totals lines used: {s['total_line_source']}")
+    if s.get("cohort"):
+        print(f"Cohort: {s['cohort']}" + (" (these seasons aren't the configured tuning set: context only)" if s["cohort"] == "context" else ""))
     for note in s.get("roster_notes") or []:
         print(f"Roster {note}")
     print()

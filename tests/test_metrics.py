@@ -443,3 +443,62 @@ def test_extra_data_carries_no_totals_grades():
         r["split"] = "extra"
     metrics = compute(rows, cfg)
     assert "n_total_lined" not in metrics["extra"]["all"] and "ou" not in metrics["extra"]["all"]
+
+
+# ---- like-with-like comparisons (Astra item 3 review) --------------------------------------------
+def test_fingerprints_compare_like_with_like():
+    from cfb.experiments import games_fingerprint, line_fingerprint
+
+    a = [make_row(game(28, 20, 1), 3.0, 0, 0, line(0.0), "tune")]
+    b = [make_row(game(28, 20, 1), 5.0, 0, 0, Line(-0.0, "Bovada", "closing"), "tune")]  # -0.0 is the same line
+    assert games_fingerprint(a) == games_fingerprint(b) and line_fingerprint(a) == line_fingerprint(b)
+    corrected = [make_row(game(31, 20, 1), 3.0, 0, 0, line(0.0), "tune")]  # a corrected final score
+    assert games_fingerprint(corrected) != games_fingerprint(a) and line_fingerprint(corrected) != line_fingerprint(a)
+    other_book = [make_row(game(28, 20, 1), 3.0, 0, 0, Line(0.0, "teamrankings", "closing"), "tune")]
+    assert games_fingerprint(other_book) == games_fingerprint(a) and line_fingerprint(other_book) != line_fingerprint(a)
+
+
+def _compare(monkeypatch, rows_a, rows_b, tune_a=(2023, 2024), tune_b=(2023, 2024)):
+    import cfb.experiments as ex
+    from cfb.config import load_config
+    from cfb.metrics import compute
+
+    cfg = load_config()
+    summaries = {
+        run: {"run_id": run, "note": "", "git_commit": "x", "timestamp": "t", "config": {}, "tune_seasons": list(tune),
+              "metrics": compute(rows, cfg)}
+        for run, rows, tune in (("A", rows_a, tune_a), ("B", rows_b, tune_b))
+    }
+    monkeypatch.setattr(ex, "load_summary", lambda run: summaries[run])
+    monkeypatch.setattr(ex, "load_rows", lambda run: rows_a if run == "A" else rows_b)
+    lines = []
+    ex.compare_runs("A", "B", cfg, out=lines.append)
+    return "\n".join(lines)
+
+
+def test_compare_shows_each_cohort_on_its_own_when_the_games_differ(monkeypatch):
+    rows_a = [make_row(game(28, 20, g), 3.0, 0, 0, line(1.0), "tune") for g in (1, 2)]
+    rows_b = [make_row(game(28, 20, g), 3.0, 0, 0, line(1.0), "tune") for g in (3, 4)]
+    text = _compare(monkeypatch, rows_a, rows_b, tune_b=(2021, 2022))
+    assert "graded different games" in text and "Metric changes" not in text and "->" not in text.split("Each run")[-1]
+    assert "configured tuning set (2023-2024): 2 games" in text
+    assert "context: 2021-2022, not the configured tuning set (2023-2024): 2 games" in text
+
+
+def test_compare_keeps_ats_apart_when_the_lines_differ(monkeypatch):
+    rows_a = [make_row(game(28, 20, 1), 3.0, 0, 0, line(1.0), "tune"), make_row(game(24, 21, 2), 2.0, 0, 0, line(1.0), "tune")]
+    rows_b = [make_row(game(28, 20, 1), 9.0, 0, 0, Line(1.0, "DraftKings", "closing"), "tune"),
+              make_row(game(24, 21, 2), 0.5, 0, 0, line(1.0), "tune")]
+    text = _compare(monkeypatch, rows_a, rows_b)
+    assert "Metric changes" in text and "ATS columns show each run's own figure" in text
+    assert "each has its own baseline" in text and "unchanged" not in text
+    assert "(2 shared games, 1 with the same line)" in text  # ATS flips only on the game with the same line
+
+
+def test_compare_leaves_out_games_whose_recorded_score_changed(monkeypatch):
+    rows_a = [make_row(game(28, 20, g), 3.0, 0, 0, line(1.0), "tune") for g in (1, 2, 3)]
+    rows_b = [make_row(game(28, 20, 1), 4.0, 0, 0, line(1.0), "tune"), make_row(game(31, 20, 2), 4.0, 0, 0, line(1.0), "tune"),
+              make_row(game(28, 20, 3), 5.0, 0, 0, line(1.0), "tune")]
+    text = _compare(monkeypatch, rows_a, rows_b)
+    assert "graded different games (or recorded different final margins)" in text  # no metric changes
+    assert "1 shared games are left out" in text and "Paired MAE change, tune games (2)" in text

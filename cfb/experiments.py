@@ -161,11 +161,38 @@ def implied_settings(flat: dict, extra_seasons) -> dict:
     return {k: v for k, v in implied.items() if k not in flat}
 
 
-def line_fingerprint(rows: list[dict]) -> str:
-    """Which lines a run graded against, on which games: equal fingerprints mean the same line
-    (margin, provider, kind) on the same games, so the line's baseline numbers are the same."""
-    key = sorted((r["game_id"], r["line_margin"], r["line_provider"], r["line_kind"]) for r in rows)
+def _number(x):
+    return 0.0 if x == 0 else x  # one spelling for zero: -0.0 and 0.0 are the same line
+
+
+def _digest(key) -> str:
     return hashlib.sha1(json.dumps(key).encode()).hexdigest()[:12]
+
+
+def games_fingerprint(rows: list[dict]) -> str:
+    """Which games a run graded, with the final margins it recorded. Equal fingerprints mean the same
+    games and the same outcomes, the condition for comparing performance numbers between runs."""
+    return _digest(sorted((r["game_id"], r["actual_margin"]) for r in rows))
+
+
+def line_fingerprint(rows: list[dict]) -> str:
+    """Which lines a run graded against: the line (margin, provider, kind) on each game, with the
+    game's recorded final margin. Equal fingerprints mean the same lines on the same games with the
+    same outcomes, the condition for calling a baseline unchanged and for comparing ATS numbers."""
+    return _digest(sorted((r["game_id"], _number(r["line_margin"]), r["line_provider"], r["line_kind"], r["actual_margin"]) for r in rows))
+
+
+def cohort(summary: dict, configured_tune: list[int]) -> str:
+    """'tuning set' when a run graded the configured tuning seasons, else 'context'. Runs from item 3
+    on record it; older runs are judged against the current config."""
+    return summary.get("cohort") or ("tuning set" if sorted(summary["tune_seasons"]) == sorted(configured_tune) else "context")
+
+
+def cohort_label(summary: dict, configured_tune: list[int]) -> str:
+    seasons = seasons_label(summary["tune_seasons"])
+    if cohort(summary, configured_tune) == "tuning set":
+        return f"configured tuning set ({seasons})"
+    return f"context: {seasons}, not the configured tuning set ({seasons_label(configured_tune)})"
 
 
 def holdout_looks() -> int:
@@ -278,6 +305,7 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
 
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
     metric_defs = COMPARE_METRICS + [(f"ats{e}_pct", f"ATS {e}+", "pct", 1) for e in edges]
+    configured = cfg["backtest"]["tune_seasons"]
     for split in SPLITS:
         if split not in sa["metrics"] or split not in sb["metrics"]:
             continue
@@ -286,7 +314,19 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         ma, mb = sa["metrics"][split], sb["metrics"][split]
         if split == "extra":
             out("\n(Extra data, pre-2021: a robustness check only. It never decides anything.)")
+        xa, xb = split_rows(ra, split), split_rows(rb, split)
+        if games_fingerprint(xa) != games_fingerprint(xb):  # like with like only: same games, same final margins
+            out(f"\n{SPLIT_TITLES[split]}: the two runs graded different games (or recorded different final margins), "
+                "so no changes are shown. Each run's own numbers:")
+            for run, s, m in ((a, sa, ma["all"]), (b, sb, mb["all"])):
+                label = cohort_label(s, configured) if split == "tune" else seasons_label(s.get(split + "_seasons") or [])
+                out(f"  {run:6} {label}: {m['n']} games, MAE {num(m['model_mae'])}, SU {pct(m['su_pct'])}, "
+                    f"ATS {m['ats']} ({pct(m['ats_pct'])}); line MAE {num(m['line_mae'])} on {m['n_lined']} games")
+            continue
+        same_lines = line_fingerprint(xa) == line_fingerprint(xb)
         out(f"\nMetric changes, {SPLIT_TITLES[split]} {seasons_label(sa.get(split + '_seasons') or [])}  ({a} -> {b}; '+' = better)")
+        if not same_lines:
+            out("(The runs graded against different lines: ATS columns show each run's own figure, with no change.)")
         head = f"{'':18}{'games':>6}" + "".join(f" {label:>21}" for _, label, _, _ in metric_defs)
         out(head)
         for group in ma:
@@ -299,16 +339,18 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
                 if va is None or vb is None:
                     cells.append(f"{'-':>21}")
                     continue
+                if key.startswith("ats") and not same_lines:
+                    cells.append(f"{fmt(va):>7} | {fmt(vb):>7}    ")
+                    continue
                 delta = (vb - va) * (100 if kind == "pct" else 1)
                 better = "+" if delta * sign > 1e-12 else ("-" if delta * sign < -1e-12 else " ")
                 cells.append(f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.2f}" if kind == "num" else f"{fmt(va):>7}->{fmt(vb):>7} {better}{abs(delta):.1f}")
             out(f"{group_label(group, cfg):18}{ma[group]['n']:>6}" + "".join(f" {c:>21}" for c in cells))
-        xa, xb = split_rows(ra, split), split_rows(rb, split)
-        if line_fingerprint(xa) == line_fingerprint(xb):  # "unchanged" only for the same lines on the same games
+        if same_lines:  # "unchanged" only for the same lines on the same games with the same outcomes
             line = ma["all"]
             out(f"{'line (baseline)':18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])} (same lines on the same games, unchanged)")
         else:
-            out("line (baseline): the two runs graded against different lines or games, so each has its own baseline:")
+            out("line (baseline): the two runs graded against different lines, so each has its own baseline:")
             for run, m, rows in ((a, ma, xa), (b, mb, xb)):
                 line = m["all"]
                 out(f"{'  ' + run:18}{line['n_lined']:>6}  MAE {num(line['line_mae'])}, SU {pct(line['line_su_pct'])}  ({source_summary(rows)})")
@@ -317,6 +359,14 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
     if not common:
         out("\nThe two runs share no games.")
         return
+    differing = [g for g in common if ra[g]["actual_margin"] != rb[g]["actual_margin"]]
+    if differing:
+        out(f"\n({len(differing)} shared games are left out of everything below: the runs recorded different final margins for them.)")
+    common = [g for g in common if g not in set(differing)]
+
+    def same_line(gid):
+        x, y = ra[gid], rb[gid]
+        return (_number(x["line_margin"]), x["line_provider"], x["line_kind"]) == (_number(y["line_margin"]), y["line_provider"], y["line_kind"])
 
     for split in SPLITS:  # is the MAE change bigger than game-to-game noise?
         ids = [g for g in common if ra[g]["split"] == split]
@@ -359,7 +409,10 @@ def compare_runs(a: str, b: str, cfg: dict, top: int = 15, out: Callable[[str], 
         if not ids:
             continue
         f = pick_flips(ra, rb, ids)
-        out(f"\n=== Flipped picks: {SPLIT_TITLES[split]} ({len(ids)} shared games) ===")
+        ats_ids = {g for g in ids if same_line(g)}  # ATS flips only where both runs used the same line
+        f["ats_rw"] = [g for g in f["ats_rw"] if g in ats_ids]
+        f["ats_wr"] = [g for g in f["ats_wr"] if g in ats_ids]
+        out(f"\n=== Flipped picks: {SPLIT_TITLES[split]} ({len(ids)} shared games, {len(ats_ids)} with the same line) ===")
         show("Straight-up: right -> wrong", f["su_rw"])
         show("Straight-up: wrong -> right", f["su_wr"])
         show("Against the spread: right -> wrong", f["ats_rw"])

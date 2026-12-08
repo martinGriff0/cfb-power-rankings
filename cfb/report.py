@@ -12,14 +12,17 @@ import json
 from pathlib import Path
 
 from .config import ROOT, flatten, load_config
-from .experiments import RUNS_DIR, existing_run_ids, holdout_looks, implied_settings, line_fingerprint, load_rows, load_summary
+from .experiments import (
+    RUNS_DIR, cohort, cohort_label, existing_run_ids, games_fingerprint, holdout_looks, implied_settings, line_fingerprint,
+    load_rows, load_summary,
+)  # fmt: skip
 from .lines import source_summary
 from .metrics import group_label
 from .timeutil import iso, utcnow
 
 TEMPLATE = Path(__file__).parent / "templates" / "backtest.html"
 OUT_PATH = ROOT / "docs" / "backtest.html"
-GAME_FIELDS = ("id", "season", "week", "type", "date", "home", "away", "neutral", "conf", "actual", "line", "split")
+GAME_FIELDS = ("id", "season", "week", "type", "date", "home", "away", "neutral", "conf", "actual", "line", "src", "split")
 
 
 def config_diff(flat: dict, extra_seasons, current: dict) -> dict:
@@ -37,18 +40,24 @@ def build_payload() -> dict:
     index: dict[int, int] = {}
     runs, preds = [], {}
     group_keys: list[str] = []
+    sources: dict[str, int] = {}  # line sources ("Bovada closing", ...) stored as small codes: equality is all the page needs
     for run_id in existing_run_ids():
         if not (RUNS_DIR / run_id / "summary.json").exists():
             continue
         s = load_summary(run_id)
         flat = flatten(s["config"])
         run_preds: dict[int, float] = {}
+        # Each game is stored once, with the first run's line, line source and final margin; a run that
+        # differs keeps its own value here, so every per-run figure and comparison uses that run's own.
         line_diff: dict[int, float | None] = {}
+        src_diff: dict[int, int] = {}
+        actual_diff: dict[int, int] = {}
         rows = load_rows(run_id)
         by_split: dict[str, list[dict]] = {}
         for r in rows:
             by_split.setdefault(r["split"], []).append(r)
         for r in rows:
+            src = sources.setdefault(f"{r['line_provider']} {r['line_kind']}" if r.get("line_provider") else "", len(sources))
             i = index.get(r["game_id"])
             if i is None:
                 i = index[r["game_id"]] = len(games["id"])
@@ -57,11 +66,16 @@ def build_payload() -> dict:
                     ("type", "P" if r["season_type"] == "postseason" else "R"), ("date", r["date"]),
                     ("home", r["home"]), ("away", r["away"]), ("neutral", r["neutral"]),
                     ("conf", r["conference_game"]), ("actual", r["actual_margin"]),
-                    ("line", r["line_margin"]), ("split", r["split"]),
+                    ("line", r["line_margin"]), ("src", src), ("split", r["split"]),
                 ):  # fmt: skip
                     games[key].append(value)
-            elif games["line"][i] != r["line_margin"]:  # this run used a different line config
-                line_diff[i] = r["line_margin"]
+            else:
+                if games["line"][i] != r["line_margin"]:  # this run used a different line config
+                    line_diff[i] = r["line_margin"]
+                if games["src"][i] != src:
+                    src_diff[i] = src
+                if games["actual"][i] != r["actual_margin"]:  # a corrected final score
+                    actual_diff[i] = r["actual_margin"]
             run_preds[i] = r["model_margin"]
         preds[run_id] = run_preds
         for split in s["metrics"].values():
@@ -82,13 +96,19 @@ def build_payload() -> dict:
                 "config": flat,
                 "diff": config_diff(flat, s.get("extra_seasons"), current),
                 "implied": implied_settings(flat, s.get("extra_seasons")),
-                "line_fp": {k: line_fingerprint(v) for k, v in by_split.items()},  # same value = same lines, same games
+                "cohort": cohort(s, cfg["backtest"]["tune_seasons"]),
+                "cohort_label": cohort_label(s, cfg["backtest"]["tune_seasons"]),
+                "games_fp": {k: games_fingerprint(v) for k, v in by_split.items()},  # same value = same games, same outcomes
+                "line_fp": {k: line_fingerprint(v) for k, v in by_split.items()},  # ... and the same lines
                 "line_src": {k: source_summary(v) for k, v in by_split.items()},
                 "line_diff": line_diff,
+                "src_diff": src_diff,
+                "actual_diff": actual_diff,
                 "metrics": s["metrics"],
             }
         )
     n = len(games["id"])
+    tuning = [r["id"] for r in runs if r["cohort"] == "tuning set"]
     seasons = [g for g in group_keys if g.startswith("s") and g[1:].isdigit()]
     others = [g for g in group_keys if g not in seasons]
     ordered = others[:1] + sorted(seasons) + others[1:]  # "all", seasons, then the rest
@@ -101,6 +121,8 @@ def build_payload() -> dict:
         "line_note": f"{cfg['lines']['providers'][0]} {cfg['lines']['prefer']} spread; extra data: TeamRankings closing spread",
         "edges": cfg["report"]["edge_thresholds"],
         "groups": [{"key": k, "label": group_label(k, cfg)} for k in ordered],
+        "default_run": tuning[-1] if tuning else (runs[-1]["id"] if runs else None),  # the latest tuning-set run
+        "sources": sorted(sources, key=sources.get),  # code -> line source
         "runs": runs,
         "games": games,
         "preds": {rid: [p.get(i) for i in range(n)] for rid, p in preds.items()},
