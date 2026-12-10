@@ -88,11 +88,21 @@ def test_each_outcome_has_one_reading():
 
 
 def test_todays_model_is_pinned_to_the_registered_commit():
+    """Self-contained: the pinned file is injected, so this passes in the scheduled job's depth-1
+    checkout (no fbd5839 there) and after any legitimate later config edit. The replication command
+    itself reads the real commit and stays strict."""
+    import subprocess
+
     text = CONFIG_PATH.read_text(encoding="utf-8")
     assert rep.pinned_config_problems(show=lambda spec: text) == []
     changed = text.replace("mov_cap: 28 # margins", "mov_cap: 21 # margins", 1)
     assert changed != text and "srs.mov_cap" in rep.pinned_config_problems(show=lambda spec: changed)[0]
-    assert rep.pinned_config_problems() == []  # the real config.yaml still matches fbd5839
+
+    def missing(spec):  # the historical object isn't in this checkout
+        raise subprocess.CalledProcessError(128, ["git", "show", spec], stderr="fatal: invalid object name 'fbd5839'")
+
+    problems = rep.pinned_config_problems(show=missing)
+    assert len(problems) == 1 and problems[0].startswith(f"can't read config.yaml at {rep.CONFIG_COMMIT}")
 
 
 # ---- the one request -------------------------------------------------------------------------------------
