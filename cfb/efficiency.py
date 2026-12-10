@@ -33,7 +33,7 @@ from typing import Iterable
 
 from .api import CALL_LOG, ApiError, CFBDClient
 from .cache import RawCache
-from .config import EFFICIENCY_MARGINS, ConfigError
+from .config import EFFICIENCY_MARGINS, SEALED_HOLDOUT, ConfigError
 from .data import Game, load_games
 from .timeutil import iso, utcnow
 
@@ -60,19 +60,23 @@ def attempts_logged(log_path: Path = CALL_LOG) -> int:
         return sum(part.startswith(ENDPOINT + "?") for row in csv.DictReader(fh) for part in (row.get("requests") or "").split(" | "))
 
 
-def request_allowed(used: int, params: dict) -> bool:
-    """Within the pre-registered 8, any item 4 request; the 9th and 10th only for the amended checks."""
+def request_allowed(used: int, params: dict, holdout_look: bool = False) -> bool:
+    """Within the pre-registered 8, any item 4 request; the 9th and 10th only for the amended checks.
+    The holdout look adds the one pre-registered request: its season's whole-season fetch (the 11th)."""
+    if holdout_look:
+        return used + 1 <= AMENDED_CAP + 1 and params.get("year") in SEALED_HOLDOUT and params.get("seasonType") == "both" \
+            and "week" not in params
     if used + 1 <= ATTEMPT_CAP:
         return True
     return used + 1 <= AMENDED_CAP and (params.get("year"), params.get("seasonType"), params.get("week")) in AMENDED_REQUESTS
 
 
-def _guarded_get(client: CFBDClient, **params) -> list:
+def _guarded_get(client: CFBDClient, holdout_look: bool = False, **params) -> list:
     """One item 4 request, refused if it would pass the cap counted across ALL commands (the client
     itself only caps one command)."""
     this_command = sum(1 for c in getattr(client, "calls", []) if (c[0] if isinstance(c, tuple) else c.endpoint) == ENDPOINT)
     used = attempts_logged() + this_command
-    if not request_allowed(used, params):
+    if not request_allowed(used, params, holdout_look):
         raise ConfigError(f"item 4's cap: {used} requests already made (failed ones included); the pre-registered cap is "
                           f"{ATTEMPT_CAP}, amended to {AMENDED_CAP} solely for the 2024 gap checks of weeks 4, 12 and 14. "
                           "Another request needs the owner's OK first.")
@@ -138,7 +142,7 @@ def _pair_issues(game: Game, home: dict, away: dict) -> list[str]:
     return sorted(set(issues))
 
 
-def validate_season(rows: list[dict], games: list[Game], confirmed_gaps: Iterable[int] = ()) -> dict:
+def validate_season(rows: list[dict], games: list[Game], confirmed_gaps: Iterable[int] = (), sealed: bool = False) -> dict:
     """Check one season's rows against its schedule. ``games`` must be that season's games named as in
     that season's own records (``load_games(cache, [season])``). Returns a report; ``ok`` is False on
     any unexplained missing FBS-vs-FBS pair or any conflict, and ``pairs`` holds every valid pair.
@@ -190,8 +194,9 @@ def validate_season(rows: list[dict], games: list[Game], confirmed_gaps: Iterabl
     # Diagnostics, never a pass/fail: ppa x plays against totalPPA, and whether garbage time looks
     # excluded (lopsided games should have fewer eligible plays per offense).
     ppa_gaps = [abs(o.ppa * o.plays - o.total_ppa) for p in pairs.values() for o in (p.home, p.away)]
-    close = [o.plays for g in fbs_games if g.id in pairs and abs(g.margin) <= 14 for o in (pairs[g.id].home, pairs[g.id].away)]
-    blowout = [o.plays for g in fbs_games if g.id in pairs and abs(g.margin) >= 35 for o in (pairs[g.id].home, pairs[g.id].away)]
+    # A sealed season's margins aren't summarized at all, not even for this diagnostic.
+    close = [] if sealed else [o.plays for g in fbs_games if g.id in pairs and abs(g.margin) <= 14 for o in (pairs[g.id].home, pairs[g.id].away)]
+    blowout = [] if sealed else [o.plays for g in fbs_games if g.id in pairs and abs(g.margin) >= 35 for o in (pairs[g.id].home, pairs[g.id].away)]
     ok = not (missing_fbs or conflicts_fbs or duplicates)
     return {
         "ok": ok,
@@ -238,11 +243,15 @@ def describe(season: int, report: dict) -> str:
     return text + ("" if r["ok"] else "  -> CHECK FAILED")
 
 
-def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bool = False) -> str:
+def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bool = False, holdout_look: bool = False) -> str:
     """One call for a season with no file; a saved file is never re-fetched (retrying is a separate,
     deliberate step: delete the file). The response is checked against the schedule and saved with its
     request, receipt time, hash and check result. A failed check raises after saving, so the caller
     stops and nothing is spent on later seasons."""
+    sealed = season in SEALED_HOLDOUT
+    if sealed and not holdout_look:
+        raise ConfigError(f"{season} is the sealed holdout: its efficiency data is fetched only for the owner-authorized look "
+                          f"(fetch --season {season} --advanced --holdout-look)")
     path = cache.season_path(KIND, season)
     cached = cache.read(path)
     if cached is not None:
@@ -254,8 +263,8 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
     games = load_games(cache, [season]).get(season) or []
     if not games:
         raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
-    data = _guarded_get(client, year=season, **PARAMS)
-    report = validate_season(data, games)
+    data = _guarded_get(client, holdout_look=sealed, year=season, **PARAMS)
+    report = validate_season(data, games, sealed=sealed)
     meta = {
         "kind": KIND,
         "endpoint": ENDPOINT,
@@ -303,6 +312,8 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
     with that evidence, and the season's rows stay exactly as fetched. A game the week's response does
     have means the season response was incomplete; a response that can't prove itself is
     inconclusive. Either way: stop, nothing recorded."""
+    if season in SEALED_HOLDOUT:  # a gap in the sealed season needs the owner's OK and a new amendment
+        raise ConfigError(f"{season} is the sealed holdout: a gap check there isn't pre-registered")
     path = cache.season_path(KIND, season)
     cached = cache.read(path)
     if cached is None:
@@ -357,12 +368,15 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
     return describe(season, validate_season(data, games, confirmed_gap_ids(meta)))
 
 
-def load_efficiency(cache: RawCache, seasons: Iterable[int]) -> tuple[dict[int, EffObs], list[str]]:
+def load_efficiency(cache: RawCache, seasons: Iterable[int], allow_sealed: bool = False) -> tuple[dict[int, EffObs], list[str]]:
     """Every valid pair for the given seasons, re-checked against the schedule now. A missing file, a
     file changed since it was fetched, or a failed check stops the caller."""
     obs: dict[int, EffObs] = {}
     notes = []
     scheduled: dict[int, int] = {}  # played game id -> season: pairs are keyed by id alone
+    sealed_asked = sorted(set(seasons) & set(SEALED_HOLDOUT))
+    if sealed_asked and not allow_sealed:
+        raise ConfigError(f"{sealed_asked} is the sealed holdout: its efficiency data is read only by item 4's registered look")
     for season in sorted(seasons):
         games = load_games(cache, [season]).get(season) or []
         if not games:  # an empty schedule would pass the check vacuously
@@ -377,7 +391,7 @@ def load_efficiency(cache: RawCache, seasons: Iterable[int]) -> tuple[dict[int, 
             raise ConfigError(f"no {season} efficiency data: python -m cfb fetch --season {season} --advanced (one call)")
         if content_hash(cached["data"]) != cached["meta"].get("sha256"):
             raise ConfigError(f"{path} changed since it was fetched (content hash differs)")
-        report = validate_season(cached["data"], games, confirmed_gap_ids(cached["meta"]))
+        report = validate_season(cached["data"], games, confirmed_gap_ids(cached["meta"]), sealed=season in SEALED_HOLDOUT)
         if not report["ok"]:
             raise ConfigError(describe(season, report))
         repeated = sorted(set(obs) & set(report["pairs"]))

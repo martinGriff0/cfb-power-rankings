@@ -129,13 +129,13 @@ def group_label(key: str, cfg: dict) -> str:
     return key
 
 
-def compute(rows: list[dict], cfg: dict) -> dict:
+def compute(rows: list[dict], cfg: dict, spreads_only: bool = False) -> dict:
     edges = [int(e) for e in cfg["report"]["edge_thresholds"]]
     out = {}
     for split in SPLITS:
         sub = [r for r in rows if r["split"] == split]
-        if sub:  # pre-2021 extra data: no totals grades (they're outside item 3)
-            out[split] = {key: summarize(rs, edges, totals=split != "extra") for key, rs in groups(sub, cfg).items()}
+        if sub:  # pre-2021 extra data and item 4's spread-only holdout look: no totals grades
+            out[split] = {key: summarize(rs, edges, totals=split != "extra" and not spreads_only) for key, rs in groups(sub, cfg).items()}
     return out
 
 

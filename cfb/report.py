@@ -45,6 +45,8 @@ def build_payload() -> dict:
         if not (RUNS_DIR / run_id / "summary.json").exists():
             continue
         s = load_summary(run_id)
+        if not s.get("games"):  # an item 4 holdout look that ended before scoring: logged, nothing to show
+            continue
         flat = flatten(s["config"])
         run_preds: dict[int, float] = {}
         # Each game is stored once, with the first run's line, line source and final margin; a run that

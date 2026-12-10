@@ -42,8 +42,9 @@ def make_row(
     split: str,
     total: float | None = None,
     total_line: TotalLine | None = None,
+    spreads_only: bool = False,
 ) -> dict:
-    """One graded game. Margins are home minus away; errors are prediction minus actual.
+    """One graded game. ``spreads_only`` (item 4's holdout look) leaves every total column empty. Margins are home minus away; errors are prediction minus actual.
 
     Predictions are rounded FIRST and every graded column is derived from the rounded values,
     so anyone re-grading from games.csv (a spreadsheet, the report page) gets identical results.
@@ -78,8 +79,8 @@ def make_row(
         "edge": None,
         "ats_pick": "",
         "ats_result": "",
-        "model_total": None if total is None else round(total, 2),
-        "actual_total": game.home_points + game.away_points,
+        "model_total": None if total is None or spreads_only else round(total, 2),
+        "actual_total": None if spreads_only else game.home_points + game.away_points,
         "line_total": None,
         "total_line_provider": "",
         "total_line_kind": "",
@@ -89,7 +90,7 @@ def make_row(
         "ou_pick": "",
         "ou_result": "",
     }
-    grade_total(row, total_line)
+    grade_total(row, None if spreads_only else total_line)
     if line is not None:
         edge = round(model - line.margin, 2)
         row.update(
@@ -142,6 +143,7 @@ def evaluation_rows(
     totals: dict[int, TotalLine] | None = None,
     efficiency: dict | None = None,
     diagnostics: dict | None = None,
+    spreads_only: bool = False,
 ) -> list[dict]:
     """Run the engine through the last evaluated season, grading each evaluated game with the
     snapshot taken BEFORE its slate (so it never sees its own or any later result). ``efficiency``
@@ -170,7 +172,8 @@ def evaluation_rows(
                     lines.get(g.id),
                     "holdout" if g.season in holdout else "tune",
                     snap.srs_total(g.home, g.away),
-                    (totals or {}).get(g.id),
+                    None if spreads_only else (totals or {}).get(g.id),
+                    spreads_only=spreads_only,
                 )
             )
 
