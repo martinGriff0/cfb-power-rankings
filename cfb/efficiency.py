@@ -52,11 +52,14 @@ AMENDED_REQUESTS = frozenset({(2024, "regular", 4), (2024, "regular", 12), (2024
 # The 2026 replication (pre-registered 2026-12-10): one more request, 2026's whole season, the 12th, only
 # once the season is shown complete (cfb.replication.completeness). = cfb.replication.SEASON
 REPLICATION_SEASON = 2026
+REPLICATION_ORDINAL = 12  # the replication request is exactly the 12th item 4 request, never another
+LEDGER = CALL_LOG  # the request ledger the caps count (data/api_calls.csv); tests point it elsewhere
 
 
-def attempts_logged(log_path: Path = CALL_LOG) -> int:
+def attempts_logged(log_path: Path | None = None) -> int:
     """Item 4 requests already made, failed ones included: the client records a request before sending
-    it, and every command's requests are logged in data/api_calls.csv."""
+    it, and every command's requests are logged in data/api_calls.csv (``LEDGER``)."""
+    log_path = log_path or LEDGER
     if not log_path.exists():
         return 0
     with open(log_path, encoding="utf-8", newline="") as fh:
@@ -66,10 +69,13 @@ def attempts_logged(log_path: Path = CALL_LOG) -> int:
 def request_allowed(used: int, params: dict, holdout_look: bool = False, replication: bool = False) -> bool:
     """Within the pre-registered 8, any item 4 request; the 9th and 10th only for the amended checks.
     The holdout look adds the one pre-registered request: its season's whole-season fetch (the 11th).
-    The 2026 replication adds one more: 2026's whole-season fetch (the 12th)."""
+    The 2026 replication adds one more: 2026's whole-season fetch, exactly the 12th. Any other 2026
+    request is refused whatever the ledger says, so a missing or shortened ledger can't let one through."""
+    if params.get("year") == REPLICATION_SEASON and not replication:
+        return False
     if replication:
-        return used + 1 <= AMENDED_CAP + 2 and params.get("year") == REPLICATION_SEASON and params.get("seasonType") == "both" \
-            and "week" not in params
+        return used + 1 == REPLICATION_ORDINAL and params.get("year") == REPLICATION_SEASON and params.get("seasonType") == "both" \
+            and params.get("excludeGarbageTime") == "true" and "week" not in params
     if holdout_look:
         return used + 1 <= AMENDED_CAP + 1 and params.get("year") in SEALED_HOLDOUT and params.get("seasonType") == "both" \
             and "week" not in params
@@ -256,6 +262,9 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
     deliberate step: delete the file). The response is checked against the schedule and saved with its
     request, receipt time, hash and check result. A failed check raises after saving, so the caller
     stops and nothing is spent on later seasons."""
+    if season == REPLICATION_SEASON:  # only through the replication's own gated fetch (cfb.replication)
+        raise ConfigError(f"{season}'s efficiency data is fetched only by the pre-registered replication request: "
+                          f"python -m cfb fetch --season {season} --advanced --replication --confirmed <manifest hash>")
     sealed = season in SEALED_HOLDOUT
     if sealed and not holdout_look:
         raise ConfigError(f"{season} is the sealed holdout: its efficiency data is fetched only for the owner-authorized look "
@@ -266,20 +275,22 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
         if not (cached["meta"].get("validation") or {}).get("ok"):  # stop a multi-season fetch here too
             raise ConfigError(f"{season} advanced: the saved file failed its check; resolve it (gap check) before fetching on")
         return f"{season} advanced: cached ({cached['meta'].get('records')} rows, check passed); no call"
-    if replication:  # pre-registered: only 2026, and only on positive evidence that it's over (a dry run says so too)
-        from .replication import completeness
-
-        if season != REPLICATION_SEASON:
-            raise ConfigError(f"the replication request is for {REPLICATION_SEASON} only, not {season}")
-        not_over = completeness(cache, season)[0]
-        if not_over:
-            raise ConfigError(f"{season} isn't shown complete, so the replication request isn't made: " + "; ".join(not_over))
+    if replication:
+        raise ConfigError("the replication request goes through cfb.replication.fetch_replication only")
     if dry_run:
         return f"{season} advanced: would fetch (1 call)"
     games = load_games(cache, [season]).get(season) or []
     if not games:
         raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
-    data = _guarded_get(client, holdout_look=sealed, replication=replication, year=season, **PARAMS)
+    data = _guarded_get(client, holdout_look=sealed, year=season, **PARAMS)
+    return save_season_response(cache, season, data, games, sealed=sealed)
+
+
+def save_season_response(cache: RawCache, season: int, data: list, games: list[Game], sealed: bool = False,
+                         extra_meta: dict | None = None) -> str:
+    """Check a whole-season response against the schedule and save it with its request, receipt time,
+    hash and check result (plus ``extra_meta``). A failed check raises after saving, for review."""
+    path = cache.season_path(KIND, season)
     report = validate_season(data, games, sealed=sealed)
     meta = {
         "kind": KIND,
@@ -289,6 +300,7 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
         "records": len(data),
         "sha256": content_hash(data),
         "validation": report_meta(report),
+        **(extra_meta or {}),
     }
     cache.write(path, meta, data)
     note = describe(season, report)
@@ -328,8 +340,8 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
     with that evidence, and the season's rows stay exactly as fetched. A game the week's response does
     have means the season response was incomplete; a response that can't prove itself is
     inconclusive. Either way: stop, nothing recorded."""
-    if season in SEALED_HOLDOUT:  # a gap in the sealed season needs the owner's OK and a new amendment
-        raise ConfigError(f"{season} is the sealed holdout: a gap check there isn't pre-registered")
+    if season in SEALED_HOLDOUT or season == REPLICATION_SEASON:  # needs the owner's OK and a new amendment
+        raise ConfigError(f"{season}: a gap check there isn't pre-registered")
     path = cache.season_path(KIND, season)
     cached = cache.read(path)
     if cached is None:

@@ -173,14 +173,14 @@ def evaluation_rows(
                     snap.elo_margin(g.home, g.away, g.neutral),
                     lines.get(g.id),
                     "holdout" if g.season in holdout else "tune",
-                    snap.srs_total(g.home, g.away),
+                    None if spreads_only else snap.srs_total(g.home, g.away),
                     None if spreads_only else (totals or {}).get(g.id),
                     spreads_only=spreads_only,
                 )
             )
 
     last = max(eval_seasons)
-    engine = Engine(cfg, roster, efficiency)
+    engine = Engine(cfg, roster, efficiency, fit_totals=not spreads_only)
     engine.run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
     if diagnostics is not None:
         diagnostics.update(engine.eff_diag)

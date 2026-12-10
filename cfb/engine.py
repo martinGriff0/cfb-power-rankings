@@ -106,8 +106,10 @@ EFF_START_PLAYS = 65.0  # L for the very first replayed slate (pre-registered; w
 
 
 class Engine:
-    def __init__(self, cfg: dict, roster: dict[int, RosterSignals] | None = None, efficiency: Mapping | None = None):
+    def __init__(self, cfg: dict, roster: dict[int, RosterSignals] | None = None, efficiency: Mapping | None = None,
+                 fit_totals: bool = True):
         self.cfg = cfg
+        self.fit_totals = fit_totals  # False: spread-only replays never fit or predict a total (item 4)
         self.roster = roster or {}  # season -> preseason roster signals (see preseason.py)
         e = cfg["elo"]
         blend = cfg["model"]["blend"]
@@ -294,14 +296,17 @@ class Engine:
             prior_weight=float(s["prior_games"]),
             anchor=self.fbs,
         )
-        tot = solve_totals(
-            self.played,
-            points=self.points_prior,
-            points_prior_weight=float(s["points_prior_games"]),
-            prior=self.total_prior,
-            prior_weight=float(s["total_prior_games"]),
-            anchor=self.fbs,
-        )
+        totals, points = {}, self.points_prior
+        if self.fit_totals:  # the totals fit never feeds the margins, so skipping it changes no prediction
+            tot = solve_totals(
+                self.played,
+                points=self.points_prior,
+                points_prior_weight=float(s["points_prior_games"]),
+                prior=self.total_prior,
+                prior_weight=float(s["total_prior_games"]),
+                anchor=self.fbs,
+            )
+            totals, points = tot.effects, tot.points
         eff, eff_hfa = {}, 0.0
         if self.eff_on:
             fit = solve_srs(
@@ -327,8 +332,8 @@ class Engine:
             w_elo=self.w_elo,
             fbs=self.fbs,
             games_seen=len(self.played),
-            totals=MappingProxyType(dict(tot.effects)),
-            points=tot.points,
+            totals=MappingProxyType(dict(totals)),
+            points=points,
             eff=MappingProxyType(eff),
             eff_hfa=eff_hfa,
             w_eff=self.w_eff,

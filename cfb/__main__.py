@@ -239,6 +239,19 @@ def cmd_item4_replication(args, cfg) -> int:
 
 # ---- fetch -----------------------------------------------------------------------------------
 def cmd_fetch(args, cfg) -> int:
+    if args.replication:  # item 4's 2026 request: from the cache only, nothing else fetched in the same command
+        from .efficiency import REPLICATION_SEASON
+        from .replication import fetch_replication
+
+        if not args.advanced or args.season != [REPLICATION_SEASON] or args.lines or args.roster or args.gap_check or args.holdout_look:
+            raise ConfigError(f"--replication is exactly: fetch --season {REPLICATION_SEASON} --advanced --replication "
+                              "--confirmed MANIFEST (or --dry-run), with nothing else")
+        cache, client = make_cache(cfg), make_client(cfg)
+        try:
+            print(fetch_replication(client, cache, args.confirmed, dry_run=args.dry_run))
+        finally:
+            finish_api(client, f"fetch {REPLICATION_SEASON} --advanced --replication")
+        return 0
     seasons = args.season or [current_season(utcnow())]
     cache, client = make_cache(cfg), make_client(cfg)
     fetcher = Fetcher(cache, client, cfg["data"])
@@ -255,13 +268,11 @@ def cmd_fetch(args, cfg) -> int:
                 for kind in ("talent", "returning"):
                     fetcher.ensure_season_file(kind, season, dry_run=args.dry_run)
             if args.advanced:  # research data (item 4): explicit only; a failed check stops before later seasons
-                print("  " + fetch_advanced(client, cache, season, dry_run=args.dry_run, holdout_look=args.holdout_look,
-                                            replication=args.replication))
+                print("  " + fetch_advanced(client, cache, season, dry_run=args.dry_run, holdout_look=args.holdout_look))
             if args.gap_check:  # item 4: one call per affected week, only with the user's OK (pre-registered)
                 print("  " + check_gaps(client, cache, season, dry_run=args.dry_run))
     finally:
-        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --holdout-look" if args.holdout_look else "") + (" --replication" if args.replication else "") \
-            + (" --gap-check" if args.gap_check else "")
+        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --holdout-look" if args.holdout_look else "") + (" --gap-check" if args.gap_check else "")
         finish_api(client, "fetch " + " ".join(map(str, seasons)) + flags)
     print("Cached data:")
     for season, games in load_games(cache, seasons).items():
@@ -535,7 +546,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--holdout-look", action="store_true",
                    help="item 4: allow the sealed 2025 efficiency fetch, only for the owner-authorized holdout look (one request)")
     p.add_argument("--replication", action="store_true",
-                   help="item 4: the 2026 replication's one pre-registered request, only once 2026 is shown complete")
+                   help="item 4: the 2026 replication's one pre-registered request (exactly the 12th), from the cache only, "
+                        "once 2026 is shown complete and the owner has confirmed the manifest")
+    p.add_argument("--confirmed", metavar="MANIFEST", help="with --replication: the manifest hash the owner confirmed")
     p.add_argument("--gap-check", action="store_true",
                    help="item 4: refetch the weeks of FBS games missing from a saved advanced file, to tell a gap at CFBD's end "
                         "from a cut-off response (one call per week; pre-registered to need the user's OK)")
