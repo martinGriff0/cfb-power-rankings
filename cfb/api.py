@@ -106,7 +106,10 @@ class CFBDClient:
             raise ApiError("429 Too Many Requests: the API's rate or monthly limit was hit. Try later.")
         if resp.status_code >= 400:
             raise ApiError(f"GET {endpoint} {params} -> HTTP {resp.status_code}: {resp.text[:300]}")
-        data = resp.json()
+        try:
+            data = resp.json()
+        except ValueError as exc:  # a garbled body is an API failure like any other, not a crash
+            raise ApiError(f"GET {endpoint} {params} returned a body that isn't JSON: {resp.text[:120]!r}") from exc
         record.records = len(data) if isinstance(data, list) else None
         return data
 

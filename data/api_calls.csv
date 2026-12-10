@@ -7,3 +7,5 @@ timestamp_utc,command,calls,remaining,requests
 2026-12-08T16:28:59Z,backtest,1,974,/talent?year=2020
 2026-12-08T16:30:51Z,backtest --holdout,1,973,"/lines?year=2025,seasonType=both"
 2026-12-08T17:34:18Z,backtest --extra,9,961,"/games?year=2016,seasonType=both,classification=fbs | /games?year=2017,seasonType=both,classification=fbs | /games?year=2018,seasonType=both,classification=fbs | /lines?year=2017,seasonType=both | /lines?year=2018,seasonType=both | /lines?year=2019,seasonType=both | /talent?year=2016 | /talent?year=2017 | /talent?year=2018"
+2026-12-09T15:43:04Z,fetch 2026 --lines,1,,"/lines?year=2026,seasonType=both"
+2026-12-09T15:43:16Z,fetch 2026 --lines,1,960,"/lines?year=2026,seasonType=both"

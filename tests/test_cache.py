@@ -138,3 +138,45 @@ def test_fetcher_splits_one_season_call_into_week_files_and_then_stops(tmp_path)
 
     fetcher.ensure("games", 2023)  # everything is final: no more calls
     assert len(client.calls) == 1
+
+
+# ---- the weekly update's lines step (a Codex session's change, reviewed) --------------------------
+def test_a_lines_failure_is_only_a_warning():
+    from cfb.__main__ import refresh_lines
+    from cfb.api import ApiError
+
+    class Failing:
+        def ensure(self, kind, season):
+            assert (kind, season) == ("lines", 2026)
+            raise ApiError("GET /lines failed: timed out")
+
+    class Working:
+        def ensure(self, kind, season):
+            return None
+
+    assert "could not refresh 2026 betting lines: GET /lines failed" in refresh_lines(Failing(), 2026)
+    assert refresh_lines(Working(), 2026) is None
+
+
+def test_a_garbled_response_is_an_api_error(monkeypatch):
+    import pytest
+
+    from cfb.api import ApiError, CFBDClient
+
+    class Garbled:
+        status_code = 200
+        headers = {"X-CallLimit-Remaining": "959"}
+        text = "<html>upstream error</html>"
+
+        def json(self):
+            raise ValueError("Expecting value: line 1 column 1 (char 0)")
+
+    class Session:
+        def get(self, *args, **kwargs):
+            return Garbled()
+
+    client = CFBDClient("not-a-real-key")  # no network: the session is replaced
+    monkeypatch.setattr(client, "_connect", lambda: Session())
+    with pytest.raises(ApiError, match="isn't JSON"):
+        client.get("/lines", year=2026)
+    assert len(client.calls) == 1 and client.remaining == "959"  # still counted and logged

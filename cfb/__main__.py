@@ -99,6 +99,17 @@ def roster_for(cache: RawCache, seasons: range, cfg: dict) -> tuple[dict | None,
     return load_roster_signals(cache, seasons, cfg)
 
 
+def refresh_lines(fetcher: Fetcher, season: int) -> str | None:
+    """Bring the ranked season's betting lines up to date, cached for later backtests. The ratings
+    use game results only, so a lines failure (network, HTTP error, call cap, garbled response) is
+    a warning, never a reason to skip the rankings. Returns the warning, or None."""
+    try:
+        fetcher.ensure("lines", season)
+    except ApiError as exc:
+        return f"could not refresh {season} betting lines: {exc}"
+    return None
+
+
 def finish_api(client: CFBDClient, command: str) -> None:
     """Every command reports its API calls; ones that made calls also append to data/api_calls.csv."""
     print(client.summary())
@@ -126,6 +137,9 @@ def cmd_update(args, cfg) -> int:
             ensure_roster(fetcher, [cfg], season)
         for note in capture_preseason_snapshots(fetcher, cache, cfg, season):
             print(f"  {note}")
+        lines_warning = refresh_lines(fetcher, season)
+        if lines_warning:
+            print(f"  warning: {lines_warning}", file=sys.stderr)
     finally:
         finish_api(client, f"update {season}")
 

@@ -42,7 +42,7 @@ Commands that only need cached data run without a key.
 python -m cfb update                   # fetch what's new, rank, write output/ and docs/index.html
 python -m cfb update --backfill        # write a rankings file for every week of the season
 python -m cfb update --season 2025 --week 10
-python -m cfb fetch --season 2026 --dry-run   # show what would be fetched, without calling the API
+python -m cfb fetch --season 2026 --lines --dry-run   # preview game and line fetches
 python -m pytest                       # unit tests
 ```
 
@@ -50,7 +50,12 @@ Outputs: `output/rankings_<year>_week<N>.json` (one per week; the postseason is 
 last-regular-week+1, labeled "Postseason") and `output/latest.json`.
 
 **API budget.** The free tier allows 1,000 calls per month. A full backfill of 2019–2026 took 11 calls.
-An in-season update run usually makes 0–2. `data.max_calls_per_run` (40) is a hard stop in case of bugs.
+The weekly `update` also caches the ranked season's betting lines for later backtests, including
+Bovada's spreads and totals. A lines failure is only a warning, and the rankings still publish.
+A season's first lines fetch is one request. After that, an in-season update re-fetches only weeks
+with games in progress or just finished. That's usually the latest week's games and lines, plus
+the calendar about once a week: a few calls per run. `data.max_calls_per_run` (40) caps the
+requests per command.
 
 ## Tuning the model (`config.yaml`)
 

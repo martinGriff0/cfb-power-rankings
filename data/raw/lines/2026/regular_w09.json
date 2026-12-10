@@ -1,0 +1,3883 @@
+{
+ "meta": {
+  "endpoint": "/lines",
+  "params": {
+   "year": 2026,
+   "seasonType": "both"
+  },
+  "fetched_via": "season",
+  "fetched_at": "2026-12-09T15:43:15Z",
+  "week_end": "2026-11-02T07:59:00Z",
+  "records": 114,
+  "all_final": true,
+  "first_pending": null
+ },
+ "data": [
+  {
+   "id": 401871071,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-27T23:00:00.000Z",
+   "homeTeamId": 98,
+   "homeTeam": "Western Kentucky",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 48,
+   "awayTeam": "Delaware",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -2.5,
+     "formattedSpread": "Western Kentucky -2.5",
+     "spreadOpen": 2.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 58.5,
+     "homeMoneyline": -130,
+     "awayMoneyline": 110
+    },
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "Western Kentucky -2.5",
+     "spreadOpen": 1,
+     "overUnder": 55.5,
+     "overUnderOpen": 56,
+     "homeMoneyline": -110,
+     "awayMoneyline": -110
+    }
+   ]
+  },
+  {
+   "id": 401871072,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-28T00:00:00.000Z",
+   "homeTeamId": 2623,
+   "homeTeam": "Missouri State",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 2534,
+   "awayTeam": "Sam Houston",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -5.5,
+     "formattedSpread": "Missouri State -5.5",
+     "spreadOpen": -6,
+     "overUnder": 51.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": -218,
+     "awayMoneyline": 180
+    },
+    {
+     "provider": "Bovada",
+     "spread": -5,
+     "formattedSpread": "Missouri State -5.0",
+     "spreadOpen": -6,
+     "overUnder": 52,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -230,
+     "awayMoneyline": 190
+    }
+   ]
+  },
+  {
+   "id": 401871058,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-28T23:00:00.000Z",
+   "homeTeamId": 2393,
+   "homeTeam": "Middle Tennessee",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 28,
+   "awayTeamId": 338,
+   "awayTeam": "Kennesaw State",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 44,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 1.5,
+     "formattedSpread": "Kennesaw State -1.5",
+     "spreadOpen": -2.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -108,
+     "awayMoneyline": -112
+    },
+    {
+     "provider": "Bovada",
+     "spread": 1,
+     "formattedSpread": "Kennesaw State -1.0",
+     "spreadOpen": -3,
+     "overUnder": 49.5,
+     "overUnderOpen": 51,
+     "homeMoneyline": -160,
+     "awayMoneyline": 135
+    }
+   ]
+  },
+  {
+   "id": 401871057,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-29T00:00:00.000Z",
+   "homeTeamId": 166,
+   "homeTeam": "New Mexico State",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 0,
+   "awayTeamId": 55,
+   "awayTeam": "Jacksonville State",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 3,
+     "formattedSpread": "Jacksonville State -3.0",
+     "spreadOpen": 3,
+     "overUnder": 50,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": 130,
+     "awayMoneyline": -150
+    },
+    {
+     "provider": "DraftKings",
+     "spread": 3,
+     "formattedSpread": "Jacksonville State -3",
+     "spreadOpen": 3,
+     "overUnder": 50.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": 130,
+     "awayMoneyline": -155
+    }
+   ]
+  },
+  {
+   "id": 401867969,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-29T23:00:00.000Z",
+   "homeTeamId": 2415,
+   "homeTeam": "Morgan State",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 10,
+   "awayTeamId": 2569,
+   "awayTeam": "South Carolina State",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 51,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 7,
+     "formattedSpread": "South Carolina State -7",
+     "spreadOpen": 7,
+     "overUnder": 52.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": 232,
+     "awayMoneyline": -302
+    }
+   ]
+  },
+  {
+   "id": 401862812,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-29T23:30:00.000Z",
+   "homeTeamId": 249,
+   "homeTeam": "North Texas",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 48,
+   "awayTeamId": 2226,
+   "awayTeam": "Florida Atlantic",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -15.5,
+     "formattedSpread": "North Texas -15.5",
+     "spreadOpen": -12.5,
+     "overUnder": 78.5,
+     "overUnderOpen": 69.5,
+     "homeMoneyline": -600,
+     "awayMoneyline": 440
+    },
+    {
+     "provider": "Bovada",
+     "spread": -15.5,
+     "formattedSpread": "North Texas -15.5",
+     "spreadOpen": -13,
+     "overUnder": 78,
+     "overUnderOpen": 72.5,
+     "homeMoneyline": -525,
+     "awayMoneyline": 375
+    }
+   ]
+  },
+  {
+   "id": 401869963,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-29T23:30:00.000Z",
+   "homeTeamId": 256,
+   "homeTeam": "James Madison",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 2653,
+   "awayTeam": "Troy",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -17.5,
+     "formattedSpread": "James Madison -17.5",
+     "spreadOpen": -17.5,
+     "overUnder": 52.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -1050,
+     "awayMoneyline": 675
+    },
+    {
+     "provider": "Bovada",
+     "spread": -17.5,
+     "formattedSpread": "James Madison -17.5",
+     "spreadOpen": -21,
+     "overUnder": 52,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -1500,
+     "awayMoneyline": 775
+    }
+   ]
+  },
+  {
+   "id": 401862813,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-30T23:00:00.000Z",
+   "homeTeamId": 2429,
+   "homeTeam": "Charlotte",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2655,
+   "awayTeam": "Tulane",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 8.5,
+     "formattedSpread": "Tulane -8.5",
+     "spreadOpen": 13.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": 270,
+     "awayMoneyline": -340
+    },
+    {
+     "provider": "Bovada",
+     "spread": 8,
+     "formattedSpread": "Tulane -8.0",
+     "spreadOpen": 10,
+     "overUnder": 47,
+     "overUnderOpen": 46,
+     "homeMoneyline": 300,
+     "awayMoneyline": -420
+    }
+   ]
+  },
+  {
+   "id": 401867838,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-30T23:00:00.000Z",
+   "homeTeamId": 159,
+   "homeTeam": "Dartmouth",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 108,
+   "awayTeam": "Harvard",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 9.5,
+     "formattedSpread": "Harvard -9.5",
+     "spreadOpen": 10,
+     "overUnder": 44.5,
+     "overUnderOpen": 42.5,
+     "homeMoneyline": 264,
+     "awayMoneyline": -350
+    }
+   ]
+  },
+  {
+   "id": 401856844,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-30T23:30:00.000Z",
+   "homeTeamId": 2116,
+   "homeTeam": "UCF",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 9,
+   "awayTeamId": 239,
+   "awayTeam": "Baylor",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 1.5,
+     "formattedSpread": "Baylor -1.5",
+     "spreadOpen": -2,
+     "overUnder": 49,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -125,
+     "awayMoneyline": 105
+    },
+    {
+     "provider": "DraftKings",
+     "spread": 2.5,
+     "formattedSpread": "Baylor -2.5",
+     "spreadOpen": -1.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": 120,
+     "awayMoneyline": -142
+    }
+   ]
+  },
+  {
+   "id": 401866451,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T02:30:00.000Z",
+   "homeTeamId": 16,
+   "homeTeam": "Sacramento State",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2309,
+   "awayTeam": "Kent State",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 7.5,
+     "formattedSpread": "Kent State -7.5",
+     "spreadOpen": 9.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": 235,
+     "awayMoneyline": -290
+    },
+    {
+     "provider": "Bovada",
+     "spread": 7.5,
+     "formattedSpread": "Kent State -7.5",
+     "spreadOpen": 10.5,
+     "overUnder": 46.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": 320,
+     "awayMoneyline": -430
+    }
+   ]
+  },
+  {
+   "id": 401856842,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2641,
+   "homeTeam": "Texas Tech",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 12,
+   "awayTeam": "Arizona",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -4,
+     "formattedSpread": "Texas Tech -4",
+     "spreadOpen": -7.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -180,
+     "awayMoneyline": 150
+    },
+    {
+     "provider": "Bovada",
+     "spread": -4,
+     "formattedSpread": "Texas Tech -4.0",
+     "spreadOpen": -3.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -180,
+     "awayMoneyline": 155
+    }
+   ]
+  },
+  {
+   "id": 401858277,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 152,
+   "homeTeam": "NC State",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 25,
+   "awayTeam": "California",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -9.5,
+     "formattedSpread": "NC State -9.5",
+     "spreadOpen": -8.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 57,
+     "homeMoneyline": -320,
+     "awayMoneyline": 260
+    },
+    {
+     "provider": "DraftKings",
+     "spread": -9.5,
+     "formattedSpread": "NC State -9.5",
+     "spreadOpen": -8.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -325,
+     "awayMoneyline": 260
+    }
+   ]
+  },
+  {
+   "id": 401858278,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 183,
+   "homeTeam": "Syracuse",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 2567,
+   "awayTeam": "SMU",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 8.5,
+     "formattedSpread": "SMU -8.5",
+     "spreadOpen": 12.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": 260,
+     "awayMoneyline": -325
+    },
+    {
+     "provider": "Bovada",
+     "spread": 9.5,
+     "formattedSpread": "SMU -9.5",
+     "spreadOpen": 9.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 58.5,
+     "homeMoneyline": 285,
+     "awayMoneyline": -370
+    }
+   ]
+  },
+  {
+   "id": 401858279,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 150,
+   "homeTeam": "Duke",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 47,
+   "awayTeamId": 103,
+   "awayTeam": "Boston College",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 2,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -7,
+     "formattedSpread": "Duke -7.0",
+     "spreadOpen": -7.5,
+     "overUnder": 49,
+     "overUnderOpen": 49,
+     "homeMoneyline": -310,
+     "awayMoneyline": 255
+    },
+    {
+     "provider": "DraftKings",
+     "spread": -7,
+     "formattedSpread": "Duke -7",
+     "spreadOpen": -7,
+     "overUnder": 49.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -278,
+     "awayMoneyline": 225
+    }
+   ]
+  },
+  {
+   "id": 401858502,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2294,
+   "homeTeam": "Iowa",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 275,
+   "awayTeam": "Wisconsin",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -2.5,
+     "formattedSpread": "Iowa -2.5",
+     "spreadOpen": -4.5,
+     "overUnder": 36.5,
+     "overUnderOpen": 39.5,
+     "homeMoneyline": -142,
+     "awayMoneyline": 120
+    },
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "Iowa -2.5",
+     "spreadOpen": -3.5,
+     "overUnder": 36.5,
+     "overUnderOpen": 37,
+     "homeMoneyline": -165,
+     "awayMoneyline": 140
+    }
+   ]
+  },
+  {
+   "id": 401858503,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 120,
+   "homeTeam": "Maryland",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 356,
+   "awayTeam": "Illinois",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 3,
+     "formattedSpread": "Illinois -3",
+     "spreadOpen": 3,
+     "overUnder": 54.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 124,
+     "awayMoneyline": -148
+    },
+    {
+     "provider": "Bovada",
+     "spread": 2.5,
+     "formattedSpread": "Illinois -2.5",
+     "spreadOpen": 2.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 52,
+     "homeMoneyline": 115,
+     "awayMoneyline": -135
+    }
+   ]
+  },
+  {
+   "id": 401859185,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2426,
+   "homeTeam": "Navy",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 13,
+   "awayTeamId": 87,
+   "awayTeam": "Notre Dame",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 30.5,
+     "formattedSpread": "Notre Dame -30.5",
+     "spreadOpen": 29.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    },
+    {
+     "provider": "DraftKings",
+     "spread": 30.5,
+     "formattedSpread": "Notre Dame -30.5",
+     "spreadOpen": 28.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": 2200,
+     "awayMoneyline": -8000
+    }
+   ]
+  },
+  {
+   "id": 401862816,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 58,
+   "homeTeam": "South Florida",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 5,
+   "awayTeam": "UAB",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -7.5,
+     "formattedSpread": "South Florida -7.5",
+     "spreadOpen": -7.5,
+     "overUnder": 41.5,
+     "overUnderOpen": 41.5,
+     "homeMoneyline": -300,
+     "awayMoneyline": 250
+    },
+    {
+     "provider": "DraftKings",
+     "spread": -7.5,
+     "formattedSpread": "South Florida -7.5",
+     "spreadOpen": -9.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": -305,
+     "awayMoneyline": 245
+    }
+   ]
+  },
+  {
+   "id": 401866452,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2711,
+   "homeTeam": "Western Michigan",
+   "homeConference": "Mid-American",
+   "homeClassification": "fbs",
+   "homeScore": 23,
+   "awayTeamId": 189,
+   "awayTeam": "Bowling Green",
+   "awayConference": "Mid-American",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -14,
+     "formattedSpread": "Western Michigan -14",
+     "spreadOpen": -15.5,
+     "overUnder": 44.5,
+     "overUnderOpen": 43.5,
+     "homeMoneyline": -625,
+     "awayMoneyline": 455
+    },
+    {
+     "provider": "Bovada",
+     "spread": -14,
+     "formattedSpread": "Western Michigan -14.0",
+     "spreadOpen": -14,
+     "overUnder": 45,
+     "overUnderOpen": 44,
+     "homeMoneyline": -650,
+     "awayMoneyline": 450
+    }
+   ]
+  },
+  {
+   "id": 401866675,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 399,
+   "homeTeam": "UAlbany",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 45,
+   "awayTeamId": 2097,
+   "awayTeam": "Campbell",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 2.5,
+     "formattedSpread": "Campbell -2.5",
+     "spreadOpen": 1.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 125,
+     "awayMoneyline": -156
+    }
+   ]
+  },
+  {
+   "id": 401866676,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 227,
+   "homeTeam": "Rhode Island",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 311,
+   "awayTeam": "Maine",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -10.5,
+     "formattedSpread": "Rhode Island -10.5",
+     "spreadOpen": -15.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": -394,
+     "awayMoneyline": 292
+    }
+   ]
+  },
+  {
+   "id": 401866677,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2619,
+   "homeTeam": "Stony Brook",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2529,
+   "awayTeam": "Sacred Heart",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 32,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -8.5,
+     "formattedSpread": "Stony Brook -8.5",
+     "spreadOpen": -12.5,
+     "overUnder": 52.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -369,
+     "awayMoneyline": 276
+    }
+   ]
+  },
+  {
+   "id": 401867809,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 225,
+   "homeTeam": "Brown",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 36,
+   "awayTeamId": 219,
+   "awayTeam": "Pennsylvania",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -3.5,
+     "formattedSpread": "Brown -3.5",
+     "spreadOpen": -3,
+     "overUnder": 40.5,
+     "overUnderOpen": 40.5,
+     "homeMoneyline": -169,
+     "awayMoneyline": 135
+    }
+   ]
+  },
+  {
+   "id": 401867823,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 171,
+   "homeTeam": "Columbia",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 8,
+   "awayTeamId": 43,
+   "awayTeam": "Yale",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 9.5,
+     "formattedSpread": "Yale -9.5",
+     "spreadOpen": 7,
+     "overUnder": 51.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": 308,
+     "awayMoneyline": -420
+    }
+   ]
+  },
+  {
+   "id": 401867831,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 163,
+   "homeTeam": "Princeton",
+   "homeConference": "Ivy",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 172,
+   "awayTeam": "Cornell",
+   "awayConference": "Ivy",
+   "awayClassification": "fcs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -2.5,
+     "formattedSpread": "Princeton -2.5",
+     "spreadOpen": -2.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -138,
+     "awayMoneyline": 111
+    }
+   ]
+  },
+  {
+   "id": 401867880,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2754,
+   "homeTeam": "Youngstown State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 155,
+   "awayTeam": "North Dakota",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -5.5,
+     "formattedSpread": "Youngstown State -5.5",
+     "spreadOpen": -6.5,
+     "overUnder": 59.5,
+     "overUnderOpen": 63.5,
+     "homeMoneyline": -243,
+     "awayMoneyline": 190
+    }
+   ]
+  },
+  {
+   "id": 401867903,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2115,
+   "homeTeam": "Central Connecticut",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 49,
+   "awayTeamId": 2523,
+   "awayTeam": "Robert Morris",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -8.5,
+     "formattedSpread": "Central Connecticut -8.5",
+     "spreadOpen": -10,
+     "overUnder": 53.5,
+     "overUnderOpen": 57.5,
+     "homeMoneyline": -317,
+     "awayMoneyline": 242
+    }
+   ]
+  },
+  {
+   "id": 401867926,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 284,
+   "homeTeam": "Stonehill",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2385,
+   "awayTeam": "Mercyhurst",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -7,
+     "formattedSpread": "Stonehill -7",
+     "spreadOpen": -5.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": -249,
+     "awayMoneyline": 195
+    }
+   ]
+  },
+  {
+   "id": 401867932,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2771,
+   "homeTeam": "Merrimack",
+   "homeConference": "FCS Independents",
+   "homeClassification": "fcs",
+   "homeScore": 19,
+   "awayTeamId": 2681,
+   "awayTeam": "Wagner",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -16.5,
+     "formattedSpread": "Merrimack -16.5",
+     "spreadOpen": -15.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": -1020,
+     "awayMoneyline": 600
+    }
+   ]
+  },
+  {
+   "id": 401867995,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2329,
+   "homeTeam": "Lehigh",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2083,
+   "awayTeam": "Bucknell",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 30,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -26.5,
+     "formattedSpread": "Lehigh -26.5",
+     "spreadOpen": -27.5,
+     "overUnder": 44.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -5400,
+     "awayMoneyline": 1300
+    }
+   ]
+  },
+  {
+   "id": 401869154,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:00:00.000Z",
+   "homeTeamId": 2441,
+   "homeTeam": "New Haven",
+   "homeConference": "NEC",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 2184,
+   "awayTeam": "Duquesne",
+   "awayConference": "NEC",
+   "awayClassification": "fcs",
+   "awayScore": 41,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 5.5,
+     "formattedSpread": "Duquesne -5.5",
+     "spreadOpen": 4.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": 171,
+     "awayMoneyline": -217
+    }
+   ]
+  },
+  {
+   "id": 401858507,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:30:00.000Z",
+   "homeTeamId": 164,
+   "homeTeam": "Rutgers",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 130,
+   "awayTeam": "Michigan",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 16.5,
+     "formattedSpread": "Michigan -16.5",
+     "spreadOpen": 14,
+     "overUnder": 47.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": 550,
+     "awayMoneyline": -800
+    },
+    {
+     "provider": "Bovada",
+     "spread": 16,
+     "formattedSpread": "Michigan -16.0",
+     "spreadOpen": 14,
+     "overUnder": 46,
+     "overUnderOpen": 48,
+     "homeMoneyline": 450,
+     "awayMoneyline": -650
+    }
+   ]
+  },
+  {
+   "id": 401868030,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:30:00.000Z",
+   "homeTeamId": 322,
+   "homeTeam": "Lafayette",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 21,
+   "awayTeamId": 222,
+   "awayTeam": "Villanova",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 44,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 7,
+     "formattedSpread": "Villanova -7",
+     "spreadOpen": 7,
+     "overUnder": 51.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": 234,
+     "awayMoneyline": -306
+    }
+   ]
+  },
+  {
+   "id": 401856735,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T16:45:00.000Z",
+   "homeTeamId": 145,
+   "homeTeam": "Ole Miss",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 45,
+   "awayTeamId": 2,
+   "awayTeam": "Auburn",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 15,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -10.5,
+     "formattedSpread": "Ole Miss -10.5",
+     "spreadOpen": -10.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": -410,
+     "awayMoneyline": 320
+    },
+    {
+     "provider": "Bovada",
+     "spread": -12,
+     "formattedSpread": "Ole Miss -12.0",
+     "spreadOpen": -13.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 57.5,
+     "homeMoneyline": -575,
+     "awayMoneyline": 400
+    }
+   ]
+  },
+  {
+   "id": 401866678,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 2405,
+   "homeTeam": "Monmouth",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2803,
+   "awayTeam": "Bryant",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -13.5,
+     "formattedSpread": "Monmouth -13.5",
+     "spreadOpen": -13.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": -582,
+     "awayMoneyline": 402
+    }
+   ]
+  },
+  {
+   "id": 401866679,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 2448,
+   "homeTeam": "North Carolina A&T",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 13,
+   "awayTeamId": 2210,
+   "awayTeam": "Elon",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 7.5,
+     "formattedSpread": "Elon -7.5",
+     "spreadOpen": 10.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": 295,
+     "awayMoneyline": -399
+    }
+   ]
+  },
+  {
+   "id": 401866680,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 119,
+   "homeTeam": "Towson",
+   "homeConference": "Coastal Athletic",
+   "homeClassification": "fcs",
+   "homeScore": 44,
+   "awayTeamId": 2261,
+   "awayTeam": "Hampton",
+   "awayConference": "Coastal Athletic",
+   "awayClassification": "fcs",
+   "awayScore": 13,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -18.5,
+     "formattedSpread": "Towson -18.5",
+     "spreadOpen": -18.5,
+     "overUnder": 51.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -1140,
+     "awayMoneyline": 640
+    }
+   ]
+  },
+  {
+   "id": 401868004,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 2142,
+   "homeTeam": "Colgate",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 37,
+   "awayTeamId": 2729,
+   "awayTeam": "William & Mary",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -11.5,
+     "formattedSpread": "Colgate -11.5",
+     "spreadOpen": -11.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": -448,
+     "awayMoneyline": 325
+    }
+   ]
+  },
+  {
+   "id": 401868026,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 107,
+   "homeTeam": "Holy Cross",
+   "homeConference": "Patriot",
+   "homeClassification": "fcs",
+   "homeScore": 33,
+   "awayTeamId": 257,
+   "awayTeam": "Richmond",
+   "awayConference": "Patriot",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 1.5,
+     "formattedSpread": "Richmond -1.5",
+     "spreadOpen": 1.5,
+     "overUnder": 42.5,
+     "overUnderOpen": 42.5,
+     "homeMoneyline": 113,
+     "awayMoneyline": -140
+    }
+   ]
+  },
+  {
+   "id": 401868215,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 2506,
+   "homeTeam": "Presbyterian",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 10,
+   "awayTeamId": 2086,
+   "awayTeam": "Butler",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 11.5,
+     "formattedSpread": "Butler -11.5",
+     "spreadOpen": 11.5,
+     "overUnder": 60.5,
+     "overUnderOpen": 59.5,
+     "homeMoneyline": 320,
+     "awayMoneyline": -440
+    }
+   ]
+  },
+  {
+   "id": 401868231,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 56,
+   "homeTeam": "Stetson",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 2168,
+   "awayTeam": "Dayton",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 44,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 18.5,
+     "formattedSpread": "Dayton -18.5",
+     "spreadOpen": 18.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 700,
+     "awayMoneyline": -1300
+    }
+   ]
+  },
+  {
+   "id": 401868258,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 2413,
+   "homeTeam": "Morehead State",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2181,
+   "awayTeam": "Drake",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 10.5,
+     "formattedSpread": "Drake -10.5",
+     "spreadOpen": 10,
+     "overUnder": 58.5,
+     "overUnderOpen": 59.5,
+     "homeMoneyline": 311,
+     "awayMoneyline": -426
+    }
+   ]
+  },
+  {
+   "id": 401868342,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 236,
+   "homeTeam": "Chattanooga",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 24,
+   "awayTeamId": 2678,
+   "awayTeam": "VMI",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -35.5,
+     "formattedSpread": "Chattanooga -35.5",
+     "spreadOpen": -35.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401871096,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T17:00:00.000Z",
+   "homeTeamId": 295,
+   "homeTeam": "Old Dominion",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 23,
+   "awayTeamId": 276,
+   "awayTeam": "Marshall",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 36,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": 2.5,
+     "formattedSpread": "Marshall -2.5",
+     "spreadOpen": 3,
+     "overUnder": 46.5,
+     "overUnderOpen": 44.5,
+     "homeMoneyline": 120,
+     "awayMoneyline": -140
+    },
+    {
+     "provider": "DraftKings",
+     "spread": 3,
+     "formattedSpread": "Marshall -3",
+     "spreadOpen": 2.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": 120,
+     "awayMoneyline": -142
+    }
+   ]
+  },
+  {
+   "id": 401856846,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 38,
+   "homeTeam": "Colorado",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 2306,
+   "awayTeam": "Kansas State",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -3,
+     "formattedSpread": "Colorado -3",
+     "spreadOpen": 3.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -162,
+     "awayMoneyline": 136
+    },
+    {
+     "provider": "Bovada",
+     "spread": -3,
+     "formattedSpread": "Colorado -3.0",
+     "spreadOpen": 3,
+     "overUnder": 46.5,
+     "overUnderOpen": 48,
+     "homeMoneyline": 120,
+     "awayMoneyline": -140
+    }
+   ]
+  },
+  {
+   "id": 401867851,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2287,
+   "homeTeam": "Illinois State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 93,
+   "awayTeam": "Murray State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -29.5,
+     "formattedSpread": "Illinois State -29.5",
+     "spreadOpen": -29.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401867861,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2460,
+   "homeTeam": "Northern Iowa",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 45,
+   "awayTeamId": 282,
+   "awayTeam": "Indiana State",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 23,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -8.5,
+     "formattedSpread": "Northern Iowa -8.5",
+     "spreadOpen": -8.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -391,
+     "awayMoneyline": 290
+    }
+   ]
+  },
+  {
+   "id": 401867963,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2428,
+   "homeTeam": "North Carolina Central",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 34,
+   "awayTeamId": 47,
+   "awayTeam": "Howard",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -5.5,
+     "formattedSpread": "North Carolina Central -5.5",
+     "spreadOpen": -4.5,
+     "overUnder": 46.5,
+     "overUnderOpen": 46.5,
+     "homeMoneyline": -218,
+     "awayMoneyline": 172
+    }
+   ]
+  },
+  {
+   "id": 401868175,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2127,
+   "homeTeam": "Charleston Southern",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2710,
+   "awayTeam": "Western Illinois",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -1.5,
+     "formattedSpread": "Charleston Southern -1.5",
+     "spreadOpen": -1.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -123,
+     "awayMoneyline": -101
+    }
+   ]
+  },
+  {
+   "id": 401868190,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2546,
+   "homeTeam": "Southeast Missouri State",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 10,
+   "awayTeamId": 2241,
+   "awayTeam": "Gardner-Webb",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 34,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6.5,
+     "formattedSpread": "Southeast Missouri State -6.5",
+     "spreadOpen": -7,
+     "overUnder": 44.5,
+     "overUnderOpen": 44.5,
+     "homeMoneyline": -227,
+     "awayMoneyline": 178
+    }
+   ]
+  },
+  {
+   "id": 401868199,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2815,
+   "homeTeam": "Lindenwood",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 2634,
+   "awayTeam": "Tennessee State",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -9.5,
+     "formattedSpread": "Lindenwood -9.5",
+     "spreadOpen": -9.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": -384,
+     "awayMoneyline": 285
+    }
+   ]
+  },
+  {
+   "id": 401868223,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2900,
+   "homeTeam": "St. Thomas (MN)",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 35,
+   "awayTeamId": 2166,
+   "awayTeam": "Davidson",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -30.5,
+     "formattedSpread": "St. Thomas (MN) -30.5",
+     "spreadOpen": -28.5,
+     "overUnder": 60.5,
+     "overUnderOpen": 59.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401868378,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 231,
+   "homeTeam": "Furman",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 26,
+   "awayTeamId": 2717,
+   "awayTeam": "Western Carolina",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 27,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 1.5,
+     "formattedSpread": "Western Carolina -1.5",
+     "spreadOpen": 2.5,
+     "overUnder": 52.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": 106,
+     "awayMoneyline": -131
+    }
+   ]
+  },
+  {
+   "id": 401869134,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2916,
+   "homeTeam": "Incarnate Word",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 66,
+   "awayTeamId": 2466,
+   "awayTeam": "Northwestern State",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -31.5,
+     "formattedSpread": "Incarnate Word -31.5",
+     "spreadOpen": -31.5,
+     "overUnder": 59.5,
+     "overUnderOpen": 59.5,
+     "homeMoneyline": null,
+     "awayMoneyline": null
+    }
+   ]
+  },
+  {
+   "id": 401869944,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T18:00:00.000Z",
+   "homeTeamId": 2247,
+   "homeTeam": "Georgia State",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 324,
+   "awayTeam": "Coastal Carolina",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 31,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -3.5,
+     "formattedSpread": "Georgia State -3.5",
+     "spreadOpen": -6.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 57.5,
+     "homeMoneyline": -175,
+     "awayMoneyline": 145
+    },
+    {
+     "provider": "Bovada",
+     "spread": -4,
+     "formattedSpread": "Georgia State -4.0",
+     "spreadOpen": -6.5,
+     "overUnder": 56,
+     "overUnderOpen": 59,
+     "homeMoneyline": -240,
+     "awayMoneyline": 200
+    }
+   ]
+  },
+  {
+   "id": 401861966,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2005,
+   "homeTeam": "Air Force",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 41,
+   "awayTeam": "UConn",
+   "awayConference": "FBS Independents",
+   "awayClassification": "fbs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -2.5,
+     "formattedSpread": "Air Force -2.5",
+     "spreadOpen": -3,
+     "overUnder": 53.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": -125,
+     "awayMoneyline": 105
+    },
+    {
+     "provider": "Bovada",
+     "spread": 1,
+     "formattedSpread": "UConn -1.0",
+     "spreadOpen": -3,
+     "overUnder": 52,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -145,
+     "awayMoneyline": 125
+    }
+   ]
+  },
+  {
+   "id": 401862815,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 151,
+   "homeTeam": "East Carolina",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 17,
+   "awayTeamId": 218,
+   "awayTeam": "Temple",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 9,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -4,
+     "formattedSpread": "East Carolina -4",
+     "spreadOpen": -4.5,
+     "overUnder": 51.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -185,
+     "awayMoneyline": 154
+    },
+    {
+     "provider": "Bovada",
+     "spread": -4.5,
+     "formattedSpread": "East Carolina -4.5",
+     "spreadOpen": -6,
+     "overUnder": 50.5,
+     "overUnderOpen": 50,
+     "homeMoneyline": -230,
+     "awayMoneyline": 190
+    }
+   ]
+  },
+  {
+   "id": 401867956,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2450,
+   "homeTeam": "Norfolk State",
+   "homeConference": "MEAC",
+   "homeClassification": "fcs",
+   "homeScore": 33,
+   "awayTeamId": 2169,
+   "awayTeam": "Delaware State",
+   "awayConference": "MEAC",
+   "awayClassification": "fcs",
+   "awayScore": 36,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 2.5,
+     "formattedSpread": "Delaware State -2.5",
+     "spreadOpen": -3,
+     "overUnder": 49.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": 108,
+     "awayMoneyline": -134
+    }
+   ]
+  },
+  {
+   "id": 401868081,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 147,
+   "homeTeam": "Montana State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 61,
+   "awayTeamId": 13,
+   "awayTeam": "Cal Poly",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -27.5,
+     "formattedSpread": "Montana State -27.5",
+     "spreadOpen": -27.5,
+     "overUnder": 62.5,
+     "overUnderOpen": 64.5,
+     "homeMoneyline": -3800,
+     "awayMoneyline": 1160
+    }
+   ]
+  },
+  {
+   "id": 401868107,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 3101,
+   "homeTeam": "Utah Tech",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 304,
+   "awayTeam": "Idaho State",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 34,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 16.5,
+     "formattedSpread": "Idaho State -16.5",
+     "spreadOpen": 17.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 740,
+     "awayMoneyline": -1420
+    }
+   ]
+  },
+  {
+   "id": 401868126,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 253,
+   "homeTeam": "Southern Utah",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 27,
+   "awayTeamId": 2464,
+   "awayTeam": "Northern Arizona",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 34,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 3,
+     "formattedSpread": "Northern Arizona -3",
+     "spreadOpen": 1.5,
+     "overUnder": 61.5,
+     "overUnderOpen": 60.5,
+     "homeMoneyline": 114,
+     "awayMoneyline": -141
+    }
+   ]
+  },
+  {
+   "id": 401868165,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2692,
+   "homeTeam": "Weber State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 38,
+   "awayTeamId": 302,
+   "awayTeam": "UC Davis",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 1.5,
+     "formattedSpread": "UC Davis -1.5",
+     "spreadOpen": -1.5,
+     "overUnder": 67.5,
+     "overUnderOpen": 68.5,
+     "homeMoneyline": -103,
+     "awayMoneyline": -120
+    }
+   ]
+  },
+  {
+   "id": 401868183,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2630,
+   "homeTeam": "UT Martin",
+   "homeConference": "OVC",
+   "homeClassification": "fcs",
+   "homeScore": 16,
+   "awayTeamId": 2197,
+   "awayTeam": "Eastern Illinois",
+   "awayConference": "OVC",
+   "awayClassification": "fcs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -5.5,
+     "formattedSpread": "UT Martin -5.5",
+     "spreadOpen": -4,
+     "overUnder": 48.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -180,
+     "awayMoneyline": 144
+    }
+   ]
+  },
+  {
+   "id": 401868312,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2617,
+   "homeTeam": "Stephen F. Austin",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 37,
+   "awayTeamId": 2277,
+   "awayTeam": "Houston Christian",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 6,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -27.5,
+     "formattedSpread": "Stephen F. Austin -27.5",
+     "spreadOpen": -27.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": -7100,
+     "awayMoneyline": 1400
+    }
+   ]
+  },
+  {
+   "id": 401868362,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2400,
+   "homeTeam": "Mississippi Valley State",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 17,
+   "awayTeamId": 2016,
+   "awayTeam": "Alcorn State",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 11.5,
+     "formattedSpread": "Alcorn State -11.5",
+     "spreadOpen": 11.5,
+     "overUnder": 60.5,
+     "overUnderOpen": 60.5,
+     "homeMoneyline": 310,
+     "awayMoneyline": -423
+    }
+   ]
+  },
+  {
+   "id": 401868384,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2382,
+   "homeTeam": "Mercer",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 28,
+   "awayTeamId": 2643,
+   "awayTeam": "The Citadel",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 19,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -16.5,
+     "formattedSpread": "Mercer -16.5",
+     "spreadOpen": -18.5,
+     "overUnder": 50.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -1200,
+     "awayMoneyline": 670
+    }
+   ]
+  },
+  {
+   "id": 401868938,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2029,
+   "homeTeam": "Arkansas-Pine Bluff",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 63,
+   "awayTeamId": 2065,
+   "awayTeam": "Bethune-Cookman",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -1.5,
+     "formattedSpread": "Arkansas-Pine Bluff -1.5",
+     "spreadOpen": -1.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -125,
+     "awayMoneyline": 100
+    }
+   ]
+  },
+  {
+   "id": 401868950,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 50,
+   "homeTeam": "Florida A&M",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 2582,
+   "awayTeam": "Southern",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6.5,
+     "formattedSpread": "Florida A&M -6.5",
+     "spreadOpen": -7,
+     "overUnder": 52.5,
+     "overUnderOpen": 55.5,
+     "homeMoneyline": -228,
+     "awayMoneyline": 179
+    }
+   ]
+  },
+  {
+   "id": 401869139,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 2377,
+   "homeTeam": "McNeese",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 16,
+   "awayTeamId": 2447,
+   "awayTeam": "Nicholls",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -8.5,
+     "formattedSpread": "McNeese -8.5",
+     "spreadOpen": -8.5,
+     "overUnder": 52.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -345,
+     "awayMoneyline": 260
+    }
+   ]
+  },
+  {
+   "id": 401871097,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:00:00.000Z",
+   "homeTeamId": 6,
+   "homeTeam": "South Alabama",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 20,
+   "awayTeamId": 2348,
+   "awayTeam": "Louisiana Tech",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 6,
+     "formattedSpread": "Louisiana Tech -6",
+     "spreadOpen": 3.5,
+     "overUnder": 57.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 190,
+     "awayMoneyline": -230
+    },
+    {
+     "provider": "Bovada",
+     "spread": 6.5,
+     "formattedSpread": "Louisiana Tech -6.5",
+     "spreadOpen": 5.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 57,
+     "homeMoneyline": 175,
+     "awayMoneyline": -210
+    }
+   ]
+  },
+  {
+   "id": 401858283,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:15:00.000Z",
+   "homeTeamId": 97,
+   "homeTeam": "Louisville",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 52,
+   "awayTeamId": 24,
+   "awayTeam": "Stanford",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -22.5,
+     "formattedSpread": "Louisville -22.5",
+     "spreadOpen": -21,
+     "overUnder": 59.5,
+     "overUnderOpen": 61.5,
+     "homeMoneyline": -2100,
+     "awayMoneyline": 1100
+    },
+    {
+     "provider": "Bovada",
+     "spread": -23,
+     "formattedSpread": "Louisville -23.0",
+     "spreadOpen": -23,
+     "overUnder": 60,
+     "overUnderOpen": 61.5,
+     "homeMoneyline": -2000,
+     "awayMoneyline": 950
+    }
+   ]
+  },
+  {
+   "id": 401856734,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 61,
+   "homeTeam": "Georgia",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 57,
+   "awayTeam": "Florida",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 8,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -11.5,
+     "formattedSpread": "Georgia -11.5",
+     "spreadOpen": -12.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": -455,
+     "awayMoneyline": 350
+    },
+    {
+     "provider": "Bovada",
+     "spread": -12,
+     "formattedSpread": "Georgia -12.0",
+     "spreadOpen": -11.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -470,
+     "awayMoneyline": 345
+    }
+   ]
+  },
+  {
+   "id": 401856843,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 252,
+   "homeTeam": "BYU",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 9,
+   "awayTeam": "Arizona State",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "Bovada",
+     "spread": -16.5,
+     "formattedSpread": "BYU -16.5",
+     "spreadOpen": -16,
+     "overUnder": 48.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -750,
+     "awayMoneyline": 500
+    },
+    {
+     "provider": "DraftKings",
+     "spread": -17.5,
+     "formattedSpread": "BYU -17.5",
+     "spreadOpen": -17.5,
+     "overUnder": 46.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": -900,
+     "awayMoneyline": 600
+    }
+   ]
+  },
+  {
+   "id": 401856845,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2628,
+   "homeTeam": "TCU",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 22,
+   "awayTeamId": 2305,
+   "awayTeam": "Kansas",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6.5,
+     "formattedSpread": "TCU -6.5",
+     "spreadOpen": -4.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -238,
+     "awayMoneyline": 195
+    },
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "TCU -6.0",
+     "spreadOpen": -5,
+     "overUnder": 45.5,
+     "overUnderOpen": 47,
+     "homeMoneyline": -210,
+     "awayMoneyline": 175
+    }
+   ]
+  },
+  {
+   "id": 401858501,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 84,
+   "homeTeam": "Indiana",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 23,
+   "awayTeamId": 135,
+   "awayTeam": "Minnesota",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 16,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -20.5,
+     "formattedSpread": "Indiana -20.5",
+     "spreadOpen": -22.5,
+     "overUnder": 40.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": -1450,
+     "awayMoneyline": 850
+    },
+    {
+     "provider": "Bovada",
+     "spread": -20.5,
+     "formattedSpread": "Indiana -20.5",
+     "spreadOpen": -20,
+     "overUnder": 41,
+     "overUnderOpen": 41.5,
+     "homeMoneyline": -1300,
+     "awayMoneyline": 725
+    }
+   ]
+  },
+  {
+   "id": 401858505,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2483,
+   "homeTeam": "Oregon",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 77,
+   "awayTeam": "Northwestern",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 26,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -4,
+     "formattedSpread": "Oregon -4",
+     "spreadOpen": -7.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": -180,
+     "awayMoneyline": 150
+    },
+    {
+     "provider": "Bovada",
+     "spread": -4,
+     "formattedSpread": "Oregon -4.0",
+     "spreadOpen": -3.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 50,
+     "homeMoneyline": -175,
+     "awayMoneyline": 150
+    }
+   ]
+  },
+  {
+   "id": 401860910,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 328,
+   "homeTeam": "Utah State",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 36,
+   "awayTeam": "Colorado State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -9.5,
+     "formattedSpread": "Utah State -9.5",
+     "spreadOpen": -3.5,
+     "overUnder": 59.5,
+     "overUnderOpen": 64.5,
+     "homeMoneyline": -325,
+     "awayMoneyline": 260
+    },
+    {
+     "provider": "Bovada",
+     "spread": -7.5,
+     "formattedSpread": "Utah State -7.5",
+     "spreadOpen": -6.5,
+     "overUnder": 61.5,
+     "overUnderOpen": 64,
+     "homeMoneyline": -250,
+     "awayMoneyline": 200
+    }
+   ]
+  },
+  {
+   "id": 401864531,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2449,
+   "homeTeam": "North Dakota State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2638,
+   "awayTeam": "UTEP",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -23.5,
+     "formattedSpread": "North Dakota State -23.5",
+     "spreadOpen": -27.5,
+     "overUnder": 44.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -2400,
+     "awayMoneyline": 1200
+    },
+    {
+     "provider": "Bovada",
+     "spread": -24,
+     "formattedSpread": "North Dakota State -24.0",
+     "spreadOpen": -25.5,
+     "overUnder": 42.5,
+     "overUnderOpen": 44,
+     "homeMoneyline": -4000,
+     "awayMoneyline": 1200
+    }
+   ]
+  },
+  {
+   "id": 401868296,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2010,
+   "homeTeam": "Alabama A&M",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 2011,
+   "awayTeam": "Alabama State",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 28,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -7,
+     "formattedSpread": "Alabama A&M -7",
+     "spreadOpen": -6,
+     "overUnder": 56.5,
+     "overUnderOpen": 58.5,
+     "homeMoneyline": -249,
+     "awayMoneyline": 194
+    }
+   ]
+  },
+  {
+   "id": 401868349,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2193,
+   "homeTeam": "East Tennessee State",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 17,
+   "awayTeamId": 2635,
+   "awayTeam": "Tennessee Tech",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 2.5,
+     "formattedSpread": "Tennessee Tech -2.5",
+     "spreadOpen": 2.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 128,
+     "awayMoneyline": -160
+    }
+   ]
+  },
+  {
+   "id": 401871059,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2335,
+   "homeTeam": "Liberty",
+   "homeConference": "Conference USA",
+   "homeClassification": "fbs",
+   "homeScore": 49,
+   "awayTeamId": 2229,
+   "awayTeam": "Florida International",
+   "awayConference": "Conference USA",
+   "awayClassification": "fbs",
+   "awayScore": 10,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -13.5,
+     "formattedSpread": "Liberty -13.5",
+     "spreadOpen": -11.5,
+     "overUnder": 45.5,
+     "overUnderOpen": 44.5,
+     "homeMoneyline": -575,
+     "awayMoneyline": 425
+    },
+    {
+     "provider": "Bovada",
+     "spread": -14,
+     "formattedSpread": "Liberty -14.0",
+     "spreadOpen": -14,
+     "overUnder": 45.5,
+     "overUnderOpen": 45.5,
+     "homeMoneyline": -625,
+     "awayMoneyline": 430
+    }
+   ]
+  },
+  {
+   "id": 401871095,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:30:00.000Z",
+   "homeTeamId": 2433,
+   "homeTeam": "UL Monroe",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 21,
+   "awayTeamId": 2572,
+   "awayTeam": "Southern Miss",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 35,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 3.5,
+     "formattedSpread": "Southern Miss -3.5",
+     "spreadOpen": 3,
+     "overUnder": 54.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 145,
+     "awayMoneyline": -175
+    },
+    {
+     "provider": "Bovada",
+     "spread": 3.5,
+     "formattedSpread": "Southern Miss -3.5",
+     "spreadOpen": 3,
+     "overUnder": 55.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": 130,
+     "awayMoneyline": -150
+    }
+   ]
+  },
+  {
+   "id": 401856848,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:45:00.000Z",
+   "homeTeamId": 2132,
+   "homeTeam": "Cincinnati",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 25,
+   "awayTeamId": 254,
+   "awayTeam": "Utah",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 49,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 7,
+     "formattedSpread": "Utah -7",
+     "spreadOpen": 9.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 220,
+     "awayMoneyline": -270
+    },
+    {
+     "provider": "Bovada",
+     "spread": 7.5,
+     "formattedSpread": "Utah -7.5",
+     "spreadOpen": 6.5,
+     "overUnder": 56.5,
+     "overUnderOpen": 58,
+     "homeMoneyline": 210,
+     "awayMoneyline": -250
+    }
+   ]
+  },
+  {
+   "id": 401858284,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T19:45:00.000Z",
+   "homeTeamId": 154,
+   "homeTeam": "Wake Forest",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 51,
+   "awayTeamId": 258,
+   "awayTeam": "Virginia",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -13.5,
+     "formattedSpread": "Wake Forest -13.5",
+     "spreadOpen": -13.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -520,
+     "awayMoneyline": 390
+    },
+    {
+     "provider": "Bovada",
+     "spread": -12.5,
+     "formattedSpread": "Wake Forest -12.5",
+     "spreadOpen": -14,
+     "overUnder": 48,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -650,
+     "awayMoneyline": 450
+    }
+   ]
+  },
+  {
+   "id": 401864529,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 23,
+   "homeTeam": "San José State",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 16,
+   "awayTeamId": 167,
+   "awayTeam": "New Mexico",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 15.5,
+     "formattedSpread": "New Mexico -15.5",
+     "spreadOpen": 14.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 42.5,
+     "homeMoneyline": 525,
+     "awayMoneyline": -750
+    },
+    {
+     "provider": "Bovada",
+     "spread": 15,
+     "formattedSpread": "New Mexico -15.0",
+     "spreadOpen": 15,
+     "overUnder": 42.5,
+     "overUnderOpen": 41.5,
+     "homeMoneyline": 475,
+     "awayMoneyline": -700
+    }
+   ]
+  },
+  {
+   "id": 401867887,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 2571,
+   "homeTeam": "South Dakota State",
+   "homeConference": "MVFC",
+   "homeClassification": "fcs",
+   "homeScore": 31,
+   "awayTeamId": 233,
+   "awayTeam": "South Dakota",
+   "awayConference": "MVFC",
+   "awayClassification": "fcs",
+   "awayScore": 21,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -7,
+     "formattedSpread": "South Dakota State -7",
+     "spreadOpen": -6.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -252,
+     "awayMoneyline": 197
+    }
+   ]
+  },
+  {
+   "id": 401868056,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 2000,
+   "homeTeam": "Abilene Christian",
+   "homeConference": "UAC",
+   "homeClassification": "fcs",
+   "homeScore": 59,
+   "awayTeamId": 2698,
+   "awayTeam": "West Georgia",
+   "awayConference": "UAC",
+   "awayClassification": "fcs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -15.5,
+     "formattedSpread": "Abilene Christian -15.5",
+     "spreadOpen": -15.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -710,
+     "awayMoneyline": 468
+    }
+   ]
+  },
+  {
+   "id": 401868089,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 331,
+   "homeTeam": "Eastern Washington",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 33,
+   "awayTeamId": 149,
+   "awayTeam": "Montana",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 11.5,
+     "formattedSpread": "Montana -11.5",
+     "spreadOpen": 11.5,
+     "overUnder": 65.5,
+     "overUnderOpen": 63.5,
+     "homeMoneyline": 311,
+     "awayMoneyline": -426
+    }
+   ]
+  },
+  {
+   "id": 401868098,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 2502,
+   "homeTeam": "Portland State",
+   "homeConference": "Big Sky",
+   "homeClassification": "fcs",
+   "homeScore": 14,
+   "awayTeamId": 70,
+   "awayTeam": "Idaho",
+   "awayConference": "Big Sky",
+   "awayClassification": "fcs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 9.5,
+     "formattedSpread": "Idaho -9.5",
+     "spreadOpen": 9.5,
+     "overUnder": 63.5,
+     "overUnderOpen": 63.5,
+     "homeMoneyline": 265,
+     "awayMoneyline": -352
+    }
+   ]
+  },
+  {
+   "id": 401868267,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 301,
+   "homeTeam": "San Diego",
+   "homeConference": "Pioneer",
+   "homeClassification": "fcs",
+   "homeScore": 41,
+   "awayTeamId": 2368,
+   "awayTeam": "Marist",
+   "awayConference": "Pioneer",
+   "awayClassification": "fcs",
+   "awayScore": 40,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -4.5,
+     "formattedSpread": "San Diego -4.5",
+     "spreadOpen": -4.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -185,
+     "awayMoneyline": 147
+    }
+   ]
+  },
+  {
+   "id": 401868320,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:00:00.000Z",
+   "homeTeamId": 2837,
+   "homeTeam": "East Texas A&M",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 10,
+   "awayTeamId": 2545,
+   "awayTeam": "SE Louisiana",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 7,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 10,
+     "formattedSpread": "SE Louisiana -10",
+     "spreadOpen": 10,
+     "overUnder": 52.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": 274,
+     "awayMoneyline": -366
+    }
+   ]
+  },
+  {
+   "id": 401856736,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:15:00.000Z",
+   "homeTeamId": 201,
+   "homeTeam": "Oklahoma",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 25,
+   "awayTeamId": 2579,
+   "awayTeam": "South Carolina",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 42,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -3.5,
+     "formattedSpread": "Oklahoma -3.5",
+     "spreadOpen": -5.5,
+     "overUnder": 44.5,
+     "overUnderOpen": 43.5,
+     "homeMoneyline": -170,
+     "awayMoneyline": 142
+    },
+    {
+     "provider": "Bovada",
+     "spread": -3.5,
+     "formattedSpread": "Oklahoma -3.5",
+     "spreadOpen": -4.5,
+     "overUnder": 44,
+     "overUnderOpen": 44,
+     "homeMoneyline": -200,
+     "awayMoneyline": 170
+    }
+   ]
+  },
+  {
+   "id": 401858506,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:15:00.000Z",
+   "homeTeamId": 213,
+   "homeTeam": "Penn State",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2509,
+   "awayTeam": "Purdue",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -10,
+     "formattedSpread": "Penn State -10",
+     "spreadOpen": -8.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -375,
+     "awayMoneyline": 295
+    },
+    {
+     "provider": "Bovada",
+     "spread": -10,
+     "formattedSpread": "Penn State -10.0",
+     "spreadOpen": -8,
+     "overUnder": 54.5,
+     "overUnderOpen": 53,
+     "homeMoneyline": -300,
+     "awayMoneyline": 250
+    }
+   ]
+  },
+  {
+   "id": 401858508,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T20:15:00.000Z",
+   "homeTeamId": 26,
+   "homeTeam": "UCLA",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 27,
+   "awayTeamId": 2440,
+   "awayTeam": "Nevada",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 0,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -22.5,
+     "formattedSpread": "UCLA -22.5",
+     "spreadOpen": -23.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -2100,
+     "awayMoneyline": 1100
+    },
+    {
+     "provider": "Bovada",
+     "spread": -22.5,
+     "formattedSpread": "UCLA -22.5",
+     "spreadOpen": -22.5,
+     "overUnder": 43.5,
+     "overUnderOpen": 44,
+     "homeMoneyline": -1900,
+     "awayMoneyline": 900
+    }
+   ]
+  },
+  {
+   "id": 401868136,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T21:00:00.000Z",
+   "homeTeamId": 2110,
+   "homeTeam": "Central Arkansas",
+   "homeConference": "UAC",
+   "homeClassification": "fcs",
+   "homeScore": 9,
+   "awayTeamId": 2453,
+   "awayTeam": "North Alabama",
+   "awayConference": "UAC",
+   "awayClassification": "fcs",
+   "awayScore": 14,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 1.5,
+     "formattedSpread": "North Alabama -1.5",
+     "spreadOpen": 1.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": 105,
+     "awayMoneyline": -130
+    }
+   ]
+  },
+  {
+   "id": 401869846,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T22:30:00.000Z",
+   "homeTeamId": 290,
+   "homeTeam": "Georgia Southern",
+   "homeConference": "Sun Belt",
+   "homeClassification": "fbs",
+   "homeScore": 19,
+   "awayTeamId": 2026,
+   "awayTeam": "App State",
+   "awayConference": "Sun Belt",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6,
+     "formattedSpread": "Georgia Southern -6",
+     "spreadOpen": -3.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -225,
+     "awayMoneyline": 185
+    },
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "Georgia Southern -6.0",
+     "spreadOpen": -4.5,
+     "overUnder": 57,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": -195,
+     "awayMoneyline": 165
+    }
+   ]
+  },
+  {
+   "id": 401856847,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:00:00.000Z",
+   "homeTeamId": 66,
+   "homeTeam": "Iowa State",
+   "homeConference": "Big 12",
+   "homeClassification": "fbs",
+   "homeScore": 51,
+   "awayTeamId": 197,
+   "awayTeam": "Oklahoma State",
+   "awayConference": "Big 12",
+   "awayClassification": "fbs",
+   "awayScore": 49,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 10,
+     "formattedSpread": "Oklahoma State -10",
+     "spreadOpen": 9.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 295,
+     "awayMoneyline": -375
+    },
+    {
+     "provider": "Bovada",
+     "spread": 9.5,
+     "formattedSpread": "Oklahoma State -9.5",
+     "spreadOpen": 9.5,
+     "overUnder": 58,
+     "overUnderOpen": 57,
+     "homeMoneyline": 290,
+     "awayMoneyline": -380
+    }
+   ]
+  },
+  {
+   "id": 401858280,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:00:00.000Z",
+   "homeTeamId": 52,
+   "homeTeam": "Florida State",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 24,
+   "awayTeamId": 228,
+   "awayTeam": "Clemson",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 36,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -4.5,
+     "formattedSpread": "Florida State -4.5",
+     "spreadOpen": 1.5,
+     "overUnder": 50.5,
+     "overUnderOpen": 51.5,
+     "homeMoneyline": -205,
+     "awayMoneyline": 170
+    },
+    {
+     "provider": "Bovada",
+     "spread": -6.5,
+     "formattedSpread": "Florida State -6.5",
+     "spreadOpen": -6,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -225,
+     "awayMoneyline": 185
+    }
+   ]
+  },
+  {
+   "id": 401860909,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:00:00.000Z",
+   "homeTeamId": 21,
+   "homeTeam": "San Diego State",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 26,
+   "awayTeamId": 265,
+   "awayTeam": "Washington State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -2.5,
+     "formattedSpread": "San Diego State -2.5",
+     "spreadOpen": -2.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -148,
+     "awayMoneyline": 124
+    },
+    {
+     "provider": "Bovada",
+     "spread": -2.5,
+     "formattedSpread": "San Diego State -2.5",
+     "spreadOpen": -3,
+     "overUnder": 48,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": -150,
+     "awayMoneyline": 130
+    }
+   ]
+  },
+  {
+   "id": 401868147,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:00:00.000Z",
+   "homeTeamId": 2627,
+   "homeTeam": "Tarleton State",
+   "homeConference": "UAC",
+   "homeClassification": "fcs",
+   "homeScore": 28,
+   "awayTeamId": 2198,
+   "awayTeam": "Eastern Kentucky",
+   "awayConference": "UAC",
+   "awayClassification": "fcs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -24.5,
+     "formattedSpread": "Tarleton State -24.5",
+     "spreadOpen": -24.5,
+     "overUnder": 57.5,
+     "overUnderOpen": 57.5,
+     "homeMoneyline": -3600,
+     "awayMoneyline": 1140
+    }
+   ]
+  },
+  {
+   "id": 401868388,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:00:00.000Z",
+   "homeTeamId": 2535,
+   "homeTeam": "Samford",
+   "homeConference": "Southern",
+   "homeClassification": "fcs",
+   "homeScore": 10,
+   "awayTeamId": 2747,
+   "awayTeam": "Wofford",
+   "awayConference": "Southern",
+   "awayClassification": "fcs",
+   "awayScore": 9,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 5.5,
+     "formattedSpread": "Wofford -5.5",
+     "spreadOpen": 4.5,
+     "overUnder": 46.5,
+     "overUnderOpen": 47.5,
+     "homeMoneyline": 171,
+     "awayMoneyline": -217
+    }
+   ]
+  },
+  {
+   "id": 401856737,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:30:00.000Z",
+   "homeTeamId": 251,
+   "homeTeam": "Texas",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 344,
+   "awayTeam": "Mississippi State",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 3,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -19.5,
+     "formattedSpread": "Texas -19.5",
+     "spreadOpen": -20.5,
+     "overUnder": 50.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": -1350,
+     "awayMoneyline": 800
+    },
+    {
+     "provider": "Bovada",
+     "spread": -20.5,
+     "formattedSpread": "Texas -20.5",
+     "spreadOpen": -21,
+     "overUnder": 50.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": -1800,
+     "awayMoneyline": 850
+    }
+   ]
+  },
+  {
+   "id": 401858281,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:30:00.000Z",
+   "homeTeamId": 221,
+   "homeTeam": "Pittsburgh",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 34,
+   "awayTeamId": 59,
+   "awayTeam": "Georgia Tech",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 11,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -9.5,
+     "formattedSpread": "Pittsburgh -9.5",
+     "spreadOpen": -7,
+     "overUnder": 54.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -340,
+     "awayMoneyline": 270
+    },
+    {
+     "provider": "Bovada",
+     "spread": -7.5,
+     "formattedSpread": "Pittsburgh -7.5",
+     "spreadOpen": -7.5,
+     "overUnder": 54.5,
+     "overUnderOpen": 53.5,
+     "homeMoneyline": -300,
+     "awayMoneyline": 250
+    }
+   ]
+  },
+  {
+   "id": 401858282,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:30:00.000Z",
+   "homeTeamId": 153,
+   "homeTeam": "North Carolina",
+   "homeConference": "ACC",
+   "homeClassification": "fbs",
+   "homeScore": 35,
+   "awayTeamId": 2390,
+   "awayTeam": "Miami",
+   "awayConference": "ACC",
+   "awayClassification": "fbs",
+   "awayScore": 38,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 13.5,
+     "formattedSpread": "Miami -13.5",
+     "spreadOpen": 14.5,
+     "overUnder": 52.5,
+     "overUnderOpen": 50.5,
+     "homeMoneyline": 440,
+     "awayMoneyline": -600
+    },
+    {
+     "provider": "Bovada",
+     "spread": 14,
+     "formattedSpread": "Miami -14.0",
+     "spreadOpen": 14.5,
+     "overUnder": 53.5,
+     "overUnderOpen": 53,
+     "homeMoneyline": 475,
+     "awayMoneyline": -700
+    }
+   ]
+  },
+  {
+   "id": 401858509,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:30:00.000Z",
+   "homeTeamId": 30,
+   "homeTeam": "USC",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 30,
+   "awayTeamId": 194,
+   "awayTeam": "Ohio State",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 18,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 6.5,
+     "formattedSpread": "Ohio State -6.5",
+     "spreadOpen": 7.5,
+     "overUnder": 50.5,
+     "overUnderOpen": 54.5,
+     "homeMoneyline": 200,
+     "awayMoneyline": -245
+    },
+    {
+     "provider": "Bovada",
+     "spread": 6,
+     "formattedSpread": "Ohio State -6.0",
+     "spreadOpen": 7,
+     "overUnder": 51,
+     "overUnderOpen": 51,
+     "homeMoneyline": 220,
+     "awayMoneyline": -270
+    }
+   ]
+  },
+  {
+   "id": 401856733,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-10-31T23:45:00.000Z",
+   "homeTeamId": 8,
+   "homeTeam": "Arkansas",
+   "homeConference": "SEC",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 142,
+   "awayTeam": "Missouri",
+   "awayConference": "SEC",
+   "awayClassification": "fbs",
+   "awayScore": 34,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 10.5,
+     "formattedSpread": "Missouri -10.5",
+     "spreadOpen": 10.5,
+     "overUnder": 48.5,
+     "overUnderOpen": 48.5,
+     "homeMoneyline": 310,
+     "awayMoneyline": -395
+    },
+    {
+     "provider": "Bovada",
+     "spread": 10,
+     "formattedSpread": "Missouri -10.0",
+     "spreadOpen": 10,
+     "overUnder": 48.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": 300,
+     "awayMoneyline": -400
+    }
+   ]
+  },
+  {
+   "id": 401858504,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T00:00:00.000Z",
+   "homeTeamId": 158,
+   "homeTeam": "Nebraska",
+   "homeConference": "Big Ten",
+   "homeClassification": "fbs",
+   "homeScore": 10,
+   "awayTeamId": 264,
+   "awayTeam": "Washington",
+   "awayConference": "Big Ten",
+   "awayClassification": "fbs",
+   "awayScore": 17,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -7.5,
+     "formattedSpread": "Nebraska -7.5",
+     "spreadOpen": -9.5,
+     "overUnder": 49.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": -298,
+     "awayMoneyline": 240
+    },
+    {
+     "provider": "Bovada",
+     "spread": -8,
+     "formattedSpread": "Nebraska -8.0",
+     "spreadOpen": -8,
+     "overUnder": 50,
+     "overUnderOpen": 50,
+     "homeMoneyline": -340,
+     "awayMoneyline": 270
+    }
+   ]
+  },
+  {
+   "id": 401862814,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T00:00:00.000Z",
+   "homeTeamId": 235,
+   "homeTeam": "Memphis",
+   "homeConference": "American Athletic",
+   "homeClassification": "fbs",
+   "homeScore": 49,
+   "awayTeamId": 349,
+   "awayTeam": "Army",
+   "awayConference": "American Athletic",
+   "awayClassification": "fbs",
+   "awayScore": 22,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -6,
+     "formattedSpread": "Memphis -6",
+     "spreadOpen": -6,
+     "overUnder": 59.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": -218,
+     "awayMoneyline": 180
+    },
+    {
+     "provider": "Bovada",
+     "spread": -6,
+     "formattedSpread": "Memphis -6.0",
+     "spreadOpen": -7,
+     "overUnder": 60,
+     "overUnderOpen": 58,
+     "homeMoneyline": -260,
+     "awayMoneyline": 215
+    }
+   ]
+  },
+  {
+   "id": 401868251,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T00:00:00.000Z",
+   "homeTeamId": 292,
+   "homeTeam": "UT Rio Grande Valley",
+   "homeConference": "Southland",
+   "homeClassification": "fcs",
+   "homeScore": 23,
+   "awayTeamId": 2320,
+   "awayTeam": "Lamar",
+   "awayConference": "Southland",
+   "awayClassification": "fcs",
+   "awayScore": 52,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 6,
+     "formattedSpread": "Lamar -6",
+     "spreadOpen": 4.5,
+     "overUnder": 47.5,
+     "overUnderOpen": 49.5,
+     "homeMoneyline": 171,
+     "awayMoneyline": -217
+    }
+   ]
+  },
+  {
+   "id": 401868956,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T00:30:00.000Z",
+   "homeTeamId": 2640,
+   "homeTeam": "Texas Southern",
+   "homeConference": "SWAC",
+   "homeClassification": "fcs",
+   "homeScore": 23,
+   "awayTeamId": 2755,
+   "awayTeam": "Grambling",
+   "awayConference": "SWAC",
+   "awayClassification": "fcs",
+   "awayScore": 20,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 4.5,
+     "formattedSpread": "Grambling -4.5",
+     "spreadOpen": 7,
+     "overUnder": 62.5,
+     "overUnderOpen": 61.5,
+     "homeMoneyline": 151,
+     "awayMoneyline": -190
+    }
+   ]
+  },
+  {
+   "id": 401860908,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T02:00:00.000Z",
+   "homeTeamId": 68,
+   "homeTeam": "Boise State",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 46,
+   "awayTeamId": 326,
+   "awayTeam": "Texas State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 45,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -10,
+     "formattedSpread": "Boise State -10",
+     "spreadOpen": -12.5,
+     "overUnder": 63.5,
+     "overUnderOpen": 65.5,
+     "homeMoneyline": -410,
+     "awayMoneyline": 320
+    },
+    {
+     "provider": "Bovada",
+     "spread": -11,
+     "formattedSpread": "Boise State -11.0",
+     "spreadOpen": -11,
+     "overUnder": 63.5,
+     "overUnderOpen": 64,
+     "homeMoneyline": -470,
+     "awayMoneyline": 345
+    }
+   ]
+  },
+  {
+   "id": 401864530,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T02:30:00.000Z",
+   "homeTeamId": 2439,
+   "homeTeam": "UNLV",
+   "homeConference": "Mountain West",
+   "homeClassification": "fbs",
+   "homeScore": 31,
+   "awayTeamId": 2459,
+   "awayTeam": "Northern Illinois",
+   "awayConference": "Mountain West",
+   "awayClassification": "fbs",
+   "awayScore": 24,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": -21.5,
+     "formattedSpread": "UNLV -21.5",
+     "spreadOpen": -24.5,
+     "overUnder": 55.5,
+     "overUnderOpen": 52.5,
+     "homeMoneyline": -2100,
+     "awayMoneyline": 1100
+    },
+    {
+     "provider": "Bovada",
+     "spread": -22,
+     "formattedSpread": "UNLV -22.0",
+     "spreadOpen": -24,
+     "overUnder": 54.5,
+     "overUnderOpen": 54,
+     "homeMoneyline": -2500,
+     "awayMoneyline": 1000
+    }
+   ]
+  },
+  {
+   "id": 401860924,
+   "season": 2026,
+   "seasonType": "regular",
+   "week": 9,
+   "startDate": "2026-11-01T03:00:00.000Z",
+   "homeTeamId": 278,
+   "homeTeam": "Fresno State",
+   "homeConference": "Pac-12",
+   "homeClassification": "fbs",
+   "homeScore": 38,
+   "awayTeamId": 204,
+   "awayTeam": "Oregon State",
+   "awayConference": "Pac-12",
+   "awayClassification": "fbs",
+   "awayScore": 22,
+   "lines": [
+    {
+     "provider": "DraftKings",
+     "spread": 6,
+     "formattedSpread": "Oregon State -6",
+     "spreadOpen": 7,
+     "overUnder": 57.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 185,
+     "awayMoneyline": -225
+    },
+    {
+     "provider": "Bovada",
+     "spread": 6,
+     "formattedSpread": "Oregon State -6.0",
+     "spreadOpen": 6.5,
+     "overUnder": 58.5,
+     "overUnderOpen": 56.5,
+     "homeMoneyline": 200,
+     "awayMoneyline": -240
+    }
+   ]
+  }
+ ]
+}
