@@ -125,7 +125,21 @@ def read_log() -> list[dict]:
 def append_log(entry: dict) -> None:
     """Rewrites the CSV with the union of all columns, so adding a config key later never
     breaks older rows."""
-    rows = read_log() + [{k: "" if v is None else v for k, v in entry.items()}]
+    _write_log(read_log() + [{k: "" if v is None else v for k, v in entry.items()}])
+
+
+def replace_log_entry(entry: dict) -> None:
+    """Replace the one logged row with this run id (item 4's holdout look is logged when it starts,
+    then completed), so a look is always one row."""
+    rows = read_log()
+    found = [i for i, row in enumerate(rows) if row.get("run_id") == entry["run_id"]]
+    if len(found) != 1:
+        raise ValueError(f"expected one logged row for {entry['run_id']}, found {len(found)}")
+    rows[found[0]] = {k: "" if v is None else v for k, v in entry.items()}
+    _write_log(rows)
+
+
+def _write_log(rows: list[dict]) -> None:
     columns: list[str] = []
     seen: set[str] = set()
     for row in rows:

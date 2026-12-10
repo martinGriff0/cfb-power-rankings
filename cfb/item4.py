@@ -321,9 +321,10 @@ DEV_TUNE, DEV_CONTEXT = ("r061", "r062"), ("r068", "r069")  # the graded develop
 LOOKS_BEFORE = 2  # registered as the third counted look
 
 
-def match_problems(computed: list[dict], stored: list[dict], label: str) -> list[str]:
+def match_problems(computed: list[dict], stored: list[dict], label: str, predictions: bool = True) -> list[str]:
     """The registered parity rule: an exact match on the complete set of game ids, each prediction at
-    stored precision, and each recorded final margin."""
+    stored precision, and each recorded final margin. ``predictions=False`` checks games and finals only
+    (the arm's own predictions differ by design)."""
     a = {r["game_id"]: r for r in computed}
     b = {r["game_id"]: r for r in stored}
     problems = []
@@ -331,7 +332,7 @@ def match_problems(computed: list[dict], stored: list[dict], label: str) -> list
         problems.append(f"{label}: repeated game ids")
     if set(a) != set(b):
         problems.append(f"{label}: the game ids differ ({len(set(a) - set(b))} only recomputed, {len(set(b) - set(a))} only stored)")
-    for g in sorted(set(a) & set(b)):
+    for g in sorted(set(a) & set(b)) if predictions else []:
         x, y = a[g]["model_margin"], b[g]["model_margin"]
         if not (two_decimal(x) and two_decimal(y)) or cents(x) != cents(y):
             problems.append(f"{label}: game {g}'s prediction differs from the stored one")
@@ -381,7 +382,7 @@ def holdout_look(dry_run: bool, roster_for: Callable, render: Callable = lambda:
          r052 under item 1's rule. Totals are never computed into a row, stored, printed or reported."""
     from .backtest import evaluation_rows
     from .efficiency import load_efficiency
-    from .experiments import append_log, git_commit, holdout_looks, log_entry, next_run_id, save_run
+    from .experiments import append_log, git_commit, holdout_looks, log_entry, next_run_id, replace_log_entry, save_run
     from .lines import load_lines
     from .metrics import compute
 
@@ -428,7 +429,18 @@ def holdout_look(dry_run: bool, roster_for: Callable, render: Callable = lambda:
     if not have_2025:
         raise IncompleteInput(f"no {HOLDOUT} efficiency data: python -m cfb fetch --season {HOLDOUT} --advanced --holdout-look")
 
-    out(f"HOLDOUT LOOK: {HOLDOUT}, the third counted look (after this run: {looks + 1}).")
+    # Recorded before anything about 2025 is evaluated, so a later failure still counts the look.
+    run_id = next_run_id()
+    started = {"verdict": "started", "reason": "the look began; it was not completed", "baseline": BASELINE_RUN}
+    save_run(_look_summary(run_id, commit, arm_cfg, [], {}, started, {}), [])
+    append_log(log_entry(_look_summary(run_id, commit, arm_cfg, [], {}, started, {})))
+    out(f"HOLDOUT LOOK: {HOLDOUT}, the third counted look, logged as {run_id} before any 2025 evaluation (looks: {looks + 1}).")
+
+    def finish(rows: list[dict], look: dict, diag: dict) -> None:
+        summary = _look_summary(run_id, commit, arm_cfg, rows, compute(rows, arm_cfg, spreads_only=True) if rows else {}, look, diag)
+        save_run(summary, rows)
+        replace_log_entry(log_entry(summary))
+
     seasons = range(first, HOLDOUT + 1)
     eff_all, _ = load_efficiency(cache, seasons, allow_sealed=True)
     games = load_games(cache, seasons)
@@ -437,31 +449,28 @@ def holdout_look(dry_run: bool, roster_for: Callable, render: Callable = lambda:
     reference = evaluation_rows(cfg, games, lines, [HOLDOUT], [HOLDOUT], roster, None, None, None, spreads_only=True)
     stored = [r for r in load_rows(BASELINE_RUN) if r["split"] == "holdout"]
     parity = match_problems(reference, stored, f"today's model vs {BASELINE_RUN} ({HOLDOUT})")
-    run_id = next_run_id()
     if parity:  # registered: the look ends inconclusive, before any number that uses results
         look = {"verdict": "inconclusive", "reason": "; ".join(parity), "baseline": BASELINE_RUN}
-        summary = _look_summary(run_id, commit, arm_cfg, [], {}, look, {})
-        save_run(summary, [])
-        append_log(log_entry(summary))
-        out(f"Run {run_id} logged as the look. Parity with {BASELINE_RUN} failed: {look['reason']}")
+        finish([], look, {})
+        out(f"Run {run_id} is the look. Parity with {BASELINE_RUN} failed: {look['reason']}")
         out("VERDICT: INCONCLUSIVE (the look ends here; the weight stays 0)")
         return "inconclusive"
     diag: dict = {}
-    rows = evaluation_rows(arm_cfg, games, lines, list(TUNE), [HOLDOUT], roster, None, eff_all, diag, spreads_only=True)
-    arm_dev = match_problems([r for r in rows if r["split"] == "tune"], load_rows(DEV_TUNE[1]), f"the arm vs {DEV_TUNE[1]} (2023-24)")
+    rows = evaluation_rows(arm_cfg, games, lines, [*TUNE, HOLDOUT], [HOLDOUT], roster, None, eff_all, diag, spreads_only=True)
     arm_2025 = [r for r in rows if r["split"] == "holdout"]
-    if arm_dev:
+    checks = match_problems([r for r in rows if r["split"] == "tune"], load_rows(DEV_TUNE[1]), f"the arm vs {DEV_TUNE[1]} (2023-24)")
+    checks += match_problems(arm_2025, stored, f"the arm's {HOLDOUT} games vs {BASELINE_RUN}", predictions=False)
+    if checks:
         result, c = "inconclusive", {}
-        look = {"verdict": result, "reason": "; ".join(arm_dev), "baseline": BASELINE_RUN}
+        look = {"verdict": result, "reason": "; ".join(checks), "baseline": BASELINE_RUN}
+        finish([], look, diag)
     else:
         result, c = holdout_decision(stored, arm_2025)
         look = {"verdict": result, "baseline": BASELINE_RUN, "parity_games": len(stored), "n": c["n"], "mean": c["mean"],
                 "low": c["low"], "high": c["high"], "rule": "switch on only if the 95% upper end is below 0"}
-    summary = _look_summary(run_id, commit, arm_cfg, rows, compute(rows, arm_cfg, spreads_only=True), look, diag)
-    save_run(summary, rows)
-    append_log(log_entry(summary))
+        finish(rows, look, diag)
     render()
-    out(f"Run {run_id} logged as the look. Parity with {BASELINE_RUN}: exact on {len(stored)} games.")
+    out(f"Run {run_id} is the look. Parity with {BASELINE_RUN}: exact on {len(stored)} games." + (f" Stopped: {look['reason']}" if checks else ""))
     if c:
         out(row_text(f"{HOLDOUT} (holdout)", describe({r["game_id"]: r for r in stored}, {r["game_id"]: r for r in arm_2025},
                                                         sorted(r["game_id"] for r in stored))))

@@ -151,6 +151,8 @@ def evaluation_rows(
     diagnostics go into ``diagnostics`` if given."""
     eval_seasons = set(eval_seasons)
     holdout = set(holdout_seasons)
+    if holdout - eval_seasons:  # a holdout season is graded only if it's also replayed (item 4's build review)
+        raise ValueError(f"holdout season(s) {sorted(holdout - eval_seasons)} must also be among the evaluated seasons")
     unsealed = sorted((eval_seasons & set(SEALED_HOLDOUT)) - holdout)
     if unsealed:  # defense in depth: the CLI only grades the holdout with --holdout, but a direct caller could try
         raise ValueError(f"season(s) {unsealed} are the sealed holdout: grade them only by passing them as holdout seasons")

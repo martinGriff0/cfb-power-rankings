@@ -137,9 +137,9 @@ def dev_rows(eff):
     return out
 
 
-def look_rows(eff, shift=0.0):
+def look_rows(eff, shift=0.0, drop=0):
     out = []
-    for i in range(240):
+    for i in range(240 - drop):
         f = 3 + i % 11
         err = 4.0 + (i % 9)
         if eff:
@@ -152,22 +152,25 @@ def look_rows(eff, shift=0.0):
 
 @pytest.fixture
 def world(monkeypatch, tmp_path):
-    state = {"looks": 2, "have_2025": True, "reference_shift": 0.0, "calls": [], "saved": [], "logged": [], "rendered": 0,
-             "rows_read": []}
+    state = {"looks": 2, "have_2025": True, "reference_shift": 0.0, "arm_drop": 0, "r052_error": None, "calls": [], "saved": [],
+             "logged": [], "replaced": [], "rendered": 0, "rows_read": []}
     r052 = [dict(r) for r in look_rows(False)]
 
     def evaluation_rows(cfg, games, lines, eval_seasons, holdout_seasons=(), roster=None, totals=None, efficiency=None,
                         diagnostics=None, spreads_only=False):
+        """Follows the real evaluator: only evaluated seasons give rows; holdout seasons must be evaluated."""
+        assert set(holdout_seasons) <= set(eval_seasons) and spreads_only
         eff = float(cfg["model"]["blend"].get("eff", 0) or 0)
-        state["calls"].append((eff, tuple(eval_seasons), tuple(holdout_seasons), spreads_only))
-        assert spreads_only
+        state["calls"].append((eff, tuple(eval_seasons), tuple(holdout_seasons)))
         out = dev_rows(eff) if 2023 in eval_seasons else []
-        if 2025 in holdout_seasons:
-            out += look_rows(eff, 0.0 if eff else state["reference_shift"])
+        if 2025 in eval_seasons:
+            out += look_rows(eff, 0.0 if eff else state["reference_shift"], state["arm_drop"] if eff else 0)
         return out
 
     def load_rows(run_id):
         state["rows_read"].append(run_id)
+        if run_id == "r052" and state["r052_error"]:
+            raise state["r052_error"]
         return {"r061": dev_rows(0), "r062": dev_rows(0.5), "r052": r052 + dev_rows(0)}[run_id]
 
     class Cache:
@@ -185,6 +188,7 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr(experiments, "next_run_id", lambda: "r075")
     monkeypatch.setattr(experiments, "save_run", lambda summary, rows: state["saved"].append((summary, rows)))
     monkeypatch.setattr(experiments, "append_log", lambda entry: state["logged"].append(entry))
+    monkeypatch.setattr(experiments, "replace_log_entry", lambda entry: state["replaced"].append(entry))
     monkeypatch.setattr(experiments, "log_entry", lambda summary: summary)
     monkeypatch.setattr("cfb.backtest.evaluation_rows", evaluation_rows)
     monkeypatch.setattr("cfb.efficiency.load_efficiency", lambda cache, seasons, allow_sealed=False: ({}, []))
@@ -211,24 +215,124 @@ def test_a_failed_check_stops_before_anything_about_2025(world):
 def test_a_dry_run_checks_the_frozen_models_and_never_reads_2025(world):
     world["have_2025"] = False
     assert world["run"](dry=True) == "ready to fetch"
-    assert all(2025 not in seasons + holdout for _, seasons, holdout, _ in world["calls"])
+    assert all(2025 not in seasons for _, seasons, _ in world["calls"])
     assert "r052" not in world["rows_read"] and world["saved"] == [] and world["logged"] == []
+
+
+def test_the_look_is_counted_before_any_2025_evaluation(world):
+    world["r052_error"] = RuntimeError("disk failure")
+    with pytest.raises(RuntimeError):
+        world["run"]()
+    (started, rows), = world["saved"]
+    assert started["item4_holdout"]["verdict"] == "started" and started["holdout_evaluated"] and rows == []
+    assert len(world["logged"]) == 1 and world["replaced"] == []  # counted as the third look, never completed
 
 
 def test_a_parity_mismatch_ends_the_look_inconclusive_before_scoring(world):
     world["reference_shift"] = 0.01  # today's model off r052 by one cent everywhere
     assert world["run"]() == "inconclusive"
-    assert not any(eff and 2025 in holdout for eff, _, holdout, _ in world["calls"])  # the arm never ran on 2025
-    (summary, saved_rows), = world["saved"]
-    assert saved_rows == [] and summary["games"] == 0 and summary["holdout_evaluated"]
-    assert summary["item4_holdout"]["verdict"] == "inconclusive" and "prediction differs" in summary["item4_holdout"]["reason"]
-    assert len(world["logged"]) == 1  # the look is spent and counted
+    assert not any(eff and 2025 in seasons for eff, seasons, _ in world["calls"])  # the arm never ran on 2025
+    final, rows = world["saved"][-1]
+    assert rows == [] and final["games"] == 0 and final["holdout_evaluated"]
+    assert final["item4_holdout"]["verdict"] == "inconclusive" and "prediction differs" in final["item4_holdout"]["reason"]
+    assert len(world["logged"]) == 1 and len(world["replaced"]) == 1  # one log row: started, then completed
+
+
+def test_the_arm_must_cover_exactly_the_matched_games(world):
+    world["arm_drop"] = 1
+    assert world["run"]() == "inconclusive"
+    assert "game ids differ" in world["saved"][-1][0]["item4_holdout"]["reason"]
 
 
 def test_an_exact_parity_match_leads_to_item_1s_rule_without_totals(world):
     assert world["run"]() == "pass"  # the made-up arm gains about 0.6 with a team structure
-    (summary, saved_rows), = world["saved"]
-    assert summary["item4_holdout"]["verdict"] == "pass" and summary["item4_holdout"]["high"] < 0
-    assert summary["metrics"] == {"spreads_only": True} and summary["total_line_source"].startswith("not graded")
-    assert summary["holdout_evaluated"] and summary["config"]["model"]["blend"]["eff"] == 0.5
-    assert len(world["logged"]) == 1 and world["rendered"] == 1
+    final, rows = world["saved"][-1]
+    assert final["item4_holdout"]["verdict"] == "pass" and final["item4_holdout"]["high"] < 0
+    assert final["metrics"] == {"spreads_only": True} and final["total_line_source"].startswith("not graded")
+    assert final["holdout_evaluated"] and final["config"]["model"]["blend"]["eff"] == 0.5
+    assert sum(r["split"] == "holdout" for r in rows) == 240
+    assert len(world["logged"]) == 1 and len(world["replaced"]) == 1 and world["rendered"] == 1
+
+
+# ---- the full path with the REAL evaluator, on made-up seasons 2019-2025 -----------------------------------
+def made_up_league():
+    from cfb.efficiency import EffObs, Side
+
+    teams = [f"U{i}" for i in range(12)]
+    strength = {t: (i - 5.5) * 2.0 for i, t in enumerate(teams)}
+    games, eff, gid = {}, {}, 1
+    for season in range(2019, 2026):
+        games[season] = []
+        for week in range(1, 11):
+            rest = teams[1:]
+            order = [teams[0]] + rest[week % 11:] + rest[:week % 11]
+            for k in range(6):
+                home, away = order[k], order[11 - k]
+                margin = round(strength[home] - strength[away] + 2.5 + ((gid * 37) % 21 - 10) / 2)
+                hp, ap = (21 + margin, 21) if margin >= 0 else (21, 21 - margin)
+                games[season].append(game(gid, season, week, home, away, hp, ap))
+                d = margin / 60 + ((gid * 13) % 7 - 3) / 100
+                eff[gid] = EffObs(Side(0.1 + d / 2, 62, (0.1 + d / 2) * 62, 0.45), Side(0.1 - d / 2, 64, (0.1 - d / 2) * 64, 0.42))
+                gid += 1
+    return games, eff
+
+
+def test_the_full_look_with_the_real_evaluator(monkeypatch):
+    import json
+
+    from cfb.backtest import evaluation_rows
+
+    cfg = load_config()
+    arm_cfg = json.loads(json.dumps(cfg))
+    arm_cfg["model"]["blend"]["eff"] = 0.5
+    games, eff = made_up_league()
+    dev = {s: games[s] for s in range(2019, 2025)}
+    stored = {  # produced exactly as the backtests produced r061, r062 and r052
+        "r061": evaluation_rows(cfg, dev, {}, [2023, 2024], [], None, None),
+        "r062": evaluation_rows(arm_cfg, dev, {}, [2023, 2024], [], None, None, eff),
+        "r052": evaluation_rows(cfg, games, {}, [2023, 2024, 2025], [2025], None, None),
+    }
+    saved, logged, replaced = [], [], []
+
+    class Cache:
+        def __init__(self, root):
+            pass
+
+        def season_path(self, kind, year):
+            return (kind, year)
+
+        def read(self, path):
+            return {}
+
+    monkeypatch.setattr(experiments, "git_commit", lambda: "c145282")
+    monkeypatch.setattr(experiments, "holdout_looks", lambda: 2)
+    monkeypatch.setattr(experiments, "next_run_id", lambda: "r075")
+    monkeypatch.setattr(experiments, "save_run", lambda summary, rows: saved.append((summary, rows)))
+    monkeypatch.setattr(experiments, "append_log", logged.append)
+    monkeypatch.setattr(experiments, "replace_log_entry", replaced.append)
+    monkeypatch.setattr(experiments, "log_entry", lambda summary: summary)
+    monkeypatch.setattr("cfb.efficiency.load_efficiency", lambda cache, seasons, allow_sealed=False: (eff, []))
+    monkeypatch.setattr("cfb.lines.load_lines", lambda *a, **k: {})
+    monkeypatch.setattr(item4, "load_summary", lambda rid: {"holdout_seasons": [2025], "holdout_evaluated": True})
+    monkeypatch.setattr(item4, "summary_problems", lambda *a: [])
+    monkeypatch.setattr(item4, "load_rows", lambda rid: [dict(r) for r in stored[rid]])
+    monkeypatch.setattr(item4, "load_games", lambda cache, seasons: {s: games[s] for s in seasons})
+    monkeypatch.setattr(item4, "RawCache", Cache)
+    lines = []
+    result = item4.holdout_look(False, roster_for=lambda cache, seasons, cfg: (None, []), out=lines.append)
+    final, rows = saved[-1]
+    look = final["item4_holdout"]
+    assert result in ("pass", "not passed") and look["verdict"] == result and look["n"] == 60  # every 2025 game scored
+    holdout = [r for r in rows if r["split"] == "holdout"]
+    assert len(holdout) == 60 and {r["game_id"] for r in holdout} == {r["game_id"] for r in stored["r052"] if r["split"] == "holdout"}
+    assert all(r[k] is None for r in rows for k in TOTAL_COLUMNS)
+    assert not any("total" in key for split in final["metrics"].values() for group in split.values() for key in group)
+    assert len(logged) == 1 and len(replaced) == 1 and any(line.startswith("VERDICT:") for line in lines)
+
+
+def test_the_evaluator_refuses_a_holdout_season_it_wouldnt_replay():
+    from cfb.backtest import evaluation_rows
+
+    games, _ = made_up_league()
+    with pytest.raises(ValueError, match="must also be among the evaluated seasons"):
+        evaluation_rows(load_config(), games, {}, [2023, 2024], [2025], None, None)
