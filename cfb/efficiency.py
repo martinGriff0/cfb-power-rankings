@@ -266,12 +266,7 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
         if not (cached["meta"].get("validation") or {}).get("ok"):  # stop a multi-season fetch here too
             raise ConfigError(f"{season} advanced: the saved file failed its check; resolve it (gap check) before fetching on")
         return f"{season} advanced: cached ({cached['meta'].get('records')} rows, check passed); no call"
-    if dry_run:
-        return f"{season} advanced: would fetch (1 call)"
-    games = load_games(cache, [season]).get(season) or []
-    if not games:
-        raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
-    if replication:  # pre-registered: only 2026, and only on positive evidence that it's over
+    if replication:  # pre-registered: only 2026, and only on positive evidence that it's over (a dry run says so too)
         from .replication import completeness
 
         if season != REPLICATION_SEASON:
@@ -279,6 +274,11 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
         not_over = completeness(cache, season)[0]
         if not_over:
             raise ConfigError(f"{season} isn't shown complete, so the replication request isn't made: " + "; ".join(not_over))
+    if dry_run:
+        return f"{season} advanced: would fetch (1 call)"
+    games = load_games(cache, [season]).get(season) or []
+    if not games:
+        raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
     data = _guarded_get(client, holdout_look=sealed, replication=replication, year=season, **PARAMS)
     report = validate_season(data, games, sealed=sealed)
     meta = {

@@ -131,6 +131,8 @@ def test_the_one_request_needs_the_flag_a_complete_season_and_room_under_the_cei
     monkeypatch.setattr(rep, "completeness", lambda cache, season=2026: (["the national championship isn't final"], []))
     with pytest.raises(ConfigError, match="isn't shown complete"):
         fetch_advanced(client, cache, 2026, replication=True)
+    with pytest.raises(ConfigError, match="isn't shown complete"):  # the dry run says so too, not "would fetch"
+        fetch_advanced(client, cache, 2026, dry_run=True, replication=True)
     assert client.calls == []
     monkeypatch.setattr(rep, "completeness", lambda cache, season=2026: ([], []))
     with pytest.raises(ConfigError, match="for 2026 only"):
