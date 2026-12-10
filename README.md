@@ -594,3 +594,51 @@ In order:
      investigation. Nothing is flipped or substituted.
    - **The runs:** one command each, with a note naming its role: today's model, the arm, or
      described only.
+
+   **Result of phase 1, development (retrospective), 2026-12-10: PASS.**
+   - **The runs:** 14 at `c145282` with a clean tree and no API calls, one command each, with a note
+     naming its role. Today's model and the arm are r061/r062 (2023–24) and r068/r069 (2021–22). The
+     described runs are r063–r067 and r070–r074. The fresh references match r059 and r060 game for
+     game. The verdict came from `python -m cfb item4`.
+
+     | Season | Games | Today's model MAE | With efficiency | Change | 95% interval |
+     |---|---|---|---|---|---|
+     | 2021 | 770 | 13.070 | 13.081 | +0.011 | −0.124 to +0.146 |
+     | 2022 | 776 | 12.544 | 12.442 | −0.102 | −0.254 to +0.051 |
+     | 2023 | 792 | 12.807 | 12.699 | −0.108 | −0.222 to +0.005 |
+     | 2024 | 798 | 12.854 | 12.689 | −0.165 | −0.363 to +0.033 |
+     | **Pooled 2023–24** | **1,590** | **12.831** | **12.694** | **−0.137** | **−0.269 to −0.005** |
+
+   - **The conditions:** all four are met, two narrowly. The pooled upper end is 0.005 below zero,
+     and 2021's upper end, +0.146, is just under the +0.15 harm limit. Neither tuning season's own
+     interval excludes zero.
+   - **Described, never deciding:**
+     - **Where the gain comes from (2023–24):** regular-season week 7 on −0.203 (−0.358 to −0.047)
+       and the postseason −0.242. Weeks 1–6 gain only −0.028, so it's in-season play data, not the
+       preseason prior.
+     - **Without CFBD's expected-points model:** the success-rate margin did at least as well, at
+       −0.153 in 2023 and −0.272 in 2024. The total-PPA margin went the same way but was weaker
+       (−0.094 and −0.124).
+     - **The efficiency rating alone** is worse than today's model (+0.295 and +0.096): it
+       complements the score-based parts and doesn't replace them. A weight of 0.2 also helped in
+       2023 and 2024, by −0.078 and −0.124.
+     - **Calibration:** today's model is over-spread (slope 0.88–0.91 in 2022–24), and the arm brings
+       it to about 1.0. An exploratory check, outside the pre-registration: shrinking today's model
+       walk-forward gains −0.048, and the arm beats that shrunk model by −0.089 (−0.176 to −0.002).
+       So roughly a third of the gain is calibration.
+     - **Against the closing line:** no gain in ATS (751-803-35 → 745-808-35). The MAE gap to the
+       line narrows from 0.76 to 0.62.
+     - **The efficiency part itself:**
+       - the conversion `c` held at 0.66–0.68 points per unit every season, through the 2023 clock
+         rule;
+       - plays per offense (garbage time excluded) fell from about 64 to 61;
+       - the efficiency home field was +0.5 to +2.0 points.
+   - **Status:**
+     - The live efficiency weight stays 0.
+     - The registered 2025 holdout look (spread-only, third counted look, paired with r052) is built
+       and dry-run clean at `9cb97e4`.
+     - It's on hold until the owner authorizes it. 2025 stays sealed, and no 2025 efficiency data
+       has been fetched.
+     - Under item 1's rule, a single season passes only if its upper end is below 0. Even if 2025's
+       true gain matched 2023–24's, that happens about 30% of the time, so an inconclusive result
+       wouldn't mean there's no gain.
