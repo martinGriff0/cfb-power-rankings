@@ -22,6 +22,7 @@ from .backtest import evaluation_rows
 from .cache import Fetcher, RawCache
 from .config import ROOT, ConfigError, load_config, parse_overrides, set_dotted, validate
 from .data import load_games, season_summary
+from .efficiency import check_gaps, fetch_advanced, load_efficiency
 from .engine import Engine
 from .experiments import (
     LOG_PATH,
@@ -118,7 +119,16 @@ def finish_api(client: CFBDClient, command: str) -> None:
 
 
 # ---- update ----------------------------------------------------------------------------------
+def eff_weight(cfg: dict) -> float:
+    return float(cfg["model"]["blend"].get("eff", 0) or 0)
+
+
 def cmd_update(args, cfg) -> int:
+    if eff_weight(cfg) > 0:  # checked before any API call
+        raise ConfigError(
+            "model.blend.eff > 0: the efficiency rating (roadmap item 4) isn't switched on for the published "
+            "rankings. Switching it on is its own step (live data rules, re-rating, page labels); keep it at 0 here."
+        )
     now = utcnow()
     season = args.season or current_season(now)
     first = int(cfg["seasons"]["first"])
@@ -210,8 +220,12 @@ def cmd_fetch(args, cfg) -> int:
             if args.roster:
                 for kind in ("talent", "returning"):
                     fetcher.ensure_season_file(kind, season, dry_run=args.dry_run)
+            if args.advanced:  # research data (item 4): explicit only; a failed check stops before later seasons
+                print("  " + fetch_advanced(client, cache, season, dry_run=args.dry_run))
+            if args.gap_check:  # item 4: one call per affected week, only with the user's OK (pre-registered)
+                print("  " + check_gaps(client, cache, season, dry_run=args.dry_run))
     finally:
-        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "")
+        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --gap-check" if args.gap_check else "")
         finish_api(client, "fetch " + " ".join(map(str, seasons)) + flags)
     print("Cached data:")
     for season, games in load_games(cache, seasons).items():
@@ -263,6 +277,12 @@ def cmd_backtest(args, cfg) -> int:
             set_dotted(run_cfg, sweep_key, value)
             validate(run_cfg)
         run_cfgs.append(run_cfg)
+    if any(eff_weight(c) > 0 for c in run_cfgs):
+        if holdout:  # pre-registered: a holdout look needs the spread-only mode and the r052 match, not built yet
+            raise ConfigError("the efficiency rating can't be run on the holdout yet: item 4's pre-registered look needs "
+                              "its spread-only mode, built only after the development result passes")
+        if extra:
+            raise ConfigError("the efficiency rating has no pre-2021 data (phase 1 fetched 2019-2024); run without --extra")
 
     cache, client = make_cache(cfg), make_client(cfg)
     fetcher = Fetcher(cache, client, cfg["data"], verbose=False)
@@ -287,6 +307,7 @@ def cmd_backtest(args, cfg) -> int:
 
     games = load_games(cache, range(first, last + 1))
     extra_games = load_games(cache, range(extra_first, max(extra) + 1)) if extra else {}
+    efficiency: dict[int, dict] = {}  # replay start -> checked efficiency pairs (loaded once)
     summaries = []
     for value, run_cfg in zip(sweep_values, run_cfgs):
         if sweep_key is not None and sweep_key.startswith("seasons."):
@@ -297,7 +318,14 @@ def cmd_backtest(args, cfg) -> int:
         # the totals benchmark: Bovada closing totals only (config-checked); a game without one has no total line
         totals = load_totals(cache, eval_seasons, {"providers": list(run_cfg["lines"]["total_providers"]), "prefer": "closing"}, fallback=False)
         started = time.perf_counter()
-        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster, totals)
+        eff_obs, eff_diag = None, {}
+        if eff_weight(run_cfg) > 0:
+            if run_first not in efficiency:
+                efficiency[run_first], eff_notes = load_efficiency(cache, range(run_first, last + 1))
+                for note in eff_notes:
+                    print(f"  {note}")
+            eff_obs = efficiency[run_first]
+        rows = evaluation_rows(run_cfg, games, lines, eval_seasons, holdout, roster, totals, eff_obs, eff_diag)
         line_source = source_summary(rows)
         total_source = source_summary(rows, "total_line_provider", "total_line_kind")
         if extra:  # separate replay from extra_first; same model, rows labeled "extra"
@@ -333,6 +361,9 @@ def cmd_backtest(args, cfg) -> int:
             "config": run_cfg,
             "metrics": metrics,
         }
+        if eff_diag:  # roadmap item 4: reported for every replayed season, never deciding
+            summary["efficiency"] = {"margin": str((run_cfg.get("efficiency") or {}).get("margin", "per_play")),
+                                     "seasons": {str(k): v for k, v in sorted(eff_diag.items())}}
         save_run(summary, rows)
         append_log(log_entry(summary))
         summaries.append(summary)
@@ -354,6 +385,15 @@ def print_run(s: dict, cfg: dict) -> None:
         print(f"Cohort: {s['cohort']}" + (" (these seasons aren't the configured tuning set: context only)" if s["cohort"] == "context" else ""))
     for note in s.get("roster_notes") or []:
         print(f"Roster {note}")
+    eff = s.get("efficiency")
+    if eff:
+        print(f"Efficiency part ({eff['margin']} margin), by replayed season: c = points per unit of margin (earlier "
+              "seasons only); L = eligible plays per offense at the start / end; coverage = games with a checked pair")
+        for season, d in eff["seasons"].items():
+            cov = f"{d['fbs_used']}/{d['fbs_games']} FBS-vs-FBS, {d['fcs_used']}/{d['fcs_games']} with FCS"
+            cap = "-" if d.get("cap_rate") is None else f"{d['cap_rate']:.1%}"
+            print(f"  {season}: c {d['c']:.3f} from {d['c_games']} games; L {d['L_start']:.1f} -> {d.get('L_end', float('nan')):.1f}; "
+                  f"home field {d.get('hfa_end', float('nan')):+.2f}; past the cap {cap}; {cov}")
     print()
     seasons = {"tune": s["tune_seasons"], "holdout": s["holdout_seasons"], "extra": s.get("extra_seasons") or []}
     print(overview_table(s["metrics"], cfg, seasons))
@@ -454,6 +494,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--season", type=int, nargs="+", help="season(s); default: current season")
     p.add_argument("--lines", action="store_true", help="also fetch betting lines")
     p.add_argument("--roster", action="store_true", help="also fetch team talent and returning production")
+    p.add_argument("--advanced", action="store_true",
+                   help="also fetch per-game advanced stats (roadmap item 4 research data: one call per season, never re-fetched)")
+    p.add_argument("--gap-check", action="store_true",
+                   help="item 4: refetch the weeks of FBS games missing from a saved advanced file, to tell a gap at CFBD's end "
+                        "from a cut-off response (one call per week; pre-registered to need the user's OK)")
     p.add_argument("--dry-run", action="store_true", help="show the plan without calling the API")
     add_set(p)
     p.set_defaults(func=cmd_fetch)

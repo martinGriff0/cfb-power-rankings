@@ -15,9 +15,12 @@ data:
   max_calls_per_run: 40 # hard safety cap per command (free tier: 1,000 calls/month)
 
 model:
-  blend: # final rating/prediction = weighted average of the two models (normalized to sum to 1)
+  blend: # final rating/prediction = weighted average of the models (normalized to sum to 1)
     srs: 0.5
     elo: 0.5
+    eff: 0 # roadmap item 4: the play-efficiency rating (research only, needs `fetch --advanced` data); 0 = off, exactly the two-part model
+efficiency: # roadmap item 4, phase 1 (pre-registered in the README 2026-12-10); used only when model.blend.eff > 0
+  margin: per_play # per_play = the pre-registered arm; total and success_rate are described variants only, never chosen
 
 srs: # least-squares fit of capped margins, re-solved before every week
   mov_cap: 28 # margins are clipped to +/- this many points

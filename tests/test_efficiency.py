@@ -1,0 +1,375 @@
+"""Roadmap item 4, phase 1: efficiency data checks, the research fetch, and the efficiency ledger.
+
+Everything here runs on made-up data: no API call, no cached season.
+"""
+
+from __future__ import annotations
+
+import math
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from cfb.config import ConfigError
+from cfb.data import FCS, Game
+from cfb.efficiency import ENDPOINT, EffObs, Side, content_hash, fetch_advanced, load_efficiency, validate_season
+
+T0 = datetime(2023, 9, 2, 17, 0, tzinfo=timezone.utc)
+
+
+def game(gid, home, away, week=1, neutral=False, hp=30, ap=20, fcs_away=False, stype="regular", completed=True, day=0):
+    return Game(
+        id=gid, season=2023, week=week, season_type=stype, start=T0 + timedelta(days=7 * (week - 1) + day),
+        neutral=neutral, conference_game=False, home=home, away=FCS if fcs_away else away, home_name=home,
+        away_name=away, home_conf="X", away_conf=None if fcs_away else "X", home_points=hp if completed else None,
+        away_points=ap if completed else None, completed=completed,
+    )
+
+
+def stats(ppa=0.1, plays=60, sr=0.45):
+    return {"ppa": ppa, "plays": plays, "totalPPA": ppa * plays, "successRate": sr, "explosiveness": 1.0}
+
+
+def rows_for(g, home_off, away_off, week=None, stype=None):
+    """Two opposing rows, as CFBD returns them: one team's offense is the other's defense."""
+    common = {"gameId": g.id, "season": 2023, "week": g.week if week is None else week,
+              "seasonType": stype or g.season_type}
+    return [
+        {**common, "team": g.home_name, "opponent": g.away_name, "offense": dict(home_off), "defense": dict(away_off)},
+        {**common, "team": g.away_name, "opponent": g.home_name, "offense": dict(away_off), "defense": dict(home_off)},
+    ]
+
+
+@pytest.fixture
+def season():
+    games = [
+        game(1, "Alpha", "Bravo", week=1),
+        game(2, "Charlie", "Delta", week=1, neutral=True),
+        game(3, "Alpha", "Tiny State", week=2, fcs_away=True, hp=56, ap=3),
+        game(4, "Bravo", "Charlie", week=2, completed=False),  # cancelled: never played
+    ]
+    rows = (rows_for(games[0], stats(0.25, 62), stats(-0.05, 58))
+            + list(reversed(rows_for(games[1], stats(0.10, 65), stats(0.12, 61))))  # order doesn't matter
+            + rows_for(games[2], stats(0.40, 50), stats(-0.30, 48)))
+    return games, rows
+
+
+# ---- the check against the schedule ---------------------------------------------------------------
+def test_valid_season_gives_one_pair_per_game_with_sides_from_the_schedule(season):
+    games, rows = season
+    report = validate_season(rows, games)
+    assert report["ok"] and report["fbs_pairs"] == report["fbs_games"] == 2 and report["fcs_pairs"] == 1
+    assert report["pairs"][2].home.ppa == pytest.approx(0.10)  # Charlie is the schedule's home side at the neutral site
+    assert report["pairs"][2].away.plays == 61
+    assert report["unexpected"] == [] and report["duplicates"] == []
+
+
+def test_a_missing_side_of_an_fbs_game_fails_the_season(season):
+    games, rows = season
+    report = validate_season([r for r in rows if not (r["gameId"] == 1 and r["team"] == "Bravo")], games)
+    assert not report["ok"] and report["missing_fbs"] and report["missing_fbs"][0].startswith("1 ")
+    assert 1 not in report["pairs"]
+
+
+def test_duplicates_conflicts_and_bad_values_fail_the_season(season):
+    games, rows = season
+    assert not validate_season(rows + [dict(rows[0])], games)["ok"]  # duplicate row
+    bad = [dict(r) for r in rows]
+    bad[0] = {**bad[0], "defense": stats(-0.06, 58)}  # Alpha's defense no longer equals Bravo's offense
+    report = validate_season(bad, games)
+    assert not report["ok"] and "offense/defense mismatch in ppa" in report["conflicts_fbs"][0]
+    nan = [dict(r) for r in rows]
+    nan[0] = {**nan[0], "offense": {**stats(0.25, 62), "ppa": float("nan")}}
+    assert not validate_season(nan, games)["ok"]
+    zero = [dict(r) for r in rows]
+    zero[0] = {**zero[0], "offense": stats(0.25, 0)}
+    zero[1] = {**zero[1], "defense": stats(0.25, 0)}
+    assert "a missing, non-finite or non-positive value" in validate_season(zero, games)["conflicts_fbs"][0]
+    wrong_week = rows_for(games[0], stats(0.25, 62), stats(-0.05, 58), week=2) + rows[2:]
+    assert "week" in validate_season(wrong_week, games)["conflicts_fbs"][0]
+
+
+def test_an_fcs_game_without_a_pair_is_skipped_and_counted_not_fatal(season):
+    games, rows = season
+    report = validate_season([r for r in rows if r["gameId"] != 3], games)
+    assert report["ok"] and report["fcs_pairs"] == 0 and report["missing_fcs"][0].startswith("3 ")
+
+
+def test_rows_for_unplayed_or_unknown_games_are_listed_not_used(season):
+    games, rows = season
+    extra = rows_for(games[3], stats(), stats()) + [{**rows[0], "gameId": 999}]
+    report = validate_season(rows + extra, games)
+    assert report["ok"] and len(report["unexpected"]) == 3 and 4 not in report["pairs"] and 999 not in report["pairs"]
+
+
+# ---- the research fetch ------------------------------------------------------------------------------
+class FakeClient:
+    def __init__(self, data):
+        self.data, self.calls = data, []
+
+    def get(self, endpoint, **params):
+        self.calls.append((endpoint, params))
+        return self.data
+
+
+class FakeCache:
+    def __init__(self, tmp_path):
+        self.tmp = tmp_path
+
+    def season_path(self, kind, year):
+        return self.tmp / kind / f"{year}.json"
+
+    read = staticmethod(__import__("cfb.cache", fromlist=["RawCache"]).RawCache.read)
+    write = staticmethod(__import__("cfb.cache", fromlist=["RawCache"]).RawCache.write)
+
+
+def test_fetch_is_one_call_saved_with_provenance_and_never_repeated(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache, client = FakeCache(tmp_path), FakeClient(rows)
+    assert "would fetch" in fetch_advanced(client, cache, 2023, dry_run=True) and client.calls == []
+    note = fetch_advanced(client, cache, 2023)
+    assert client.calls == [(ENDPOINT, {"year": 2023, "seasonType": "both", "excludeGarbageTime": "true"})]
+    saved = cache.read(cache.season_path("advanced", 2023))
+    meta = saved["meta"]
+    assert saved["data"] == rows and meta["sha256"] == content_hash(rows) and meta["records"] == len(rows)
+    assert meta["params"] == {"year": 2023, "seasonType": "both", "excludeGarbageTime": "true"} and meta["fetched_at"]
+    assert meta["validation"]["ok"] and "pairs" not in meta["validation"] and "2/2 valid pairs" in note
+    assert "no call" in fetch_advanced(client, cache, 2023) and len(client.calls) == 1  # saved: never re-fetched
+
+
+def test_a_failed_check_is_saved_for_review_and_stops_the_fetch(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError, match="CHECK FAILED"):
+        fetch_advanced(FakeClient(rows[1:]), cache, 2023)
+    assert cache.read(cache.season_path("advanced", 2023))["meta"]["validation"]["ok"] is False
+    with pytest.raises(ConfigError, match="CHECK FAILED"):  # and loading refuses it
+        load_efficiency(cache, [2023])
+
+
+def test_loading_refuses_a_missing_or_edited_file(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError, match="fetch --season 2023 --advanced"):
+        load_efficiency(cache, [2023])
+    fetch_advanced(FakeClient(rows), cache, 2023)
+    obs, notes = load_efficiency(cache, [2023])
+    assert set(obs) == {1, 2, 3} and len(notes) == 1
+    path = cache.season_path("advanced", 2023)
+    saved = cache.read(path)
+    saved["data"][0]["offense"]["ppa"] = 0.99
+    cache.write(path, saved["meta"], saved["data"])
+    with pytest.raises(ConfigError, match="changed since it was fetched"):
+        load_efficiency(cache, [2023])
+
+
+# ---- the gap check (one call per affected week, pre-registered to need the user's OK) -------------
+class WeekClient:
+    def __init__(self, week_rows):
+        self.week_rows, self.calls = week_rows, []
+
+    def get(self, endpoint, **params):
+        self.calls.append((endpoint, params))
+        return self.week_rows
+
+
+def _saved_without_game_1(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError):
+        fetch_advanced(FakeClient([r for r in rows if r["gameId"] != 1]), cache, 2023)
+    return cache, rows
+
+
+def test_a_gap_confirmed_by_its_own_week_is_recorded_and_skipped(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    cache, rows = _saved_without_game_1(tmp_path, monkeypatch, season)
+    path = cache.season_path("advanced", 2023)
+    before = cache.read(path)
+    dry = WeekClient([])
+    assert "would refetch 1 week" in check_gaps(dry, cache, 2023, dry_run=True) and dry.calls == []
+    client = WeekClient([r for r in rows if r["gameId"] == 2])  # week 1's own response: game 1 is absent there too
+    note = check_gaps(client, cache, 2023)
+    assert client.calls == [(ENDPOINT, {"year": 2023, "week": 1, "seasonType": "regular", "excludeGarbageTime": "true"})]
+    after = cache.read(path)
+    assert after["data"] == before["data"] and after["meta"]["sha256"] == before["meta"]["sha256"]  # rows as fetched
+    gap = after["meta"]["confirmed_gaps"]
+    assert [e["game_id"] for e in gap] == [1] and gap[0]["week_rows"] == 2 and gap[0]["checked_at"]
+    assert after["meta"]["validation"]["ok"] and "+1 confirmed" in note
+    obs, _ = load_efficiency(cache, [2023])
+    assert set(obs) == {2, 3}  # the gap is skipped, nothing filled in
+
+
+def test_a_game_present_in_its_week_means_the_season_response_was_incomplete(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    cache, rows = _saved_without_game_1(tmp_path, monkeypatch, season)
+    with pytest.raises(ConfigError, match="season response was incomplete"):
+        check_gaps(WeekClient([r for r in rows if r["gameId"] in (1, 2)]), cache, 2023)
+    assert "confirmed_gaps" not in cache.read(cache.season_path("advanced", 2023))["meta"]
+    with pytest.raises(ConfigError):
+        load_efficiency(cache, [2023])
+
+
+# ---- the efficiency ledger in the engine ---------------------------------------------------------
+def _cfg(eff=None, margin=None, srs=0.5, elo=0.5):
+    import copy
+
+    from cfb.config import load_config
+
+    cfg = copy.deepcopy(load_config())
+    cfg["model"]["blend"].update({"srs": srs, "elo": elo})
+    if eff is not None:
+        cfg["model"]["blend"]["eff"] = eff
+    else:
+        cfg["model"]["blend"].pop("eff", None)
+    if margin:
+        cfg["efficiency"]["margin"] = margin
+    return cfg
+
+
+def _g(gid, season, week, home, away, hp, ap, neutral=False, fcs_away=False):
+    g = game(gid, home, away, week=week, neutral=neutral, hp=hp, ap=ap, fcs_away=fcs_away)
+    return Game(**{**g.__dict__, "season": season, "start": datetime(season, 9, 1, 17, tzinfo=timezone.utc) + timedelta(days=7 * week)})
+
+
+def _obs(hppa, appa, hplays=60, aplays=60, hsr=0.45, asr=0.40):
+    return EffObs(Side(hppa, hplays, hppa * hplays, hsr), Side(appa, aplays, appa * aplays, asr))
+
+
+TEAMS = ["Alpha", "Bravo", "Charlie", "Delta"]
+
+
+def _league():
+    """Two seasons, four FBS teams, one FCS game, a neutral site; efficiency pairs for most games."""
+    games = {
+        2021: [_g(1, 2021, 1, "Alpha", "Bravo", 47, 7), _g(2, 2021, 2, "Charlie", "Delta", 10, 20),
+               _g(3, 2021, 2, "Alpha", "Tiny State", 56, 0, fcs_away=True), _g(4, 2021, 3, "Bravo", "Charlie", 24, 21, neutral=True)],
+        2022: [_g(11, 2022, 1, "Delta", "Alpha", 14, 31), _g(12, 2022, 2, "Bravo", "Charlie", 28, 27),
+               _g(13, 2022, 3, "Alpha", "Charlie", 35, 10), _g(14, 2022, 3, "Delta", "Bravo", 20, 23, neutral=True)],
+    }
+    eff = {1: _obs(0.30, 0.10, 60, 60), 2: _obs(0.00, 0.20, 70, 50), 3: _obs(0.50, -0.40, 40, 44),
+           4: _obs(0.05, 0.02, 62, 66), 11: _obs(-0.05, 0.25, 58, 64), 12: _obs(0.10, 0.08, 61, 63),
+           13: _obs(0.35, -0.02, 59, 57)}  # game 14 has no pair: it just doesn't inform the rating
+    return games, eff
+
+
+def _walk(cfg, eff=None):
+    from cfb.engine import Engine
+
+    games, data = _league()
+    seen = []
+    engine = Engine(cfg, efficiency=data if eff is None else eff)
+    final, _ = engine.run(games, on_slate=lambda slate, gs, snap: seen.append((slate, snap)))
+    return engine, seen, final
+
+
+def test_weight_zero_is_exactly_the_two_part_model():
+    from cfb.engine import Engine
+
+    games, data = _league()
+    base, with_zero = [], []
+    Engine(_cfg()).run(games, on_slate=lambda s, gs, snap: base.append(snap))
+    Engine(_cfg(eff=0), efficiency=data).run(games, on_slate=lambda s, gs, snap: with_zero.append(snap))
+    for a, b in zip(base, with_zero, strict=True):
+        assert b.w_eff == 0 and dict(b.eff) == {}
+        for h in TEAMS:
+            assert a.rating(h) == b.rating(h) and a.offense(h) == b.offense(h) and a.defense(h) == b.defense(h)
+            for v in TEAMS:
+                for neutral in (False, True):
+                    assert a.predict(h, v, neutral) == b.predict(h, v, neutral)  # exact, not approximately
+                    assert a.srs_total(h, v) == b.srs_total(h, v)
+
+
+def test_conversion_and_play_count_follow_the_pre_registered_rules():
+    engine, _, _ = _walk(_cfg(eff=0.5))
+    d21, d22 = engine.eff_diag[2021], engine.eff_diag[2022]
+    assert d21["c"] == 1.0 and d21["L_start"] == 65.0 and d21["c_games"] == 0  # first replayed season: warm-up values
+    # 2021's FBS-vs-FBS games, with L frozen before each slate: slate 1 uses 65; slate 2 uses game 1's mean
+    # (60); slate 3 uses the mean of games 1-2 (60). The FCS game never enters L or the conversion fit.
+    xs = [(0.30 - 0.10) * 65, (0.00 - 0.20) * 60, (0.05 - 0.02) * 60]
+    ys = [28, -10, 3]  # 47-7 = 40 is clipped to the 28-point cap
+    assert d22["c"] == pytest.approx(sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs))
+    assert d22["c_games"] == 3 and d22["c_shares"] == {"2021": pytest.approx(1.0)} and d22["c_clip_rate"] == pytest.approx(1 / 3)
+    assert d21["L_end"] == pytest.approx((60 + 60 + 70 + 50 + 62 + 66) / 6) == d22["L_start"]
+    assert (d21["fbs_games"], d21["fbs_used"], d21["fcs_games"], d21["fcs_used"]) == (3, 3, 1, 1)
+    assert (d22["fbs_games"], d22["fbs_used"]) == (4, 3)  # game 14 has no pair
+
+
+def test_weight_one_predicts_the_efficiency_rating_alone():
+    _, seen, _ = _walk(_cfg(eff=1, srs=0, elo=0))
+    for _, snap in seen:
+        assert snap.w_eff == 1 and snap.predict("Alpha", "Bravo", False) == pytest.approx(snap.eff_margin("Alpha", "Bravo", False))
+
+
+def test_no_leak_from_this_slate_or_later_efficiency_data():
+    base_engine, base, _ = _walk(_cfg(eff=0.5))
+    _, data = _league()
+    changed = dict(data)
+    changed[12] = _obs(0.90, -0.90, 80, 40)  # 2022 slate 2's own game, and the plays behind L
+    engine, seen, _ = _walk(_cfg(eff=0.5), changed)
+    for (slate_a, a), (slate_b, b) in zip(base, seen, strict=True):
+        assert slate_a == slate_b
+        same = slate_a[0] < 2022 or slate_a[2] <= 2  # every snapshot handed out before game 12's result is applied
+        for h in TEAMS:
+            for v in TEAMS:
+                assert (a.predict(h, v, False) == b.predict(h, v, False)) is same or not same
+                if same:
+                    assert a.predict(h, v, False) == b.predict(h, v, False)
+    assert engine.eff_diag[2022]["c"] == base_engine.eff_diag[2022]["c"]  # the conversion uses earlier seasons only
+
+
+def test_the_conversion_must_be_a_positive_number():
+    from cfb.engine import Engine
+
+    games, data = _league()
+    flipped = {gid: EffObs(o.away, o.home) for gid, o in data.items()}  # sides swapped: efficiency runs against scores
+    with pytest.raises(ValueError, match="not a positive number"):
+        Engine(_cfg(eff=0.5), efficiency=flipped).run(games)
+    with pytest.raises(ValueError, match="needs efficiency data"):
+        Engine(_cfg(eff=0.5))
+
+
+def test_described_margins_use_their_own_inputs():
+    totals, _, _ = _walk(_cfg(eff=0.5, margin="total"))
+    rates, _, _ = _walk(_cfg(eff=0.5, margin="success_rate"))
+    xs_total = [0.30 * 60 - 0.10 * 60, 0.00 * 70 - 0.20 * 50, 0.05 * 62 - 0.02 * 66]
+    ys = [28, -10, 3]
+    assert totals.eff_diag[2022]["c"] == pytest.approx(sum(x * y for x, y in zip(xs_total, ys)) / sum(x * x for x in xs_total))
+    xs_rate = [0.05 * 65, 0.05 * 60, 0.05 * 60]
+    assert rates.eff_diag[2022]["c"] == pytest.approx(sum(x * y for x, y in zip(xs_rate, ys)) / sum(x * x for x in xs_rate))
+
+
+# ---- config and the scheduled job ----------------------------------------------------------------------
+def test_blend_and_margin_settings_are_checked():
+    from cfb.config import load_config
+
+    assert load_config()["model"]["blend"]["eff"] == 0  # live: off
+    for bad in ({"model.blend.eff": -0.5}, {"efficiency.margin": "epa"}, {"model.blend.eff": "0.5"}):
+        with pytest.raises(ConfigError):
+            load_config(overrides=bad)
+    cfg = _cfg(eff=0.5)
+    cfg["model"]["blend"]["extra"] = 1
+    from cfb.config import validate
+
+    with pytest.raises(ConfigError, match="model.blend takes srs, elo"):
+        validate(cfg)
+
+
+def test_update_refuses_the_efficiency_part_before_any_api_call(monkeypatch):
+    import argparse
+
+    import cfb.__main__ as cli
+
+    def no_client(cfg):
+        raise AssertionError("update must refuse before making a client")
+
+    monkeypatch.setattr(cli, "make_client", no_client)
+    monkeypatch.setattr(cli, "make_cache", no_client)
+    with pytest.raises(ConfigError, match="isn't switched on"):
+        cli.cmd_update(argparse.Namespace(season=2026, week=None, backfill=False), _cfg(eff=0.5))

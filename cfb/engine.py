@@ -5,10 +5,16 @@ Seasons are processed oldest first. Inside a season, played games are grouped in
 frozen ``Snapshot`` built ONLY from games in earlier slates; the slate's own results are applied
 afterwards. That ordering is what keeps backtest predictions honest: nothing from a game's own
 slate or later can reach its prediction (tests/test_no_leak.py checks this).
+
+Roadmap item 4 adds an optional third part, an efficiency rating (``model.blend.eff``, 0 = off).
+It's a separate ledger run through the same margin SRS solver, fed each game's play-efficiency
+margin instead of its score margin; see ``Engine._apply_efficiency``. At weight 0 none of it runs
+and every number is exactly what it was before.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from itertools import groupby
 from statistics import fmean
@@ -16,7 +22,7 @@ from types import MappingProxyType
 from typing import Callable, Mapping
 
 from .data import FCS, Game, fbs_teams
-from .models import Elo, SRSGame, solve_srs, solve_totals
+from .models import Elo, SRSGame, cap_margin, solve_srs, solve_totals
 from .preseason import RosterSignals, blend_prior, team_regression
 
 
@@ -37,6 +43,10 @@ class Snapshot:
     games_seen: int  # played games of this season included
     totals: Mapping[str, float]  # SRS total half: points a team adds to a game's total (FBS average 0)
     points: float  # SRS total half: points per team when two average FBS teams meet
+    # Roadmap item 4's efficiency rating (points, FBS average 0) and its home field; empty and unused at weight 0.
+    eff: Mapping[str, float] = field(default_factory=lambda: MappingProxyType({}))
+    eff_hfa: float = 0.0
+    w_eff: float = 0.0
 
     def srs_margin(self, home: str, away: str, neutral: bool) -> float:
         return self.srs.get(home, 0.0) - self.srs.get(away, 0.0) + (0.0 if neutral else self.srs_hfa)
@@ -59,16 +69,25 @@ class Snapshot:
         diff = self.elo[home] - self.elo[away] + (0.0 if neutral else self.elo_hfa)
         return diff / self.elo_per_point
 
+    def eff_margin(self, home: str, away: str, neutral: bool) -> float:
+        return self.eff.get(home, 0.0) - self.eff.get(away, 0.0) + (0.0 if neutral else self.eff_hfa)
+
     def predict(self, home: str, away: str, neutral: bool) -> float:
-        """Predicted home margin (points): blend of the two models' predictions."""
-        return self.w_srs * self.srs_margin(home, away, neutral) + self.w_elo * self.elo_margin(home, away, neutral)
+        """Predicted home margin (points): blend of the models' predictions."""
+        margin = self.w_srs * self.srs_margin(home, away, neutral) + self.w_elo * self.elo_margin(home, away, neutral)
+        if self.w_eff:  # weight 0: exactly the two-part blend
+            margin += self.w_eff * self.eff_margin(home, away, neutral)
+        return margin
 
     def elo_points(self, team: str) -> float:
         return (self.elo[team] - self.elo_center) / self.elo_per_point
 
     def rating(self, team: str) -> float:
         """Blended rating: points better than an average FBS team on a neutral field."""
-        return self.w_srs * self.srs.get(team, 0.0) + self.w_elo * self.elo_points(team)
+        value = self.w_srs * self.srs.get(team, 0.0) + self.w_elo * self.elo_points(team)
+        if self.w_eff:
+            value += self.w_eff * self.eff.get(team, 0.0)
+        return value
 
 
 @dataclass
@@ -83,15 +102,37 @@ class Timeline:
 SlateCallback = Callable[[tuple, list, Snapshot], None]
 
 
+EFF_START_PLAYS = 65.0  # L for the very first replayed slate (pre-registered; warm-up only)
+
+
 class Engine:
-    def __init__(self, cfg: dict, roster: dict[int, RosterSignals] | None = None):
+    def __init__(self, cfg: dict, roster: dict[int, RosterSignals] | None = None, efficiency: Mapping | None = None):
         self.cfg = cfg
         self.roster = roster or {}  # season -> preseason roster signals (see preseason.py)
         e = cfg["elo"]
         blend = cfg["model"]["blend"]
-        total = float(blend["srs"]) + float(blend["elo"])
+        raw_eff = float(blend.get("eff", 0) or 0)
+        total = float(blend["srs"]) + float(blend["elo"]) + raw_eff
         self.w_srs = float(blend["srs"]) / total
         self.w_elo = float(blend["elo"]) / total
+        self.w_eff = raw_eff / total
+        # Roadmap item 4 (pre-registered 2026-12-10): the efficiency ledger. Off at weight 0.
+        self.eff_on = self.w_eff > 0
+        self.efficiency = dict(efficiency or {})  # game id -> EffObs (cfb.efficiency): checked pairs only
+        if self.eff_on and not self.efficiency:
+            raise ValueError("model.blend.eff > 0 needs efficiency data (cfb.efficiency.load_efficiency)")
+        self.eff_kind = str((cfg.get("efficiency") or {}).get("margin", "per_play"))
+        self.eff_prior: dict[str, float] = {}
+        self.eff_final: dict[str, float] | None = None  # previous season's final efficiency rating
+        self.eff_played: list[SRSGame] = []  # this season's games, margins already converted to points
+        self.eff_history: list[tuple] = []  # (season, x, capped score margin, clipped?) from finished seasons
+        self.eff_season_pairs: list[tuple] = []
+        self.eff_c = 1.0  # this season's points conversion, fit on earlier seasons only
+        self.eff_L = EFF_START_PLAYS  # eligible plays per offense, frozen before each slate
+        self.eff_L_final: float | None = None
+        self.eff_plays = 0.0
+        self.eff_offenses = 0
+        self.eff_diag: dict[int, dict] = {}  # season -> diagnostics (reported, never deciding)
         self.elo = Elo(
             k=e["k"], hfa=e["hfa"], mov_cap=e["mov_cap"], autocorrelation=e["autocorrelation"], mean=e["mean"]
         )
@@ -137,22 +178,27 @@ class Engine:
             self.elo.new_season(fbs, e["season_regression"], e["new_team_rating"], carry=[FCS])
         self.elo.ratings.setdefault(FCS, float(e["fcs_rating"]))
 
-        prev = self.srs_final
-        if prev is None:
-            prior = {t: target(t) if use_roster else 0.0 for t in fbs}
-            prior[FCS] = float(s["fcs_prior"])
-        elif use_roster:
-            base = float(s["season_regression"])
-            prior = {
-                t: blend_prior(prev[t], regression(base, t), target(t)) if t in prev else float(s["new_team_prior"])
-                for t in fbs
-            }
-            prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
-        else:  # v1 path, unchanged
-            keep = 1.0 - float(s["season_regression"])
-            prior = {t: keep * prev[t] if t in prev else float(s["new_team_prior"]) for t in fbs}
-            prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
-        self.srs_prior = prior
+        def margin_prior(prev: dict[str, float] | None) -> dict[str, float]:
+            if prev is None:
+                prior = {t: target(t) if use_roster else 0.0 for t in fbs}
+                prior[FCS] = float(s["fcs_prior"])
+            elif use_roster:
+                base = float(s["season_regression"])
+                prior = {
+                    t: blend_prior(prev[t], regression(base, t), target(t)) if t in prev else float(s["new_team_prior"])
+                    for t in fbs
+                }
+                prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
+            else:  # v1 path, unchanged
+                keep = 1.0 - float(s["season_regression"])
+                prior = {t: keep * prev[t] if t in prev else float(s["new_team_prior"]) for t in fbs}
+                prior[FCS] = prev.get(FCS, float(s["fcs_prior"]))
+            return prior
+
+        self.srs_prior = margin_prior(self.srs_final)
+        if self.eff_on:  # same prior rule and settings as the score SRS, on its own previous final
+            self.eff_prior = margin_prior(self.eff_final)
+            self._start_efficiency_season(season)
 
         # Total half: regress last season's effects toward 0 (average); talent says nothing about
         # whether a team's games are high- or low-scoring. The FCS pool carries over, as in the margin half.
@@ -163,6 +209,74 @@ class Engine:
         self.played = []
         self.season = season
         self.fbs = frozenset(fbs)
+
+    def _start_efficiency_season(self, season: int) -> None:
+        """Freeze this season's points conversion c from earlier seasons only, and its starting L."""
+        history = self.eff_history
+        sxx = sum(x * x for _, x, _, _ in history)
+        sxy = sum(x * y for _, x, y, _ in history)
+        if history:
+            if not (math.isfinite(sxx) and math.isfinite(sxy) and sxx > 0):
+                raise ValueError(f"{season}: the efficiency conversion has an unusable fit (sum x^2 = {sxx})")
+            c = sxy / sxx
+            if not (math.isfinite(c) and c > 0):  # a sign flip would mean the data or sides are wrong
+                raise ValueError(f"{season}: efficiency conversion c = {c} is not a positive number")
+        else:
+            c = 1.0  # first replayed season: warm-up only
+        self.eff_c = c
+        self.eff_L = self.eff_L_final if self.eff_L_final is not None else EFF_START_PLAYS
+        self.eff_plays, self.eff_offenses = 0.0, 0
+        self.eff_played, self.eff_season_pairs = [], []
+        shares: dict[int, float] = {}
+        for yr, x, _, _ in history:
+            shares[yr] = shares.get(yr, 0.0) + x * x
+        self.eff_diag[season] = {
+            "c": c,
+            "c_games": len(history),
+            "c_shares": {str(yr): v / sxx for yr, v in sorted(shares.items())} if history else {},
+            "c_clip_rate": sum(1 for *_, clipped in history if clipped) / len(history) if history else None,
+            "L_start": self.eff_L,
+            "fbs_games": 0,
+            "fbs_used": 0,
+            "fcs_games": 0,
+            "fcs_used": 0,
+            "cap_hits": 0,
+        }
+
+    def _efficiency_x(self, obs, plays: float) -> float:
+        """A game's raw efficiency margin (home minus away), before the points conversion."""
+        if self.eff_kind == "per_play":  # the pre-registered arm
+            return (obs.home.ppa - obs.away.ppa) * plays
+        if self.eff_kind == "total":  # described only: the first draft's total PPA
+            return obs.home.total_ppa - obs.away.total_ppa
+        if self.eff_kind == "success_rate":  # described only: no expected-points model involved
+            return (obs.home.success_rate - obs.away.success_rate) * plays
+        raise ValueError(f"unknown efficiency.margin {self.eff_kind!r}")
+
+    def _apply_efficiency(self, games: list[Game]) -> None:
+        """Feed a slate's checked efficiency pairs into the ledger, with L frozen from before the slate,
+        then update L. A game without a checked pair just doesn't inform this rating."""
+        cap = self.cfg["srs"]["mov_cap"]
+        diag = self.eff_diag[self.season]
+        plays_before = self.eff_L
+        for g in games:
+            fbs_game = g.fbs_vs_fbs
+            diag["fbs_games" if fbs_game else "fcs_games"] += 1
+            obs = self.efficiency.get(g.id)
+            if obs is None:
+                continue
+            diag["fbs_used" if fbs_game else "fcs_used"] += 1
+            x = self._efficiency_x(obs, plays_before)
+            margin = self.eff_c * x
+            self.eff_played.append(SRSGame(g.home, g.away, margin, g.neutral))
+            if fbs_game:
+                capped = cap_margin(g.margin, cap)
+                self.eff_season_pairs.append((g.season, x, capped, capped != g.margin))
+                diag["cap_hits"] += abs(margin) > cap if cap else 0
+                self.eff_plays += obs.home.plays + obs.away.plays
+                self.eff_offenses += 2
+        if self.eff_offenses:
+            self.eff_L = self.eff_plays / self.eff_offenses
 
     def snapshot(self) -> Snapshot:
         s, e = self.cfg["srs"], self.cfg["elo"]
@@ -184,6 +298,19 @@ class Engine:
             prior_weight=float(s["total_prior_games"]),
             anchor=self.fbs,
         )
+        eff, eff_hfa = {}, 0.0
+        if self.eff_on:
+            fit = solve_srs(
+                self.eff_played,
+                mov_cap=s["mov_cap"],
+                hfa=float(s["hfa"]),
+                fit_hfa=bool(s["fit_hfa"]),
+                hfa_prior_weight=float(s["hfa_prior_games"]),
+                prior=self.eff_prior,
+                prior_weight=float(s["prior_games"]),
+                anchor=self.fbs,
+            )
+            eff, eff_hfa = dict(fit.ratings), fit.hfa
         return Snapshot(
             season=self.season,
             srs=MappingProxyType(dict(res.ratings)),
@@ -198,17 +325,31 @@ class Engine:
             games_seen=len(self.played),
             totals=MappingProxyType(dict(tot.effects)),
             points=tot.points,
+            eff=MappingProxyType(eff),
+            eff_hfa=eff_hfa,
+            w_eff=self.w_eff,
         )
 
     def apply(self, games: list[Game]) -> None:
         for g in sorted(games, key=lambda g: (g.start, g.id)):
             self.elo.update(g.home, g.away, g.margin, g.neutral)
             self.played.append(SRSGame(g.home, g.away, g.margin, g.neutral, g.home_points + g.away_points))
+        if self.eff_on:
+            self._apply_efficiency(sorted(games, key=lambda g: (g.start, g.id)))
 
     def end_season(self, final: Snapshot) -> None:
         self.srs_final = dict(final.srs)
         self.total_final = dict(final.totals)
         self.points_prior = final.points
+        if self.eff_on:
+            self.eff_final = dict(final.eff)
+            self.eff_history.extend(self.eff_season_pairs)
+            self.eff_season_pairs = []
+            self.eff_L_final = self.eff_L
+            diag = self.eff_diag[final.season]
+            diag["L_end"] = self.eff_L
+            diag["hfa_end"] = final.eff_hfa
+            diag["cap_rate"] = diag.pop("cap_hits") / diag["fbs_used"] if diag["fbs_used"] else None
 
     # ---- driver -----------------------------------------------------------------------------
     def run(

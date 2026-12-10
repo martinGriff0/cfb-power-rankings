@@ -26,16 +26,23 @@ ADDED_DEFAULTS = {
     "srs.points_per_team": 28.0,
     "lines.extra_providers": ["teamrankings"],
     "lines.total_providers": ["Bovada"],
+    "model.blend.eff": 0.0,  # roadmap item 4: older configs and runs had no efficiency part
+    "efficiency.margin": "per_play",
 }
+EFFICIENCY_MARGINS = ("per_play", "total", "success_rate")  # = cfb.efficiency.MARGINS (no import: avoids a cycle)
+BLEND_KEYS = ("srs", "elo", "eff")
 
 
 def load_config(path: Path | None = None, overrides: dict[str, Any] | None = None) -> dict:
     with open(path or CONFIG_PATH, encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh) or {}
     for key, value in ADDED_DEFAULTS.items():
-        section, name = key.split(".")
-        if isinstance(cfg.get(section), dict):
-            cfg[section].setdefault(name, value)
+        *parents, name = key.split(".")
+        node: Any = cfg
+        for part in parents:  # fill only inside sections that exist; a missing section stays missing
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, dict):
+            node.setdefault(name, value)
     for key, value in (overrides or {}).items():
         set_dotted(cfg, key, value)
     validate(cfg)
@@ -108,7 +115,7 @@ def flatten(cfg: dict, prefix: str = "") -> dict[str, Any]:
 # Every key is a finite number (or a list of them) except these. Checked on every load, --set and
 # sweep arm, so a quoted "nan" or "0.5" can't slip into the model as text (Astra item 3 review).
 REQUIRED_SECTIONS = ("seasons", "data", "model", "srs", "elo", "preseason", "lines", "backtest", "report")
-STRING_KEYS = {"data.raw_dir", "lines.prefer", "preseason.returning_metric"}
+STRING_KEYS = {"data.raw_dir", "lines.prefer", "preseason.returning_metric", "efficiency.margin"}
 STRING_LIST_KEYS = {"lines.providers", "lines.extra_providers", "lines.total_providers", "preseason.talent_exclude"}
 BOOL_KEYS = {"srs.fit_hfa", "elo.autocorrelation", "preseason.require_pre_kickoff_snapshot", "preseason.capture_snapshots",
              "backtest.include_fcs_games"}
@@ -154,8 +161,14 @@ def validate(cfg: dict) -> None:
     model = cfg.get("model")
     if model:
         weights = model.get("blend", {})
+        unknown = sorted(set(weights) - set(BLEND_KEYS))
+        if unknown or not {"srs", "elo"} <= set(weights):
+            raise ConfigError(f"model.blend takes srs, elo and (optionally) eff, got {sorted(weights)}")
         if any(float(w) < 0 for w in weights.values()) or sum(float(w) for w in weights.values()) <= 0:
             raise ConfigError("model.blend weights must be >= 0 and not all zero")
+    margin = (cfg.get("efficiency") or {}).get("margin", "per_play")
+    if margin not in EFFICIENCY_MARGINS:
+        raise ConfigError(f"efficiency.margin must be one of {list(EFFICIENCY_MARGINS)}, got {margin!r}")
     for section, key in (("srs", "season_regression"), ("elo", "season_regression"), ("srs", "total_season_regression")):
         reg = (cfg.get(section) or {}).get(key)
         if reg is not None and not 0.0 <= float(reg) <= 1.0:

@@ -43,6 +43,7 @@ python -m cfb update                   # fetch what's new, rank, write output/ a
 python -m cfb update --backfill        # write a rankings file for every week of the season
 python -m cfb update --season 2025 --week 10
 python -m cfb fetch --season 2026 --lines --dry-run   # preview game and line fetches
+python -m cfb fetch --season 2023 --advanced --dry-run   # roadmap item 4 research data (explicit only)
 python -m pytest                       # unit tests
 ```
 
@@ -56,6 +57,11 @@ A season's first lines fetch is one request. After that, an in-season update re-
 with games in progress or just finished. That's usually the latest week's games and lines, plus
 the calendar about once a week: a few calls per run. `data.max_calls_per_run` (40) caps the
 requests per command.
+
+**Item 4 research data** (`fetch --advanced`, per-game advanced stats) is never fetched by `update`.
+It's one call per season, saved once and never re-fetched. Each file is checked against the cached
+schedule. `fetch --gap-check` refetches the week of a game missing from a saved file, one call per
+week. It's used only with the owner's OK, as pre-registered in item 4.
 
 ## Tuning the model (`config.yaml`)
 

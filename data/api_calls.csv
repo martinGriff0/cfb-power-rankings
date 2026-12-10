@@ -9,3 +9,4 @@ timestamp_utc,command,calls,remaining,requests
 2026-12-08T17:34:18Z,backtest --extra,9,961,"/games?year=2016,seasonType=both,classification=fbs | /games?year=2017,seasonType=both,classification=fbs | /games?year=2018,seasonType=both,classification=fbs | /lines?year=2017,seasonType=both | /lines?year=2018,seasonType=both | /lines?year=2019,seasonType=both | /talent?year=2016 | /talent?year=2017 | /talent?year=2018"
 2026-12-09T15:43:04Z,fetch 2026 --lines,1,,"/lines?year=2026,seasonType=both"
 2026-12-09T15:43:16Z,fetch 2026 --lines,1,960,"/lines?year=2026,seasonType=both"
+2026-12-10T15:36:42Z,fetch 2019 --advanced,1,959,"/stats/game/advanced?year=2019,seasonType=both,excludeGarbageTime=true"

@@ -120,16 +120,19 @@ def test_the_benchmark_lines_are_teamrankings_closing_only():
 
 
 def test_an_older_config_file_gets_the_newer_defaults(tmp_path):
-    from cfb.config import ADDED_DEFAULTS
+    from cfb.config import ADDED_DEFAULTS, get_dotted
     from cfb.engine import Engine
 
     lines = CONFIG_PATH.read_text(encoding="utf-8").splitlines()
-    added = [k.split(".")[1] + ":" for k in ADDED_DEFAULTS]
+    # every added key's own line, plus item 4's whole `efficiency` section, which older files don't have
+    added = tuple(k.split(".")[-1] + ":" for k in ADDED_DEFAULTS) + ("efficiency:",)
     older = tmp_path / "older.yaml"
-    older.write_text("\n".join(line for line in lines if not line.strip().startswith(tuple(added))), encoding="utf-8")
+    older.write_text("\n".join(line for line in lines if not line.strip().startswith(added)), encoding="utf-8")
     cfg = load_config(older)
-    assert {k: cfg[k.split(".")[0]][k.split(".")[1]] for k in ADDED_DEFAULTS} == ADDED_DEFAULTS
-    Engine(cfg)  # used to raise KeyError: 'points_per_team'
+    assert "efficiency" not in cfg  # a missing section stays missing: the engine's default covers it
+    filled = {k: v for k, v in ADDED_DEFAULTS.items() if not k.startswith("efficiency.")}
+    assert {k: get_dotted(cfg, k) for k in filled} == filled  # three-level keys too (model.blend.eff)
+    assert Engine(cfg).w_eff == 0.0  # used to raise KeyError: 'points_per_team'
 
 
 def test_null_and_non_finite_numbers_are_refused():

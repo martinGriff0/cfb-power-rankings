@@ -146,10 +146,11 @@ def implied_settings(flat: dict, extra_seasons) -> dict:
       * preseason weights: the prior was off before they existed (r001-r031);
       * talent_lag 0 and require_pre_kickoff_snapshot false: until r049 the prior used SAME-season
         numbers from whatever file was cached, with no kickoff cutoff (r033-r048);
-      * lines.extra_providers: extra data was graded against ``lines.providers`` (r053-r054).
+      * lines.extra_providers: extra data was graded against ``lines.providers`` (r053-r054);
+      * model.blend.eff: no efficiency part before roadmap item 4 (r001-r060).
     A lag or cutoff counts only when the prior was on; a provider list only when the run graded extra
     data. Settings that changed nothing (snapshot capture, the 2027 freeze) are left out."""
-    implied: dict = {"preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0}
+    implied: dict = {"preseason.talent_weight": 0.0, "preseason.returning_weight": 0.0, "model.blend.eff": 0.0}
     talent = float(flat.get("preseason.talent_weight") or 0)
     returning = float(flat.get("preseason.returning_weight") or 0)
     if talent:

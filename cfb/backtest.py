@@ -140,9 +140,13 @@ def evaluation_rows(
     holdout_seasons: Iterable[int] = (),
     roster: dict | None = None,
     totals: dict[int, TotalLine] | None = None,
+    efficiency: dict | None = None,
+    diagnostics: dict | None = None,
 ) -> list[dict]:
     """Run the engine through the last evaluated season, grading each evaluated game with the
-    snapshot taken BEFORE its slate (so it never sees its own or any later result)."""
+    snapshot taken BEFORE its slate (so it never sees its own or any later result). ``efficiency``
+    is roadmap item 4's checked data (used only when ``model.blend.eff`` > 0); its per-season
+    diagnostics go into ``diagnostics`` if given."""
     eval_seasons = set(eval_seasons)
     holdout = set(holdout_seasons)
     unsealed = sorted((eval_seasons & set(SEALED_HOLDOUT)) - holdout)
@@ -171,5 +175,8 @@ def evaluation_rows(
             )
 
     last = max(eval_seasons)
-    Engine(cfg, roster).run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
+    engine = Engine(cfg, roster, efficiency)
+    engine.run({s: gs for s, gs in games_by_season.items() if s <= last}, on_slate=on_slate)
+    if diagnostics is not None:
+        diagnostics.update(engine.eff_diag)
     return rows

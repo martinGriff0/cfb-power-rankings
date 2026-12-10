@@ -123,7 +123,8 @@ def build_rankings(
         "fbs_teams": len(rows),
         "model": {
             "blend": {"srs": round(now.w_srs, 3), "elo": round(now.w_elo, 3)},
-            "home_field": round(now.w_srs * now.srs_hfa + now.w_elo * now.elo_hfa / now.elo_per_point, 2),
+            "home_field": round(now.w_srs * now.srs_hfa + now.w_elo * now.elo_hfa / now.elo_per_point
+                                + (now.w_eff * now.eff_hfa if now.w_eff else 0.0), 2),
             "srs_hfa": round(now.srs_hfa, 2),
             "fcs_rating": round(now.rating(FCS), 2),
             "points_per_team": round(now.points, 2),  # average FBS offense vs. average FBS defense

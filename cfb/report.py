@@ -109,6 +109,7 @@ def build_payload() -> dict:
         )
     n = len(games["id"])
     tuning = [r["id"] for r in runs if r["cohort"] == "tuning set"]
+    live = [r["id"] for r in runs if r["cohort"] == "tuning set" and not r["diff"]]
     seasons = [g for g in group_keys if g.startswith("s") and g[1:].isdigit()]
     others = [g for g in group_keys if g not in seasons]
     ordered = others[:1] + sorted(seasons) + others[1:]  # "all", seasons, then the rest
@@ -121,7 +122,8 @@ def build_payload() -> dict:
         "line_note": f"{cfg['lines']['providers'][0]} {cfg['lines']['prefer']} spread; extra data: TeamRankings closing spread",
         "edges": cfg["report"]["edge_thresholds"],
         "groups": [{"key": k, "label": group_label(k, cfg)} for k in ordered],
-        "default_run": tuning[-1] if tuning else (runs[-1]["id"] if runs else None),  # the latest tuning-set run
+        # the latest tuning-set run with today's settings, so a research run never becomes the landing view
+        "default_run": live[-1] if live else (tuning[-1] if tuning else (runs[-1]["id"] if runs else None)),
         "sources": sorted(sources, key=sources.get),  # code -> line source
         "runs": runs,
         "games": games,
