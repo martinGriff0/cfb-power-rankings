@@ -231,7 +231,7 @@ def cmd_item4_replication(args, cfg) -> int:
     from .replication import replication
 
     try:
-        replication(args.dry_run, roster_for=roster_for, render=render_report)
+        replication(args.dry_run, roster_for=roster_for, render=render_report, resume=args.resume)
     except ValueError as exc:
         raise ConfigError(str(exc)) from exc
     return 0
@@ -248,7 +248,7 @@ def cmd_fetch(args, cfg) -> int:
                               "--confirmed MANIFEST (or --dry-run), with nothing else")
         cache, client = make_cache(cfg), make_client(cfg)
         try:
-            print(fetch_replication(client, cache, args.confirmed, dry_run=args.dry_run))
+            print(fetch_replication(client, cache, args.confirmed, dry_run=args.dry_run, roster_for=roster_for))
         finally:
             finish_api(client, f"fetch {REPLICATION_SEASON} --advanced --replication")
         return 0
@@ -576,6 +576,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("item4-replication", help="roadmap item 4: the pre-registered 2026 replication (offline, spread-only)")
     p.add_argument("--dry-run", action="store_true", help="check completeness and the frozen models, list the postseason, and stop")
+    p.add_argument("--resume", action="store_true", help="resume an interrupted run (only if its recorded input pins still hold)")
     p.set_defaults(func=cmd_item4_replication)
 
     p = sub.add_parser("compare", help="compare two runs")

@@ -1,21 +1,22 @@
 """Roadmap item 4: the 2026 replication (pre-registered in the README, 2026-12-10, signed off by the owner).
 
-    python -m cfb item4-replication [--dry-run]
+    python -m cfb item4-replication [--dry-run] [--resume]
     python -m cfb fetch --season 2026 --advanced --replication [--confirmed MANIFEST] [--dry-run]
 
 Two frozen models: today's model is ``config.yaml`` at commit ``CONFIG_COMMIT``, and the arm changes only
 ``model.blend.eff`` to 0.5. Offline and spread-only: both replay 2019-2026 with every season's
 efficiency data as history (2025 included, never graded) and grade only 2026; no total is fitted,
-predicted, stored, printed or reported.
+predicted, held, stored, printed or reported.
 
-The one request (exactly the 12th item 4 request) is made only from the cache, with no schedule
-refresh, and only when: the season is shown complete; the request ledger shows exactly eleven earlier
-requests; the owner has confirmed this exact schedule-and-input manifest (its hash, ``--confirmed``);
-and a reservation file is created exclusively before sending, so a second command, a retry or a lost
-process can't spend it again. The scoring run checks that the 2026 file came from that request for
-the same manifest, that every input is committed, and records its pins before evaluating; its two run
-records are reserved up front, so an interrupted run resumes into the same ids and a finished one
-can't run twice.
+The one request (exactly the 12th item 4 request) is irreversible, so it's made only after every check
+the scoring itself needs has passed (``ready_problems``: the pinned config, committed code, config and
+data, the season shown complete, the history's efficiency files, the lagged talent inputs, the frozen
+models reproducing r061/r062), plus: a ledger of exactly eleven earlier requests, the owner's confirmed
+manifest, a configured API client, and an exclusive reservation created just before sending.
+
+The scoring run repeats those checks, traces the 2026 file to request 12 for the same manifest, and
+creates its state exclusively, so a second scorer can't run alongside it. An interrupted run resumes
+only with ``--resume`` and only if its recorded input pins still hold.
 """
 
 from __future__ import annotations
@@ -43,8 +44,8 @@ CONFIG_COMMIT = "fbd5839"  # "today's model", as pre-registered
 CONTEXT_POSTSEASON = {2024: 46, 2025: 46}  # earlier seasons' postseason game counts: context only
 TITLE = re.compile(r"^(college football playoff|cfp) national championship\b", re.IGNORECASE)  # the title game itself
 OUTCOMES = ("inconclusive", "replication confirmed", "directionally consistent", "not replicated")
-BOVADA_CLOSING = {"providers": ["Bovada"], "prefer": "closing"}  # with fallback off: nothing else counts for ATS
-STATE_PATH = ROOT / "experiments" / "item4-replication.json"  # the run pair: reserved ids, status, outcome
+BOVADA_CLOSING = {"providers": ["Bovada"], "prefer": "closing"}  # with fallback off and final quotes only
+STATE_PATH = ROOT / "experiments" / "item4-replication.json"  # the run pair: reserved ids, pins, status, outcome
 
 
 def is_title_game(notes: str | None) -> bool:
@@ -122,69 +123,7 @@ def show_listing(listing: list[dict], out: Callable) -> None:
         out(f"  {g['date']}  {g['home']} vs {g['away']}  {score}  {g['name']}  [{g['id']}]")
 
 
-# ---- the one request --------------------------------------------------------------------------------------
-def reservation_path(cache: RawCache) -> Path:
-    return Path(cache.raw_dir) / "advanced" / f"{SEASON}.request.json"
-
-
-def reserve(cache: RawCache, digest: str, params: dict) -> None:
-    """Create the reservation exclusively, before sending: whoever creates it owns request 12."""
-    from .efficiency import REPLICATION_ORDINAL
-
-    path = reservation_path(cache)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        raise ConfigError(f"request {REPLICATION_ORDINAL} is already reserved ({path.name}): it can't be made again") from None
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump({"ordinal": REPLICATION_ORDINAL, "manifest": digest, "params": params, "reserved_at": iso(utcnow()),
-                   "pid": os.getpid()}, fh, indent=1)
-
-
-def preflight(cache: RawCache, confirmed: str | None) -> tuple[list[str], str, list[dict], dict]:
-    """Everything the request depends on, from the cache and the ledger only."""
-    from .efficiency import REPLICATION_ORDINAL, attempts_logged
-
-    problems, listing = completeness(cache)
-    manifest = schedule_manifest(cache)
-    digest = manifest_digest(manifest)
-    used = attempts_logged()
-    if used != REPLICATION_ORDINAL - 1:
-        problems.append(f"the request ledger shows {used} item 4 requests; this request must be exactly the {REPLICATION_ORDINAL}th")
-    if reservation_path(cache).exists():
-        problems.append(f"request {REPLICATION_ORDINAL} is already reserved or spent")
-    if Path(cache.season_path("advanced", SEASON)).exists():
-        problems.append(f"{SEASON} efficiency data is already on file")
-    if confirmed is None:
-        problems.append("no owner-confirmed manifest (--confirmed)")
-    elif confirmed != digest:
-        problems.append(f"the confirmed manifest {confirmed} isn't this cache's {digest}: the schedule or inputs changed")
-    return problems, digest, listing, manifest
-
-
-def fetch_replication(client, cache: RawCache, confirmed: str | None, dry_run: bool = False, out: Callable = print) -> str:
-    """The pre-registered request, from the cache only (no schedule refresh). A dry run applies exactly
-    the same decision and spends nothing."""
-    from .efficiency import PARAMS, REPLICATION_ORDINAL, _guarded_get, save_season_response
-
-    problems, digest, listing, manifest = preflight(cache, confirmed)
-    show_listing(listing, out)
-    out(f"Manifest: {digest}")
-    if dry_run:
-        verdict = "would be made" if not problems else "would be refused: " + "; ".join(problems)
-        return f"{SEASON} replication request ({REPLICATION_ORDINAL}th item 4 request): {verdict}"
-    if problems:
-        raise ConfigError(f"the {SEASON} replication request isn't made: " + "; ".join(problems))
-    params = {"year": SEASON, **PARAMS}
-    reserve(cache, digest, params)
-    games = load_games(cache, [SEASON]).get(SEASON) or []
-    data = _guarded_get(client, replication=True, **params)
-    return save_season_response(cache, SEASON, data, games, extra_meta={
-        "replication": {"ordinal": REPLICATION_ORDINAL, "manifest": digest, "manifest_detail": manifest}})
-
-
-# ---- checks for the scoring run -------------------------------------------------------------------------------
+# ---- everything the scoring needs, checked before the request and again before scoring ------------------
 def pinned_config_problems(show: Callable[[str], str] | None = None) -> list[str]:
     """Today's model is config.yaml at CONFIG_COMMIT: the file in use must have the same settings."""
     def git_show(spec: str) -> str:
@@ -220,6 +159,129 @@ def roster_problems(notes: list[str], first_season: int, last: int) -> list[str]
     return out
 
 
+def ready_problems(cache: RawCache, cfg: dict, roster_for: Callable, out: Callable) -> tuple[list[str], list[dict]]:
+    """Every check the scoring needs that reads no 2026 efficiency data. Run before request 12 is reserved
+    (it's irreversible) and again before scoring. Returns (problems, the postseason list)."""
+    from .backtest import evaluation_rows
+    from .efficiency import load_efficiency
+    from .experiments import git_commit
+    from .lines import load_lines
+
+    problems = pinned_config_problems()
+    if float(cfg["model"]["blend"].get("eff", 0) or 0) != 0:
+        problems.append("config.yaml isn't today's model (model.blend.eff must be 0)")
+    commit = git_commit()
+    if not clean_commit(commit):
+        problems.append(f"the model code or config isn't committed ({commit})")
+    dirty = uncommitted_inputs()
+    if dirty:
+        problems.append(f"inputs aren't committed, so the pinned commit couldn't reproduce the run: {dirty[:5]}")
+    missing, listing = completeness(cache)
+    problems += missing
+    first = int(cfg["seasons"]["first"])
+    try:
+        load_efficiency(cache, range(first, SEASON), allow_sealed=True)  # the history's files: present, unchanged, checked
+    except ConfigError as exc:
+        problems.append(f"history efficiency data isn't usable: {exc}")
+    _, notes = roster_for(cache, range(first, SEASON + 1), cfg)
+    problems += [f"lagged talent: {n}" for n in roster_problems(notes, int((cfg.get("preseason") or {}).get("first_season", first)), SEASON)]
+    if not any("history efficiency" in p for p in problems):
+        arm_cfg = json.loads(json.dumps(cfg))
+        arm_cfg["model"]["blend"]["eff"] = ARM_EFF
+        dev = range(first, max(TUNE) + 1)
+        eff_dev, _ = load_efficiency(cache, dev, allow_sealed=True)
+        games_dev = load_games(cache, dev)
+        roster_dev, _ = roster_for(cache, dev, cfg)
+        lines_dev = load_lines(cache, list(TUNE), cfg["lines"])
+        for rid, run_cfg, eff in ((DEV_TUNE[0], cfg, None), (DEV_TUNE[1], arm_cfg, eff_dev)):
+            problems += match_problems(evaluation_rows(run_cfg, games_dev, lines_dev, list(TUNE), [], roster_dev, None, eff, None,
+                                                       spreads_only=True), load_rows(rid), f"frozen model vs {rid} (2023-24)")
+        if not any("frozen model" in p for p in problems):
+            out(f"Frozen models reproduce {DEV_TUNE[0]} and {DEV_TUNE[1]} exactly on 2023-24.")
+    return problems, listing
+
+
+# ---- the one request --------------------------------------------------------------------------------------
+def reservation_path(cache: RawCache) -> Path:
+    return Path(cache.raw_dir) / "advanced" / f"{SEASON}.request.json"
+
+
+def reserve(cache: RawCache, digest: str, params: dict) -> None:
+    """Create the reservation exclusively, just before sending: whoever creates it owns request 12."""
+    from .efficiency import REPLICATION_ORDINAL
+
+    path = reservation_path(cache)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise ConfigError(f"request {REPLICATION_ORDINAL} is already reserved ({path.name}): it can't be made again") from None
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump({"ordinal": REPLICATION_ORDINAL, "manifest": digest, "params": params, "reserved_at": iso(utcnow()),
+                   "pid": os.getpid()}, fh, indent=1)
+
+
+def client_problems(client) -> list[str]:
+    """The client must be able to send (e.g. an API key is configured) before the request is reserved."""
+    connect = getattr(client, "_connect", None)
+    if connect is None:
+        return []
+    try:
+        connect()  # builds the session; sends nothing
+    except Exception as exc:  # noqa: BLE001 - any setup failure means the request couldn't go out
+        return [f"the API client isn't ready: {exc}"]
+    return []
+
+
+def request_problems(cache: RawCache, confirmed: str | None) -> tuple[list[str], str, dict]:
+    """The request's own conditions: ledger, reservation, file, and the owner's confirmation."""
+    from .efficiency import REPLICATION_ORDINAL, attempts_logged
+
+    manifest = schedule_manifest(cache)
+    digest = manifest_digest(manifest)
+    problems = []
+    used = attempts_logged()
+    if used != REPLICATION_ORDINAL - 1:
+        problems.append(f"the request ledger shows {used} item 4 requests; this request must be exactly the {REPLICATION_ORDINAL}th")
+    if reservation_path(cache).exists():
+        problems.append(f"request {REPLICATION_ORDINAL} is already reserved or spent")
+    if Path(cache.season_path("advanced", SEASON)).exists():
+        problems.append(f"{SEASON} efficiency data is already on file")
+    if confirmed is None:
+        problems.append("no owner-confirmed manifest (--confirmed)")
+    elif confirmed != digest:
+        problems.append(f"the confirmed manifest {confirmed} isn't this cache's {digest}: the schedule or inputs changed")
+    return problems, digest, manifest
+
+
+def fetch_replication(client, cache: RawCache, confirmed: str | None, dry_run: bool = False, out: Callable = print,
+                      roster_for: Callable | None = None) -> str:
+    """The pre-registered request, from the cache only (no schedule refresh). Everything the scoring needs
+    is checked first, then the client, then the reservation; a dry run applies the same decision."""
+    from .efficiency import PARAMS, REPLICATION_ORDINAL, _guarded_get, save_season_response
+
+    if roster_for is None:
+        from .__main__ import roster_for
+    cfg = load_config()
+    problems, listing = ready_problems(cache, cfg, roster_for, out)
+    show_listing(listing, out)
+    own, digest, manifest = request_problems(cache, confirmed)
+    problems += own + client_problems(client)
+    out(f"Manifest: {digest}")
+    if dry_run:
+        verdict = "would be made" if not problems else "would be refused: " + "; ".join(problems)
+        return f"{SEASON} replication request ({REPLICATION_ORDINAL}th item 4 request): {verdict}"
+    if problems:
+        raise ConfigError(f"the {SEASON} replication request isn't made: " + "; ".join(problems))
+    params = {"year": SEASON, **PARAMS}
+    reserve(cache, digest, params)
+    games = load_games(cache, [SEASON]).get(SEASON) or []
+    data = _guarded_get(client, replication=True, **params)
+    return save_season_response(cache, SEASON, data, games, extra_meta={
+        "replication": {"ordinal": REPLICATION_ORDINAL, "manifest": digest, "manifest_detail": manifest}})
+
+
+# ---- the scoring run ----------------------------------------------------------------------------------------
 def settings_hash(cfg: dict) -> str:
     return hashlib.sha256(json.dumps(flatten(cfg), sort_keys=True, default=str).encode()).hexdigest()
 
@@ -251,14 +313,25 @@ def read_state() -> dict:
 
 
 def write_state(state: dict) -> None:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     tmp.replace(STATE_PATH)
 
 
-# ---- the path ---------------------------------------------------------------------------------------------
-def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: None, out: Callable = print) -> str:
+def create_state(state: dict) -> bool:
+    """Create the state file exclusively. False if it already exists (another scorer started)."""
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(STATE_PATH, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(state, indent=1) + "\n")
+    return True
+
+
+def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: None, out: Callable = print,
+                resume: bool = False) -> str:
     from .backtest import evaluation_rows
     from .efficiency import REPLICATION_ORDINAL, load_efficiency
     from .experiments import RUNS_DIR, append_log, git_commit, line_fingerprint, log_entry, next_run_id, read_log, \
@@ -268,37 +341,15 @@ def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: 
 
     cfg = load_config()
     cache = RawCache(ROOT / cfg["data"]["raw_dir"])
-    problems = pinned_config_problems()
-    if float(cfg["model"]["blend"].get("eff", 0) or 0) != 0:
-        problems.append("config.yaml isn't today's model (model.blend.eff must be 0)")
-    commit = git_commit()
-    if not clean_commit(commit):
-        problems.append(f"the model code or config isn't committed ({commit})")
-    missing, listing = completeness(cache)
+    problems, listing = ready_problems(cache, cfg, roster_for, out)
     show_listing(listing, out)
-    out("Season complete: " + ("yes" if not missing else "NO (" + "; ".join(missing) + ")"))
-    problems += missing
-    manifest = schedule_manifest(cache)
-    digest = manifest_digest(manifest)
+    digest = manifest_digest(schedule_manifest(cache))
     out(f"Manifest: {digest}")
     state = read_state()
     if state.get("status") == "complete":
         problems.append(f"the replication already ran (runs {state['reference']} and {state['arm']}): it doesn't run twice")
-
-    arm_cfg = json.loads(json.dumps(cfg))
-    arm_cfg["model"]["blend"]["eff"] = ARM_EFF
-    first = int(cfg["seasons"]["first"])
-    dev = range(first, max(TUNE) + 1)
-    eff_dev, _ = load_efficiency(cache, dev, allow_sealed=True)
-    games_dev = load_games(cache, dev)
-    roster_dev, _ = roster_for(cache, dev, cfg)
-    lines_dev = load_lines(cache, list(TUNE), cfg["lines"])
-    for rid, run_cfg, eff in ((DEV_TUNE[0], cfg, None), (DEV_TUNE[1], arm_cfg, eff_dev)):
-        found = match_problems(evaluation_rows(run_cfg, games_dev, lines_dev, list(TUNE), [], roster_dev, None, eff, None,
-                                               spreads_only=True), load_rows(rid), f"{rid} (2023-24)")
-        if found:
-            raise IncompleteInput("the frozen models don't reproduce the graded runs: " + "; ".join(found))
-    out(f"Frozen models reproduce {DEV_TUNE[0]} and {DEV_TUNE[1]} exactly on 2023-24.")
+    elif state.get("status") == "started" and not resume:
+        problems.append("a replication run is in progress or was interrupted: if it was interrupted, rerun with --resume")
     have = Path(cache.season_path("advanced", SEASON)).exists()  # presence only: nothing of 2026 is read here
     if dry_run:
         state_word = "not ready" if problems else ("fetched" if have else "ready to fetch")
@@ -314,36 +365,38 @@ def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: 
     if not have:
         raise IncompleteInput(f"no {SEASON} efficiency data: python -m cfb fetch --season {SEASON} --advanced --replication --confirmed {digest}")
 
-    # Before evaluating: every input committed, the 2026 file traced to request 12 for this manifest, pins recorded.
-    dirty = uncommitted_inputs()
-    if dirty:
-        raise IncompleteInput(f"inputs aren't committed, so the pinned commit couldn't reproduce the run: {dirty[:5]}")
+    # Before evaluating: the 2026 file traced to request 12 for this manifest, and the pins recorded.
     meta = (cache.read(cache.season_path("advanced", SEASON)) or {}).get("meta") or {}
     receipt = meta.get("replication") or {}
     reservation = json.loads(reservation_path(cache).read_text(encoding="utf-8")) if reservation_path(cache).exists() else {}
     if receipt.get("ordinal") != REPLICATION_ORDINAL or receipt.get("manifest") != digest or reservation.get("manifest") != digest:
         raise IncompleteInput(f"the {SEASON} efficiency file isn't request {REPLICATION_ORDINAL}'s receipt for manifest {digest}")
+    commit = git_commit()
+    arm_cfg = json.loads(json.dumps(cfg))
+    arm_cfg["model"]["blend"]["eff"] = ARM_EFF
+    first = int(cfg["seasons"]["first"])
     seasons = range(first, SEASON + 1)
     pins = {"config_commit": CONFIG_COMMIT, "commit": commit, "manifest": digest, "efficiency_2026_sha256": meta.get("sha256"),
             "settings": {"reference": settings_hash(cfg), "arm": settings_hash(arm_cfg)}, **input_pins(cache, seasons)}
-    roster, roster_notes = roster_for(cache, seasons, cfg)
-    first_prior = int((cfg.get("preseason") or {}).get("first_season", first))
-    lacking = roster_problems(roster_notes, first_prior, SEASON)
-    if lacking:
-        raise IncompleteInput("a lagged talent input is missing: " + "; ".join(lacking))
 
-    # Every check has passed: reserve the two run records (an interrupted run resumes into the same ids).
+    # The run pair: created exclusively (a second scorer stops here), or resumed only on the same pins.
     if state.get("status") == "started":
+        if state.get("pins") != pins:
+            raise IncompleteInput("the interrupted run's inputs have changed since it started: it can't be resumed as the same run")
         ref_id, arm_id = state["reference"], state["arm"]
     else:
         ref_id = next_run_id()
         (RUNS_DIR / ref_id).mkdir(parents=True, exist_ok=True)
         arm_id = next_run_id()
         (RUNS_DIR / arm_id).mkdir(parents=True, exist_ok=True)
-        write_state({"status": "started", "reference": ref_id, "arm": arm_id, "manifest": digest, "started_at": iso(utcnow())})
+        if not create_state({"status": "started", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins,
+                             "started_at": iso(utcnow())}):
+            raise IncompleteInput("another replication run started first: nothing was evaluated or logged here")
+
     eff_all, _ = load_efficiency(cache, seasons, allow_sealed=True)  # 2025 as history only
     games = load_games(cache, seasons)
-    lines = load_lines(cache, [SEASON], BOVADA_CLOSING, fallback=False)  # ATS on Bovada closing only, everywhere
+    roster, roster_notes = roster_for(cache, seasons, cfg)
+    lines = load_lines(cache, [SEASON], BOVADA_CLOSING, fallback=False, final_only=True)  # ATS: final Bovada closing only
     diag: dict = {}
     reference = evaluation_rows(cfg, games, lines, [SEASON], [], roster, None, None, None, spreads_only=True)
     arm = evaluation_rows(arm_cfg, games, lines, [SEASON], [], roster, None, eff_all, diag, spreads_only=True)
@@ -377,7 +430,7 @@ def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: 
         save_run(summary, rows)
         (replace_log_entry if run_id in logged else append_log)(log_entry(summary))
         out(f"Run {run_id} saved: {summary['note']}")
-    write_state({"status": "complete", "reference": ref_id, "arm": arm_id, "manifest": digest, "outcome": result,
+    write_state({"status": "complete", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins, "outcome": result,
                  "completed_at": iso(utcnow())})
     render()
     out(row_text(f"{SEASON}", describe(ref_by, arm_by, sorted(ref_by))))

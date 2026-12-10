@@ -44,10 +44,15 @@ def pick_line(provider_lines: list[dict], providers: list[str], prefer: str = "c
     return None
 
 
-def load_lines(cache: RawCache, seasons: Iterable[int], cfg_lines: dict, fallback: bool = True) -> dict[int, Line]:
+def load_lines(cache: RawCache, seasons: Iterable[int], cfg_lines: dict, fallback: bool = True,
+               final_only: bool = False) -> dict[int, Line]:
+    """``final_only`` (item 4's replication): a quote counts only if its cached record carries both final
+    scores, i.e. it was cached after the game finished, so a stale pregame quote can't pass as closing."""
     out: dict[int, Line] = {}
     for season in seasons:
         for rec in cache.records("lines", season):
+            if final_only and (rec.get("homeScore") is None or rec.get("awayScore") is None):
+                continue
             line = pick_line(rec.get("lines") or [], list(cfg_lines["providers"]), cfg_lines.get("prefer", "closing"), fallback)
             if line is not None:
                 out[int(rec["id"])] = line

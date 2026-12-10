@@ -342,7 +342,8 @@ class Engine:
     def apply(self, games: list[Game]) -> None:
         for g in sorted(games, key=lambda g: (g.start, g.id)):
             self.elo.update(g.home, g.away, g.margin, g.neutral)
-            self.played.append(SRSGame(g.home, g.away, g.margin, g.neutral, g.home_points + g.away_points))
+            total = g.home_points + g.away_points if self.fit_totals else None  # spread-only: no total, not even held
+            self.played.append(SRSGame(g.home, g.away, g.margin, g.neutral, total))
         if self.eff_on:
             self._apply_efficiency(sorted(games, key=lambda g: (g.start, g.id)))
 

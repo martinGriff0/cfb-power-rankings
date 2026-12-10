@@ -170,10 +170,12 @@ def cli(tmp_path, monkeypatch):
     ledger_with(ledger, 11)
     client = StandInClient(advanced_rows(recs))
     monkeypatch.setattr("cfb.efficiency.LEDGER", ledger)
+    ready = {"extra": []}
+    monkeypatch.setattr(rep, "ready_problems", lambda c, cfg, roster_for, out: (lambda p, l: (p + ready["extra"], l))(*rep.completeness(c)))
     monkeypatch.setattr(main_mod, "make_cache", lambda cfg: cache)
     monkeypatch.setattr(main_mod, "make_client", lambda cfg: client)
     monkeypatch.setattr(main_mod, "finish_api", lambda c, command: log_calls(c, command, path=ledger))
-    return {"cache": cache, "client": client, "ledger": ledger, "recs": recs,
+    return {"cache": cache, "client": client, "ledger": ledger, "recs": recs, "ready": ready, "client_box": main_mod,
             "run": lambda *args: main_mod.main(["fetch", "--season", "2026", "--advanced", *args])}
 
 
@@ -233,6 +235,27 @@ def test_a_schedule_changed_after_confirmation_is_refused(cli):
     write_schedule(cli["cache"], recs)
     assert cli["run"]("--replication", "--confirmed", digest) == 2
     assert cli["client"].calls == []
+
+
+def test_the_request_isnt_reserved_when_the_scoring_couldnt_use_it(cli):
+    digest = digest_of(cli["cache"])
+    cli["ready"]["extra"] = ["history efficiency data isn't usable: no 2019 efficiency data"]
+    assert cli["run"]("--replication", "--confirmed", digest) == 2
+    assert cli["client"].calls == [] and not rep.reservation_path(cli["cache"]).exists()
+
+
+def test_a_client_that_cant_send_doesnt_spend_the_request(cli, monkeypatch):
+    from cfb.api import ApiError
+    from cfb.efficiency import attempts_logged
+
+    class NoKey(StandInClient):
+        def _connect(self):
+            raise ApiError("CFBD_API_KEY is not set")
+
+    no_key = NoKey(advanced_rows(cli["recs"]))
+    monkeypatch.setattr(cli["client_box"], "make_client", lambda cfg: no_key)
+    assert cli["run"]("--replication", "--confirmed", digest_of(cli["cache"])) == 2
+    assert no_key.calls == [] and not rep.reservation_path(cli["cache"]).exists() and attempts_logged() == 11
 
 
 def test_simultaneous_fetches_make_exactly_one_request(cli):
@@ -313,8 +336,8 @@ def world(tmp_path, monkeypatch):
                 return {"meta": {"replication": state["receipt"], "sha256": "x"}, "data": []}
             return None
 
-    def load_lines(cache, seasons, lines_cfg, fallback=True):
-        state["lines_calls"].append((list(seasons), lines_cfg, fallback))
+    def load_lines(cache, seasons, lines_cfg, fallback=True, final_only=False):
+        state["lines_calls"].append((list(seasons), lines_cfg, fallback, final_only))
         return {}
 
     real_save = experiments.save_run
@@ -349,7 +372,8 @@ def world(tmp_path, monkeypatch):
         raise AssertionError("the spread-only path must not fit totals")
 
     monkeypatch.setattr("cfb.engine.solve_totals", no_totals)
-    state["run"] = lambda dry=False: rep.replication(dry, roster_for=lambda cache, seasons, cfg: (None, state["notes"]), out=lambda *_: None)
+    state["run"] = lambda dry=False, resume=False: rep.replication(dry, roster_for=lambda cache, seasons, cfg: (None, state["notes"]),
+                                                                  out=lambda *_: None, resume=resume)
     state["runs"], state["digest"] = runs, digest
     return state
 
@@ -372,7 +396,7 @@ def test_the_replication_grades_only_2026_spread_only_on_bovada_closing(world):
     rows = experiments.load_rows(st["arm"])
     assert {r["season"] for r in rows} == {2026} and all(r[k] is None for r in rows for k in TOTAL_COLUMNS)
     assert "2025" in arm["efficiency"]["seasons"]  # history replayed with its efficiency data
-    assert world["lines_calls"][-1] == ([2026], rep.BOVADA_CLOSING, False)  # Bovada closing only, no fallback
+    assert world["lines_calls"][-1] == ([2026], rep.BOVADA_CLOSING, False, True)  # final Bovada closing quotes only
     assert len(experiments.read_log()) == 2
     with pytest.raises(IncompleteInput, match="doesn't run twice"):
         world["run"]()
@@ -386,7 +410,9 @@ def test_an_interrupted_run_resumes_into_the_same_two_ids(world):
     st = json.loads(rep.STATE_PATH.read_text(encoding="utf-8"))
     assert (st["status"], st["reference"], st["arm"]) == ("started", *first_ids)
     assert [r["run_id"] for r in experiments.read_log()] == ["r001"]
-    world["run"]()
+    with pytest.raises(IncompleteInput, match="in progress or was interrupted"):  # never by accident
+        world["run"]()
+    world["run"](resume=True)
     st = json.loads(rep.STATE_PATH.read_text(encoding="utf-8"))
     assert (st["status"], st["reference"], st["arm"]) == ("complete", *first_ids)
     assert [r["run_id"] for r in experiments.read_log()] == ["r001", "r002"]  # one row each, no second pair
@@ -397,7 +423,7 @@ def test_an_interrupted_run_resumes_into_the_same_two_ids(world):
     ({"dirty": [" M data/raw/lines/2026/postseason_w01.json"]}, "inputs aren't committed"),
     ({"receipt": {"ordinal": 12, "manifest": "0000000000000000"}}, "isn't request 12's receipt"),
     ({"receipt": {"ordinal": 11, "manifest": "feedfacecafebeef"}}, "isn't request 12's receipt"),
-    ({"notes": ["2026: talent (2025) missing, returning 0/12"]}, "lagged talent input is missing"),
+    ({"notes": ["2026: talent (2025) missing, returning 0/12"]}, "lagged talent"),
 ])
 def test_the_run_stops_before_scoring_when_inputs_cant_be_vouched_for(world, change, expected):
     world.update(change)
@@ -411,3 +437,57 @@ def test_a_dry_run_checks_presence_only_and_reads_no_2026_data(world):
     world["dry"] = True
     assert world["run"](dry=True) == "fetched"
     assert world["read_2026"] == 0 and experiments.read_log() == []
+
+
+def test_a_second_scorer_and_a_changed_resume_are_refused(world, monkeypatch):
+    real_read = rep.read_state
+    monkeypatch.setattr(rep, "read_state", lambda: {})  # this scorer read the state before another created it
+    rep.STATE_PATH.write_text(json.dumps({"status": "started", "reference": "r001", "arm": "r002"}), encoding="utf-8")
+    with pytest.raises(IncompleteInput, match="another replication run started first"):
+        world["run"]()
+    assert experiments.read_log() == []
+    monkeypatch.setattr(rep, "read_state", real_read)
+    rep.STATE_PATH.write_text(json.dumps({"status": "started", "reference": "r001", "arm": "r002", "pins": {"other": 1}}),
+                              encoding="utf-8")
+    with pytest.raises(IncompleteInput, match="inputs have changed since it started"):
+        world["run"](resume=True)
+
+
+def test_spread_only_replays_hold_no_total_at_all():
+    from cfb.engine import Engine
+
+    games, _ = league()
+    engine = Engine(load_config(), fit_totals=False)
+    engine.run({2019: games[2019]})
+    assert engine.played and all(g.total is None for g in engine.played)
+
+
+def test_only_quotes_cached_after_the_final_count(tmp_path):
+    from cfb.lines import load_lines
+
+    cache = RawCache(tmp_path)
+    quote = [{"provider": "Bovada", "spread": -3.5, "spreadOpen": -3.0}]
+    cache.write(cache.week_path("lines", 2026, ("regular", 1)), {"fetched_at": "x", "records": 2, "all_final": False}, [
+        {"id": 1, "homeScore": 24, "awayScore": 17, "lines": quote},
+        {"id": 2, "homeScore": None, "awayScore": None, "lines": quote},  # cached before the game finished
+    ])
+    assert set(load_lines(cache, [2026], rep.BOVADA_CLOSING, fallback=False)) == {1, 2}
+    assert set(load_lines(cache, [2026], rep.BOVADA_CLOSING, fallback=False, final_only=True)) == {1}
+
+
+def test_an_interrupted_log_rewrite_keeps_every_logged_row(tmp_path, monkeypatch):
+    import csv
+
+    monkeypatch.setattr(experiments, "LOG_PATH", tmp_path / "log.csv")
+    experiments.append_log({"run_id": "r001", "note": "a"})
+    experiments.append_log({"run_id": "r002", "note": "b"})
+
+    def broken(self, rows):
+        raise RuntimeError("interrupted mid-write")
+
+    monkeypatch.setattr(csv.DictWriter, "writerows", broken)
+    with pytest.raises(RuntimeError):
+        experiments.append_log({"run_id": "r003", "note": "c"})
+    monkeypatch.undo()
+    monkeypatch.setattr(experiments, "LOG_PATH", tmp_path / "log.csv")
+    assert [r["run_id"] for r in experiments.read_log()] == ["r001", "r002"]

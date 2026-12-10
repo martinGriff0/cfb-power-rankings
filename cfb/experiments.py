@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import math
 import subprocess
 from pathlib import Path
@@ -53,12 +54,15 @@ def git_commit() -> str:
 
 # ---- per-game files ------------------------------------------------------------------------
 def write_rows(path: Path, rows: list[dict]) -> None:
+    """Written to a temporary file and moved into place, so an interruption never leaves half a file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as fh:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({k: "" if row.get(k) is None else row[k] for k in COLUMNS})
+    os.replace(tmp, path)
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -82,9 +86,11 @@ def read_rows(path: Path) -> list[dict]:
 def save_run(summary: dict, rows: list[dict]) -> Path:
     folder = RUNS_DIR / summary["run_id"]
     write_rows(folder / "games.csv", rows)
-    with open(folder / "summary.json", "w", encoding="utf-8", newline="\n") as fh:
+    tmp = folder / "summary.json.tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(summary, fh, indent=1)
         fh.write("\n")
+    os.replace(tmp, folder / "summary.json")
     return folder
 
 
@@ -148,10 +154,12 @@ def _write_log(rows: list[dict]) -> None:
                 seen.add(k)
                 columns.append(k)
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOG_PATH, "w", encoding="utf-8", newline="") as fh:
+    tmp = LOG_PATH.with_suffix(LOG_PATH.suffix + ".tmp")  # an interrupted rewrite never erases logged rows
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=columns, lineterminator="\n", restval="")
         writer.writeheader()
         writer.writerows(rows)
+    os.replace(tmp, LOG_PATH)
 
 
 def implied_settings(flat: dict, extra_seasons) -> dict:
