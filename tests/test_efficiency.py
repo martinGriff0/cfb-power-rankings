@@ -319,15 +319,28 @@ def test_no_leak_from_this_slate_or_later_efficiency_data():
     changed = dict(data)
     changed[12] = _obs(0.90, -0.90, 80, 40)  # 2022 slate 2's own game, and the plays behind L
     engine, seen, _ = _walk(_cfg(eff=0.5), changed)
+    later_moved = False
     for (slate_a, a), (slate_b, b) in zip(base, seen, strict=True):
         assert slate_a == slate_b
-        same = slate_a[0] < 2022 or slate_a[2] <= 2  # every snapshot handed out before game 12's result is applied
-        for h in TEAMS:
-            for v in TEAMS:
-                assert (a.predict(h, v, False) == b.predict(h, v, False)) is same or not same
-                if same:
-                    assert a.predict(h, v, False) == b.predict(h, v, False)
+        before = slate_a[0] < 2022 or slate_a[2] <= 2  # handed out before game 12's result is applied
+        moved = any(a.predict(h, v, False) != b.predict(h, v, False) for h in TEAMS for v in TEAMS)
+        assert not (before and moved)  # nothing from game 12 reaches its own slate or earlier
+        later_moved |= moved and not before
+    assert later_moved  # ... and it does reach the next slate, so the test isn't vacuous
     assert engine.eff_diag[2022]["c"] == base_engine.eff_diag[2022]["c"]  # the conversion uses earlier seasons only
+    assert engine.eff_diag[2022]["L_start"] == base_engine.eff_diag[2022]["L_start"]
+
+
+def test_no_leak_from_a_later_seasons_scores_into_the_conversion():
+    games, data = _league()
+    from cfb.engine import Engine
+
+    base = Engine(_cfg(eff=0.5), efficiency=data)
+    base.run(games)
+    later = {2021: games[2021], 2022: [Game(**{**g.__dict__, "home_points": g.home_points + 21}) for g in games[2022]]}
+    changed = Engine(_cfg(eff=0.5), efficiency=data)
+    changed.run(later)
+    assert changed.eff_diag[2022]["c"] == base.eff_diag[2022]["c"]  # 2022's own scores don't touch its conversion
 
 
 def test_the_conversion_must_be_a_positive_number():
