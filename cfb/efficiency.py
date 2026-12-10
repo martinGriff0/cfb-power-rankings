@@ -49,6 +49,9 @@ ATTEMPT_CAP = 8  # pre-registered: at most 8 requests in all for phase 1's fetch
 # weeks 4, 12 and 14, and 10 is the ceiling, failures and retries included.
 AMENDED_CAP = 10
 AMENDED_REQUESTS = frozenset({(2024, "regular", 4), (2024, "regular", 12), (2024, "regular", 14)})
+# The 2026 replication (pre-registered 2026-12-10): one more request, 2026's whole season, the 12th, only
+# once the season is shown complete (cfb.replication.completeness). = cfb.replication.SEASON
+REPLICATION_SEASON = 2026
 
 
 def attempts_logged(log_path: Path = CALL_LOG) -> int:
@@ -60,9 +63,13 @@ def attempts_logged(log_path: Path = CALL_LOG) -> int:
         return sum(part.startswith(ENDPOINT + "?") for row in csv.DictReader(fh) for part in (row.get("requests") or "").split(" | "))
 
 
-def request_allowed(used: int, params: dict, holdout_look: bool = False) -> bool:
+def request_allowed(used: int, params: dict, holdout_look: bool = False, replication: bool = False) -> bool:
     """Within the pre-registered 8, any item 4 request; the 9th and 10th only for the amended checks.
-    The holdout look adds the one pre-registered request: its season's whole-season fetch (the 11th)."""
+    The holdout look adds the one pre-registered request: its season's whole-season fetch (the 11th).
+    The 2026 replication adds one more: 2026's whole-season fetch (the 12th)."""
+    if replication:
+        return used + 1 <= AMENDED_CAP + 2 and params.get("year") == REPLICATION_SEASON and params.get("seasonType") == "both" \
+            and "week" not in params
     if holdout_look:
         return used + 1 <= AMENDED_CAP + 1 and params.get("year") in SEALED_HOLDOUT and params.get("seasonType") == "both" \
             and "week" not in params
@@ -71,12 +78,12 @@ def request_allowed(used: int, params: dict, holdout_look: bool = False) -> bool
     return used + 1 <= AMENDED_CAP and (params.get("year"), params.get("seasonType"), params.get("week")) in AMENDED_REQUESTS
 
 
-def _guarded_get(client: CFBDClient, holdout_look: bool = False, **params) -> list:
+def _guarded_get(client: CFBDClient, holdout_look: bool = False, replication: bool = False, **params) -> list:
     """One item 4 request, refused if it would pass the cap counted across ALL commands (the client
     itself only caps one command)."""
     this_command = sum(1 for c in getattr(client, "calls", []) if (c[0] if isinstance(c, tuple) else c.endpoint) == ENDPOINT)
     used = attempts_logged() + this_command
-    if not request_allowed(used, params, holdout_look):
+    if not request_allowed(used, params, holdout_look, replication):
         raise ConfigError(f"item 4's cap: {used} requests already made (failed ones included); the pre-registered cap is "
                           f"{ATTEMPT_CAP}, amended to {AMENDED_CAP} solely for the 2024 gap checks of weeks 4, 12 and 14. "
                           "Another request needs the owner's OK first.")
@@ -243,7 +250,8 @@ def describe(season: int, report: dict) -> str:
     return text + ("" if r["ok"] else "  -> CHECK FAILED")
 
 
-def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bool = False, holdout_look: bool = False) -> str:
+def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bool = False, holdout_look: bool = False,
+                   replication: bool = False) -> str:
     """One call for a season with no file; a saved file is never re-fetched (retrying is a separate,
     deliberate step: delete the file). The response is checked against the schedule and saved with its
     request, receipt time, hash and check result. A failed check raises after saving, so the caller
@@ -263,7 +271,15 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
     games = load_games(cache, [season]).get(season) or []
     if not games:
         raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
-    data = _guarded_get(client, holdout_look=sealed, year=season, **PARAMS)
+    if replication:  # pre-registered: only 2026, and only on positive evidence that it's over
+        from .replication import completeness
+
+        if season != REPLICATION_SEASON:
+            raise ConfigError(f"the replication request is for {REPLICATION_SEASON} only, not {season}")
+        not_over = completeness(cache, season)[0]
+        if not_over:
+            raise ConfigError(f"{season} isn't shown complete, so the replication request isn't made: " + "; ".join(not_over))
+    data = _guarded_get(client, holdout_look=sealed, replication=replication, year=season, **PARAMS)
     report = validate_season(data, games, sealed=sealed)
     meta = {
         "kind": KIND,

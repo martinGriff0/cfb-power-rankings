@@ -227,6 +227,16 @@ def cmd_item4_holdout(args, cfg) -> int:
     return 0
 
 
+def cmd_item4_replication(args, cfg) -> int:
+    from .replication import replication
+
+    try:
+        replication(args.dry_run, roster_for=roster_for, render=render_report)
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    return 0
+
+
 # ---- fetch -----------------------------------------------------------------------------------
 def cmd_fetch(args, cfg) -> int:
     seasons = args.season or [current_season(utcnow())]
@@ -245,11 +255,13 @@ def cmd_fetch(args, cfg) -> int:
                 for kind in ("talent", "returning"):
                     fetcher.ensure_season_file(kind, season, dry_run=args.dry_run)
             if args.advanced:  # research data (item 4): explicit only; a failed check stops before later seasons
-                print("  " + fetch_advanced(client, cache, season, dry_run=args.dry_run, holdout_look=args.holdout_look))
+                print("  " + fetch_advanced(client, cache, season, dry_run=args.dry_run, holdout_look=args.holdout_look,
+                                            replication=args.replication))
             if args.gap_check:  # item 4: one call per affected week, only with the user's OK (pre-registered)
                 print("  " + check_gaps(client, cache, season, dry_run=args.dry_run))
     finally:
-        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --holdout-look" if args.holdout_look else "") + (" --gap-check" if args.gap_check else "")
+        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --holdout-look" if args.holdout_look else "") + (" --replication" if args.replication else "") \
+            + (" --gap-check" if args.gap_check else "")
         finish_api(client, "fetch " + " ".join(map(str, seasons)) + flags)
     print("Cached data:")
     for season, games in load_games(cache, seasons).items():
@@ -522,6 +534,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="also fetch per-game advanced stats (roadmap item 4 research data: one call per season, never re-fetched)")
     p.add_argument("--holdout-look", action="store_true",
                    help="item 4: allow the sealed 2025 efficiency fetch, only for the owner-authorized holdout look (one request)")
+    p.add_argument("--replication", action="store_true",
+                   help="item 4: the 2026 replication's one pre-registered request, only once 2026 is shown complete")
     p.add_argument("--gap-check", action="store_true",
                    help="item 4: refetch the weeks of FBS games missing from a saved advanced file, to tell a gap at CFBD's end "
                         "from a cut-off response (one call per week; pre-registered to need the user's OK)")
@@ -546,6 +560,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("item4-holdout", help="roadmap item 4: the registered 2025 holdout look (spread-only, third counted look)")
     p.add_argument("--dry-run", action="store_true", help="check everything that doesn't touch 2025, and stop")
     p.set_defaults(func=cmd_item4_holdout)
+
+    p = sub.add_parser("item4-replication", help="roadmap item 4: the pre-registered 2026 replication (offline, spread-only)")
+    p.add_argument("--dry-run", action="store_true", help="check completeness and the frozen models, list the postseason, and stop")
+    p.set_defaults(func=cmd_item4_replication)
 
     p = sub.add_parser("compare", help="compare two runs")
     p.add_argument("run_a")
