@@ -633,12 +633,43 @@ In order:
          rule;
        - plays per offense (garbage time excluded) fell from about 64 to 61;
        - the efficiency home field was +0.5 to +2.0 points.
-   - **Status:**
+   - **Status at the time:**
      - The live efficiency weight stays 0.
      - The registered 2025 holdout look (spread-only, third counted look, paired with r052) is built
        and dry-run clean at `9cb97e4`.
-     - It's on hold until the owner authorizes it. 2025 stays sealed, and no 2025 efficiency data
-       has been fetched.
+     - It was on hold until the owner authorized it. See the holdout check below.
      - Under item 1's rule, a single season passes only if its upper end is below 0. Even if 2025's
        true gain matched 2023–24's, that happens about 30% of the time, so an inconclusive result
        wouldn't mean there's no gain.
+
+   **2025 holdout check (run r075, the third and final counted look), 2026-12-10: PASS, by less than
+   a thousandth of a point.** The live efficiency weight stays 0 until a separate rollout decision.
+   - **The run:** with the owner's authorization, one fetch of 2025 efficiency data, the
+     pre-registered request (`fetch --season 2025 --advanced --holdout-look`).
+     - Its check passed: all 808 FBS-vs-FBS games and all 126 games against FCS teams paired, with no
+       gaps or conflicts.
+     - Then `python -m cfb item4-holdout` ran once at `6d7a029`. The look was logged as r075 before
+       any 2025 number was computed.
+   - **Parity:** today's model matched r052 exactly on all 808 games: game ids, stored predictions
+     and final margins.
+   - **Result:** spread-only, the arm against r052's stored predictions, in exact hundredths.
+
+     | 2025 | Today's model (r052) | With efficiency (r075) |
+     |---|---|---|
+     | MAE, 808 games | 12.435 | 12.316 |
+     | Paired change | | −0.1188 (−9,596 hundredths over 808 games) |
+     | 95% interval, team-clustered | | −0.23681 to −0.00071 |
+
+   - **Why it passed:** item 1's rule needs a usable interval whose upper end is strictly below zero.
+     The upper end is −0.00071, so it clears the rule by less than a thousandth of a point. A
+     slightly worse season would have been inconclusive.
+   - **Described:**
+     - calibration went from 0.946 to 1.067, so today's model was already close to calibrated in
+       2025;
+     - ATS on Bovada closing went from 399-390-18 to 402-387-18;
+     - the 2025 gain is in line with 2023–24's −0.137.
+   - **What's left:**
+     - No fresh holdout remains for this item. Any further check would be a 2026 replication, planned
+       in advance.
+     - Switching the rating on is its own step: live data rules, rebuilding and re-rating the
+       rankings, relabeling offense/defense as score-based SRS, and showing all three weights.

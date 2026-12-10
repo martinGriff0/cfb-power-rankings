@@ -249,7 +249,7 @@ def cmd_fetch(args, cfg) -> int:
             if args.gap_check:  # item 4: one call per affected week, only with the user's OK (pre-registered)
                 print("  " + check_gaps(client, cache, season, dry_run=args.dry_run))
     finally:
-        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --gap-check" if args.gap_check else "")
+        flags = (" --lines" if args.lines else "") + (" --roster" if args.roster else "") + (" --advanced" if args.advanced else "") + (" --holdout-look" if args.holdout_look else "") + (" --gap-check" if args.gap_check else "")
         finish_api(client, "fetch " + " ".join(map(str, seasons)) + flags)
     print("Cached data:")
     for season, games in load_games(cache, seasons).items():
