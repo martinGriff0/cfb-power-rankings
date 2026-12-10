@@ -673,3 +673,58 @@ In order:
        in advance.
      - Switching the rating on is its own step: live data rules, rebuilding and re-rating the
        rankings, relabeling offense/defense as score-based SRS, and showing all three weights.
+
+   **The 2026 replication, pre-registered 2026-12-10 (signed off by the owner) before any 2026
+   efficiency data exists.** Both passes above were narrow, and no efficiency decision has touched
+   2026. This is fresh evidence, and it comes before any 2027 projection work. The live efficiency
+   weight stays 0, and activation stays a separate owner decision under every outcome.
+   - **The two models, frozen:**
+     - **Today's model** is `config.yaml` at `fbd5839`.
+     - **The arm** changes only `model.blend.eff` to 0.5, so SRS, Elo and efficiency each weigh a
+       third, with `efficiency.margin` per_play.
+     - No other variant is run.
+   - **Completeness, required before the one request.** The request is made only on positive
+     evidence that 2026 is over:
+     1. The cached 2026 schedule holds a postseason game whose notes name the College Football
+        Playoff National Championship. It's completed, with both scores, and it's the season's
+        latest game.
+     2. The 2026 postseason game files were fetched after its kickoff and are final.
+     3. Every 2026 game on file is completed with both scores. If one isn't, the request stops and
+        the game is reported.
+     4. A dry run lists every 2026 postseason game (date, name, teams, final), with its count next to
+        2024's and 2025's 46 as context. The owner confirms that list.
+   - **Data:**
+     - **2026 efficiency data:** one season call, the 12th item 4 request, allowed only for 2026's
+       whole season and only once completeness passes. It's checked like 2019–2025. A missing
+       FBS-vs-FBS pair stops the work, and a week check needs the owner's OK.
+     - **History:** 2019–2025 games and efficiency data, 2025 included, replayed and never graded.
+     - **Lines:** Bovada closing 2026, as the scheduled update cached them.
+     - **Pins:** the final 2026 input hashes are recorded when those files exist.
+   - **The path:** offline and spread-only (`python -m cfb item4-replication`). The ordinary
+     `backtest` can't run this, because its efficiency loader refuses 2025.
+     1. Checks that read no 2026 efficiency data.
+     2. Both frozen models must reproduce r061 and r062 exactly on 2023–24.
+     3. Both models replay 2019–2026 and grade only 2026. No total is computed, stored, printed or
+        reported.
+
+     It's recorded as two runs with role notes, each with its full settings and a settings hash. The
+     inputs are pinned by commit and by each efficiency file's sha256. The path is tested end to end
+     on fictional seasons with the real evaluator before it runs.
+   - **Measure:** the paired change in absolute error (arm minus today's model):
+     - MAE over every completed 2026 FBS-vs-FBS game, lined or not, with predictions at stored
+       precision and a team-clustered 95% interval, in exact hundredths;
+     - ATS (described only) on verified Bovada closing lines, with the count.
+   - **Outcomes, one reading each:**
+     - **Inconclusive:** the interval is unusable, whatever the estimate.
+     - **Replication confirmed:** a usable interval whose upper end is strictly below 0.
+     - **Directionally consistent:** the estimate is below 0, and the upper end reaches or crosses 0.
+       It can inform the 2027 discussion.
+     - **Not replicated:** the estimate is 0 or above.
+
+     For context only, not a forecast: past single-season half-widths were about 0.114 (2023),
+     0.198 (2024) and 0.118 (2025).
+   - **Described, never deciding:** weeks 1–6, week 7 on, the postseason, calibration, ATS, and the
+     efficiency diagnostics.
+   - **Limits:**
+     - It's retrospective: data as of after the season, valued with CFBD's expected-points model.
+     - 2026's live rankings stay as published.
