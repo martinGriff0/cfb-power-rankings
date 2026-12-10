@@ -21,15 +21,17 @@ Layout: ``data/raw/advanced/<year>.json`` = ``{"meta": {...}, "data": [rows exac
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import math
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 from statistics import fmean
 from typing import Iterable
 
-from .api import ApiError, CFBDClient
+from .api import CALL_LOG, ApiError, CFBDClient
 from .cache import RawCache
 from .config import EFFICIENCY_MARGINS, ConfigError
 from .data import Game, load_games
@@ -41,6 +43,30 @@ PARAMS = {"seasonType": "both", "excludeGarbageTime": "true"}
 FIELDS = ("ppa", "plays", "totalPPA", "successRate")  # offense fields used; each must equal the opponent's defense
 MARGINS = EFFICIENCY_MARGINS  # per_play is the pre-registered arm; the others are described only
 TOLERANCE = 1e-6  # reciprocity: one team's offense and the other's defense come from the same plays
+ATTEMPT_CAP = 8  # pre-registered: at most 8 requests in all for phase 1's fetches and gap checks, failed ones included
+
+
+def attempts_logged(log_path: Path = CALL_LOG) -> int:
+    """Item 4 requests already made, failed ones included: the client records a request before sending
+    it, and every command's requests are logged in data/api_calls.csv."""
+    if not log_path.exists():
+        return 0
+    with open(log_path, encoding="utf-8", newline="") as fh:
+        return sum(part.startswith(ENDPOINT + "?") for row in csv.DictReader(fh) for part in (row.get("requests") or "").split(" | "))
+
+
+def _guarded_get(client: CFBDClient, **params) -> list:
+    """One item 4 request, refused if it would pass the cap counted across ALL commands (the client
+    itself only caps one command)."""
+    this_command = sum(1 for c in getattr(client, "calls", []) if (c[0] if isinstance(c, tuple) else c.endpoint) == ENDPOINT)
+    used = attempts_logged() + this_command
+    if used + 1 > ATTEMPT_CAP:
+        raise ConfigError(f"item 4's pre-registered cap: {used} of {ATTEMPT_CAP} requests already made (failed ones "
+                          "included). Another request needs the owner's OK first.")
+    rows = client.get(ENDPOINT, **params)
+    if not isinstance(rows, list):
+        raise ApiError(f"GET {ENDPOINT} {params}: expected a list of rows, got {type(rows).__name__}")
+    return rows
 
 
 @dataclass(frozen=True)
@@ -211,9 +237,7 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
     games = load_games(cache, [season]).get(season) or []
     if not games:
         raise ConfigError(f"no {season} schedule cached: fetch the season's games first")
-    data = client.get(ENDPOINT, year=season, **PARAMS)
-    if not isinstance(data, list):
-        raise ApiError(f"GET {ENDPOINT} {season}: expected a list of rows, got {type(data).__name__}")
+    data = _guarded_get(client, year=season, **PARAMS)
     report = validate_season(data, games)
     meta = {
         "kind": KIND,
@@ -235,11 +259,33 @@ def confirmed_gap_ids(meta: dict) -> set[int]:
     return {int(e["game_id"]) for e in meta.get("confirmed_gaps") or []}
 
 
+def week_response_problems(rows: list[dict], season: int, season_type: str, week: int, known: dict[int, set]) -> list[str]:
+    """Why a week's own response can't settle a gap. It must be that season, week and season type
+    throughout, and hold both teams' rows for every game the season response had that week (``known``:
+    game id -> team names). An empty or wrong response would otherwise look like a confirmed gap."""
+    problems = []
+    if not known:
+        problems.append("the season response has no other game that week to vouch for the week's response")
+    wrong = [r for r in rows if r.get("season") != season or r.get("week") != week or r.get("seasonType") != season_type]
+    if wrong:
+        problems.append(f"{len(wrong)} of {len(rows)} row(s) belong to another season, week or season type")
+    teams: dict = {}
+    for r in rows:
+        teams.setdefault(r.get("gameId"), set()).add(r.get("team"))
+    lacking = sorted(gid for gid, names in known.items() if not names <= teams.get(gid, set()))
+    if lacking:
+        problems.append(f"{len(lacking)} of {len(known)} known game(s) lack a team's row, e.g. {lacking[:5]}")
+    return problems
+
+
 def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool = False) -> str:
     """For a saved season whose check failed ONLY on missing FBS-vs-FBS pairs: refetch each affected
-    week once (pre-registered: needs the user's OK). A game absent from its week's own response too is
-    a confirmed gap at CFBD's end, recorded with that evidence; the season's rows stay exactly as
-    fetched. A game the week's response does have means the season response was incomplete: stop."""
+    week once (pre-registered: needs the user's OK). The week's response must first prove itself:
+    the right season, week and season type throughout, with both rows of every game the season
+    response had that week. Then a game absent from it too is a confirmed gap at CFBD's end, recorded
+    with that evidence, and the season's rows stay exactly as fetched. A game the week's response does
+    have means the season response was incomplete; a response that can't prove itself is
+    inconclusive. Either way: stop, nothing recorded."""
     path = cache.season_path(KIND, season)
     cached = cache.read(path)
     if cached is None:
@@ -259,16 +305,31 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
         return f"{season} advanced gap check: would refetch {len(weeks)} week(s) ({len(weeks)} call(s)) for games {report['missing_fbs_ids']}"
     evidence = list(meta.get("confirmed_gaps") or [])
     for (season_type, week), ids in sorted(weeks.items()):
-        rows = client.get(ENDPOINT, year=season, week=week, **{**PARAMS, "seasonType": season_type})
-        if not isinstance(rows, list):
-            raise ApiError(f"GET {ENDPOINT} {season} {season_type} week {week}: expected a list of rows")
+        saved: dict[int, list[dict]] = {}
+        for r in data:
+            if r.get("seasonType") == season_type and r.get("week") == week:
+                saved.setdefault(r.get("gameId"), []).append(r)
+        known = {gid: {r.get("team") for r in rs} for gid, rs in saved.items()}
+        rows = _guarded_get(client, year=season, week=week, **{**PARAMS, "seasonType": season_type})
+        problems = week_response_problems(rows, season, season_type, week, known)
+        if problems:
+            raise ConfigError(f"{season} {season_type} week {week}: the week's response is inconclusive ({'; '.join(problems)}). "
+                              "Stop: nothing is recorded or used.")
         present = sorted({gid for gid in ids if any(r.get("gameId") == gid for r in rows)})
         if present:
             raise ConfigError(f"{season} {season_type} week {week}: games {present} ARE in the week's own response, so the "
                               "season response was incomplete. Stop: nothing is recorded or used.")
+        def key(r: dict) -> str:
+            return json.dumps(r, sort_keys=True)
+
+        fresh: dict = {}
+        for r in rows:
+            fresh.setdefault(r.get("gameId"), []).append(r)
+        unchanged = sum(1 for gid, rs in saved.items() if sorted(map(key, rs)) == sorted(map(key, fresh.get(gid, []))))
         checked_at = iso(utcnow())
         evidence += [{"game_id": gid, "season_type": season_type, "week": week, "checked_at": checked_at,
-                      "week_rows": len(rows), "week_sha256": content_hash(rows)} for gid in ids]
+                      "week_rows": len(rows), "week_sha256": content_hash(rows), "known_games": len(known),
+                      "known_games_identical": unchanged} for gid in ids]
     meta["confirmed_gaps"] = evidence
     final = validate_season(data, games, confirmed_gap_ids(meta))
     meta["validation"] = report_meta(final)

@@ -17,6 +17,12 @@ from cfb.efficiency import ENDPOINT, EffObs, Side, content_hash, fetch_advanced,
 T0 = datetime(2023, 9, 2, 17, 0, tzinfo=timezone.utc)
 
 
+@pytest.fixture(autouse=True)
+def no_logged_attempts(monkeypatch):
+    """The cap counts requests in data/api_calls.csv; made-up fetches here mustn't depend on the real log."""
+    monkeypatch.setattr("cfb.efficiency.attempts_logged", lambda *a, **k: 0)
+
+
 def game(gid, home, away, week=1, neutral=False, hp=30, ap=20, fcs_away=False, stype="regular", completed=True, day=0):
     return Game(
         id=gid, season=2023, week=week, season_type=stype, start=T0 + timedelta(days=7 * (week - 1) + day),
@@ -373,3 +379,63 @@ def test_update_refuses_the_efficiency_part_before_any_api_call(monkeypatch):
     monkeypatch.setattr(cli, "make_cache", no_client)
     with pytest.raises(ConfigError, match="isn't switched on"):
         cli.cmd_update(argparse.Namespace(season=2026, week=None, backfill=False), _cfg(eff=0.5))
+
+
+def test_a_week_response_that_cant_prove_itself_is_inconclusive(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    cache, rows = _saved_without_game_1(tmp_path, monkeypatch, season)
+    week1_game2 = [r for r in rows if r["gameId"] == 2]
+    bad_responses = {
+        "empty": [],
+        "another week": [r for r in rows if r["gameId"] == 3],  # week 2's rows
+        "one side of a known game": week1_game2[:1],
+        "another season type": [{**r, "seasonType": "postseason"} for r in week1_game2],
+        "another season": [{**r, "season": 2022} for r in week1_game2],
+    }
+    for name, response in bad_responses.items():
+        with pytest.raises(ConfigError, match="inconclusive"):
+            check_gaps(WeekClient(response), cache, 2023)
+        assert "confirmed_gaps" not in cache.read(cache.season_path("advanced", 2023))["meta"], name
+
+
+def test_a_week_with_no_other_known_game_cant_confirm_a_gap(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError):  # weeks 1's two games both missing: nothing left to vouch for the week
+        fetch_advanced(FakeClient([r for r in rows if r["gameId"] == 3]), cache, 2023)
+    with pytest.raises(ConfigError, match="no other game that week"):
+        check_gaps(WeekClient([]), cache, 2023)
+
+
+def test_the_cap_counts_requests_across_commands(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games, 2024: games})
+    monkeypatch.setattr("cfb.efficiency.attempts_logged", lambda *a, **k: 8)
+    client = FakeClient(rows)
+    with pytest.raises(ConfigError, match="8 of 8 requests already made"):
+        fetch_advanced(client, FakeCache(tmp_path), 2023)
+    assert client.calls == []  # refused before sending
+    monkeypatch.setattr("cfb.efficiency.attempts_logged", lambda *a, **k: 7)
+    fetch_advanced(client, FakeCache(tmp_path), 2023)  # the 8th request is allowed
+    with pytest.raises(ConfigError, match="8 of 8"):  # this command's own requests count too
+        fetch_advanced(client, FakeCache(tmp_path), 2024)
+    assert len(client.calls) == 1
+
+
+def test_logged_attempts_include_every_item_4_request(tmp_path, monkeypatch):
+    monkeypatch.undo()  # the real counter, not the autouse stand-in
+    from cfb.efficiency import attempts_logged
+
+    log = tmp_path / "api_calls.csv"
+    log.write_text(
+        "timestamp_utc,command,calls,remaining,requests\n"
+        "t1,fetch 2019 --advanced,1,959,\"/stats/game/advanced?year=2019,seasonType=both,excludeGarbageTime=true\"\n"
+        "t2,update 2026,2,958,\"/games?year=2026 | /lines?year=2026\"\n"
+        "t3,fetch 2020 2021 --advanced,2,,\"/stats/game/advanced?year=2020,seasonType=both | /stats/game/advanced?year=2021,seasonType=both\"\n",
+        encoding="utf-8",
+    )
+    assert attempts_logged(log) == 3 and attempts_logged(tmp_path / "missing.csv") == 0
