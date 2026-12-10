@@ -568,3 +568,17 @@ In order:
        uncertain. The success-rate margin is the check on that.
      - Today's data may differ from what was published at the time.
      - Live timing gets designed only if the rating is switched on.
+
+   **Amendment, 2026-12-10: approved by the owner before the calls it covers, and before any graded
+   efficiency result was seen.**
+   - **The cap:** the pre-registered cap of 8 requests still applies to everything else. It rises to
+     10 solely for three 2024 gap checks, regular-season weeks 4, 12 and 14. Ten is the ceiling,
+     failures and retries included.
+   - **Why:** the coverage check found four 2024 FBS-vs-FBS games with no rows:
+     - Army–Rice and Sam Houston–New Mexico State, week 4;
+     - Miami (OH)–Kent State, week 12;
+     - Western Michigan–Eastern Michigan, week 14.
+   - **Requests used by then: seven.** That's the six season fetches plus 2019's week-4 check, which
+     confirmed Texas State–Georgia State as a gap at CFBD's end.
+   - **Stop rule:** a week's response that fails its completeness check, or that contains a missing
+     game, stops the work, and what happened is reported.

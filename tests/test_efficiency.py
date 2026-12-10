@@ -416,12 +416,12 @@ def test_the_cap_counts_requests_across_commands(tmp_path, monkeypatch, season):
     monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games, 2024: games})
     monkeypatch.setattr("cfb.efficiency.attempts_logged", lambda *a, **k: 8)
     client = FakeClient(rows)
-    with pytest.raises(ConfigError, match="8 of 8 requests already made"):
+    with pytest.raises(ConfigError, match="8 requests already made"):
         fetch_advanced(client, FakeCache(tmp_path), 2023)
     assert client.calls == []  # refused before sending
     monkeypatch.setattr("cfb.efficiency.attempts_logged", lambda *a, **k: 7)
     fetch_advanced(client, FakeCache(tmp_path), 2023)  # the 8th request is allowed
-    with pytest.raises(ConfigError, match="8 of 8"):  # this command's own requests count too
+    with pytest.raises(ConfigError, match="8 requests already made"):  # this command's own requests count too
         fetch_advanced(client, FakeCache(tmp_path), 2024)
     assert len(client.calls) == 1
 
@@ -439,3 +439,45 @@ def test_logged_attempts_include_every_item_4_request(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     assert attempts_logged(log) == 3 and attempts_logged(tmp_path / "missing.csv") == 0
+
+
+def test_the_amended_cap_allows_only_the_three_named_2024_checks():
+    from cfb.efficiency import request_allowed
+
+    week = lambda w, year=2024, stype="regular": {"year": year, "week": w, "seasonType": stype, "excludeGarbageTime": "true"}
+    assert request_allowed(7, {"year": 2025, "seasonType": "both"})  # within the pre-registered 8: anything
+    assert not request_allowed(8, {"year": 2025, "seasonType": "both"})  # the 9th: not a named check
+    assert request_allowed(8, week(4)) and request_allowed(9, week(12)) and request_allowed(8, week(14))
+    assert not request_allowed(10, week(14))  # 10 is the ceiling, retries included
+    for other in (week(5), week(4, year=2023), week(4, stype="postseason")):
+        assert not request_allowed(8, other)
+
+
+class WeeksClient:
+    """A different response per requested week."""
+
+    def __init__(self, by_week):
+        self.by_week, self.calls = by_week, []
+
+    def get(self, endpoint, **params):
+        self.calls.append((endpoint, params))
+        return self.by_week[params["week"]]
+
+
+def test_a_confirmed_week_is_kept_when_a_later_week_stops_the_check(tmp_path, monkeypatch):
+    from cfb.efficiency import check_gaps
+
+    games = [game(1, "Alpha", "Bravo", week=1), game(2, "Charlie", "Delta", week=1),
+             game(5, "Alpha", "Charlie", week=2), game(6, "Bravo", "Delta", week=2)]
+    rows = [r for g in games for r in rows_for(g, stats(0.2, 60), stats(0.1, 62))]
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda cache, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    saved = [r for r in rows if r["gameId"] not in (1, 5)]
+    with pytest.raises(ConfigError):
+        fetch_advanced(FakeClient(saved), cache, 2023)
+    client = WeeksClient({1: [r for r in rows if r["gameId"] == 2], 2: []})  # week 2's response is empty: inconclusive
+    with pytest.raises(ConfigError, match="week 2: the week's response is inconclusive"):
+        check_gaps(client, cache, 2023)
+    meta = cache.read(cache.season_path("advanced", 2023))["meta"]
+    assert [e["game_id"] for e in meta["confirmed_gaps"]] == [1]  # week 1's evidence is kept
+    assert not meta["validation"]["ok"] and len(client.calls) == 2  # game 5 is still unexplained

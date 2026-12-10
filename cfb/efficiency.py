@@ -44,6 +44,11 @@ FIELDS = ("ppa", "plays", "totalPPA", "successRate")  # offense fields used; eac
 MARGINS = EFFICIENCY_MARGINS  # per_play is the pre-registered arm; the others are described only
 TOLERANCE = 1e-6  # reciprocity: one team's offense and the other's defense come from the same plays
 ATTEMPT_CAP = 8  # pre-registered: at most 8 requests in all for phase 1's fetches and gap checks, failed ones included
+# Amendment, 2026-12-10 (README, item 4), approved by the owner before the calls it covers and before any
+# graded efficiency result: requests beyond 8 are allowed SOLELY for the 2024 gap checks of regular-season
+# weeks 4, 12 and 14, and 10 is the ceiling, failures and retries included.
+AMENDED_CAP = 10
+AMENDED_REQUESTS = frozenset({(2024, "regular", 4), (2024, "regular", 12), (2024, "regular", 14)})
 
 
 def attempts_logged(log_path: Path = CALL_LOG) -> int:
@@ -55,14 +60,22 @@ def attempts_logged(log_path: Path = CALL_LOG) -> int:
         return sum(part.startswith(ENDPOINT + "?") for row in csv.DictReader(fh) for part in (row.get("requests") or "").split(" | "))
 
 
+def request_allowed(used: int, params: dict) -> bool:
+    """Within the pre-registered 8, any item 4 request; the 9th and 10th only for the amended checks."""
+    if used + 1 <= ATTEMPT_CAP:
+        return True
+    return used + 1 <= AMENDED_CAP and (params.get("year"), params.get("seasonType"), params.get("week")) in AMENDED_REQUESTS
+
+
 def _guarded_get(client: CFBDClient, **params) -> list:
     """One item 4 request, refused if it would pass the cap counted across ALL commands (the client
     itself only caps one command)."""
     this_command = sum(1 for c in getattr(client, "calls", []) if (c[0] if isinstance(c, tuple) else c.endpoint) == ENDPOINT)
     used = attempts_logged() + this_command
-    if used + 1 > ATTEMPT_CAP:
-        raise ConfigError(f"item 4's pre-registered cap: {used} of {ATTEMPT_CAP} requests already made (failed ones "
-                          "included). Another request needs the owner's OK first.")
+    if not request_allowed(used, params):
+        raise ConfigError(f"item 4's cap: {used} requests already made (failed ones included); the pre-registered cap is "
+                          f"{ATTEMPT_CAP}, amended to {AMENDED_CAP} solely for the 2024 gap checks of weeks 4, 12 and 14. "
+                          "Another request needs the owner's OK first.")
     rows = client.get(ENDPOINT, **params)
     if not isinstance(rows, list):
         raise ApiError(f"GET {ENDPOINT} {params}: expected a list of rows, got {type(rows).__name__}")
@@ -330,11 +343,11 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
         evidence += [{"game_id": gid, "season_type": season_type, "week": week, "checked_at": checked_at,
                       "week_rows": len(rows), "week_sha256": content_hash(rows), "known_games": len(known),
                       "known_games_identical": unchanged} for gid in ids]
-    meta["confirmed_gaps"] = evidence
-    final = validate_season(data, games, confirmed_gap_ids(meta))
-    meta["validation"] = report_meta(final)
-    cache.write(path, meta, data)
-    return describe(season, final)
+        # Saved week by week: a confirmed week's evidence is kept even if a later week stops the check.
+        meta["confirmed_gaps"] = evidence
+        meta["validation"] = report_meta(validate_season(data, games, confirmed_gap_ids(meta)))
+        cache.write(path, meta, data)
+    return describe(season, validate_season(data, games, confirmed_gap_ids(meta)))
 
 
 def load_efficiency(cache: RawCache, seasons: Iterable[int]) -> tuple[dict[int, EffObs], list[str]]:
