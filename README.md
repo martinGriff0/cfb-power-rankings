@@ -500,3 +500,65 @@ In order:
    call per season each. `/plays` needs one call per week, about 16 per season. Use `/ratings/sp`
    (SP+ splits) only as a benchmark, never as an input. Special teams come last: they're the noisiest
    and smallest component.
+
+   **Phase 1, pre-registered 2026-12-10, before any efficiency data was fetched.** Designed with an
+   Astra review. Nothing here changes once the data or results arrive.
+   - **Question:** does an opponent-adjusted efficiency rating, built walk-forward like SRS, add
+     predictive information to today's spread model? Phase 2 (play-based offense/defense and totals,
+     with the SP+ splits as a benchmark) and phase 3 (special teams) stay open either way.
+   - **Data:** `/stats/game/advanced` with `seasonType=both` and `excludeGarbageTime=true`.
+     - One call per season, 2019–2024: 6 calls, at most 8 attempts in all. Any failure stops the
+       fetch. 2019–20 only warm up the model.
+     - The fetch is an explicit command, never part of the scheduled update. Each file records its
+       request, receipt time, a content hash and its check result.
+     - **Checked against the schedule before any run:** two opposing rows per completed FBS-vs-FBS
+       game, sides taken from the schedule, and one team's offense matching the other's defense.
+     - An unexplained missing pair or conflicting rows stop the work. A confirmed gap at CFBD's end
+       skips only that game's efficiency update, and the game still counts everywhere else.
+     - Nothing is filled in or estimated.
+   - **Efficiency margin:** `x = (p_home − p_away) × L`.
+     - `p` is an offense's PPA per eligible play, garbage time excluded.
+     - `L` is the mean eligible plays per offense in the season's earlier FBS-vs-FBS games, frozen
+       before each slate. Before a season's first slate it's last season's final value, and the
+       first slate of 2019 uses 65.
+   - **Points conversion:** `c_S = Σ x·clip(y, ±28) / Σ x²`. Here `y` is the score margin, summed
+     over checked FBS-vs-FBS games from seasons before S. 2019 uses `c = 1`.
+   - **Rating:** today's margin SRS solver, run on `c_S × x`.
+     - It has its own prior and fitted home field.
+     - Its settings are the score SRS's: the 28-point cap, home field 2.5 with 20 pseudo-games,
+       1 prior game, 0.35 regression toward the talent target, and −10 and −25 priors for new and
+       FCS teams.
+     - Score SRS, Elo, totals and offense/defense are untouched.
+   - **One arm, fixed in advance:** an equal three-way blend (`model.blend` srs 0.5, elo 0.5,
+     eff 0.5, so each part weighs 1/3), against today's model.
+   - **Measure:** the paired change in absolute error over the same completed FBS-vs-FBS games,
+     lined or not, with predictions at stored precision and team-clustered 95% intervals.
+   - **Pass only if all four hold:**
+     1. Pooled 2023–24: the upper end is below 0, and the change is −0.10 or better.
+     2. 2023 and 2024: each change is below 0.
+     3. 2021 and 2022: each interval's upper end is below +0.15.
+     4. Every interval used is usable. Otherwise the result is inconclusive.
+   - **Otherwise:** the weight stays 0, and the result is recorded as tried.
+     - The code stays behind `eff` 0, with the frozen specification, tests and run IDs.
+     - The config, the scheduled requests and the published numbers don't change.
+   - **Described, never deciding:**
+     - weights 0.2 and 0.5, and the efficiency rating alone;
+     - at 1/3, a total-PPA margin, and a success-rate margin, which doesn't use CFBD's
+       expected-points model;
+     - ATS on Bovada closing spreads with counts, and calibration;
+     - weeks 1–6, week 7 on and the postseason;
+     - `c_S`, `L`, home field, cap rates and coverage by season.
+
+     None of these can replace the arm. Every season is shown first, then the 2023–24 pool.
+   - **Holdout, only if it passes and with the user's OK:** one spread-only run of the frozen arm on
+     2025, paired with r052, as the third counted look.
+     - Totals aren't graded, stored, printed or published in that run.
+     - Before any number that uses results, the run requires an exact match to r052 on the complete
+       set of game IDs, each baseline prediction at stored precision, and each recorded final
+       margin. Any mismatch ends the look as inconclusive.
+     - Switch on only if the upper end of the 2025 interval is below 0.
+   - **Limits:** results are retrospective.
+     - CFBD values every play with one expected-points model, and says its original date is
+       uncertain. The success-rate margin is the check on that.
+     - Today's data may differ from what was published at the time.
+     - Live timing gets designed only if the rating is switched on.
