@@ -164,8 +164,9 @@ def validate(cfg: dict) -> None:
         unknown = sorted(set(weights) - set(BLEND_KEYS))
         if unknown or not {"srs", "elo"} <= set(weights):
             raise ConfigError(f"model.blend takes srs, elo and (optionally) eff, got {sorted(weights)}")
-        if any(float(w) < 0 for w in weights.values()) or sum(float(w) for w in weights.values()) <= 0:
-            raise ConfigError("model.blend weights must be >= 0 and not all zero")
+        total = sum(float(w) for w in weights.values())
+        if any(float(w) < 0 for w in weights.values()) or not (math.isfinite(total) and total > 0):
+            raise ConfigError("model.blend weights must be >= 0, not all zero, with a finite total")
     margin = (cfg.get("efficiency") or {}).get("margin", "per_play")
     if margin not in EFFICIENCY_MARGINS:
         raise ConfigError(f"efficiency.margin must be one of {list(EFFICIENCY_MARGINS)}, got {margin!r}")

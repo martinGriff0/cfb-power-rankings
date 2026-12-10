@@ -22,7 +22,7 @@ from .backtest import evaluation_rows
 from .cache import Fetcher, RawCache
 from .config import ROOT, ConfigError, load_config, parse_overrides, set_dotted, validate
 from .data import load_games, season_summary
-from .efficiency import ATTEMPT_CAP, attempts_logged, check_gaps, fetch_advanced, load_efficiency
+from .efficiency import AMENDED_CAP, ATTEMPT_CAP, attempts_logged, check_gaps, fetch_advanced, load_efficiency
 from .engine import Engine
 from .experiments import (
     LOG_PATH,
@@ -225,7 +225,8 @@ def cmd_fetch(args, cfg) -> int:
     kinds = ["games"] + (["lines"] if args.lines else [])
     print("Fetch plan" + (" (dry run: no API calls)" if args.dry_run else "") + ":")
     if args.advanced or args.gap_check:  # the cap counts across commands; the client caps one command only
-        print(f"  item 4 requests so far: {attempts_logged()} of {ATTEMPT_CAP} (failed ones included)")
+        print(f"  item 4 requests so far: {attempts_logged()} (failed ones included); cap {ATTEMPT_CAP}, amended to "
+              f"{AMENDED_CAP} solely for three named 2024 week checks")
     try:
         for season in seasons:
             for kind in kinds:

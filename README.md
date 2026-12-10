@@ -582,3 +582,15 @@ In order:
      confirmed Texas State–Georgia State as a gap at CFBD's end.
    - **Stop rule:** a week's response that fails its completeness check, or that contains a missing
      game, stops the work, and what happened is reported.
+
+   **Build notes, 2026-12-10, before any graded efficiency run** (after Astra's build review):
+   - **The verdict:** `python -m cfb item4` applies the four conditions above to the stored
+     two-decimal predictions in exact arithmetic. A change of exactly −0.10 counts as met, and an
+     upper end exactly at 0 or +0.15 doesn't.
+   - **Which runs it judges:** only today's model against the arm, all four runs at one clean
+     commit, each holding exactly its cohort's scheduled games. Anything else stops with no verdict.
+   - **Two stops not spelled out above:** a points conversion that isn't a positive number, and a
+     season after the first with no earlier pairs to fit one on. Either halts the run for
+     investigation. Nothing is flipped or substituted.
+   - **The runs:** one command each, with a note naming its role: today's model, the arm, or
+     described only.

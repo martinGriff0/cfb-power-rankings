@@ -128,6 +128,7 @@ class Engine:
         self.eff_history: list[tuple] = []  # (season, x, capped score margin, clipped?) from finished seasons
         self.eff_season_pairs: list[tuple] = []
         self.eff_c = 1.0  # this season's points conversion, fit on earlier seasons only
+        self.eff_seasons_started = 0  # only the first replayed season may use c = 1
         self.eff_L = EFF_START_PLAYS  # eligible plays per offense, frozen before each slate
         self.eff_L_final: float | None = None
         self.eff_plays = 0.0
@@ -221,8 +222,11 @@ class Engine:
             c = sxy / sxx
             if not (math.isfinite(c) and c > 0):  # a sign flip would mean the data or sides are wrong
                 raise ValueError(f"{season}: efficiency conversion c = {c} is not a positive number")
+        elif self.eff_seasons_started:  # pre-registered stop: no earlier pairs to fit c on
+            raise ValueError(f"{season}: no earlier efficiency pairs to fit the conversion on (only the first replayed season uses c = 1)")
         else:
             c = 1.0  # first replayed season: warm-up only
+        self.eff_seasons_started += 1
         self.eff_c = c
         self.eff_L = self.eff_L_final if self.eff_L_final is not None else EFF_START_PLAYS
         self.eff_plays, self.eff_offenses = 0.0, 0

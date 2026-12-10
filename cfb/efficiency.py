@@ -120,6 +120,8 @@ def _pair_issues(game: Game, home: dict, away: dict) -> list[str]:
     if home.get("opponent") != game.away_name or away.get("opponent") != game.home_name:
         issues.append("opponent names")
     for row in (home, away):
+        if row.get("season") != game.season:
+            issues.append("season")
         if row.get("week") != game.week:
             issues.append("week")
         if row.get("seasonType") != game.season_type:
@@ -130,7 +132,8 @@ def _pair_issues(game: Game, home: dict, away: dict) -> list[str]:
         for f in FIELDS:
             x = (offense_row.get("offense") or {}).get(f)
             y = (defense_row.get("defense") or {}).get(f)
-            if not (_finite(x) and _finite(y) and abs(x - y) <= TOLERANCE * max(1.0, abs(x))):
+            same = x == y if f == "plays" else _finite(x) and _finite(y) and abs(x - y) <= TOLERANCE * max(1.0, abs(x))
+            if not (_finite(x) and _finite(y) and same):  # plays are counts: exactly equal
                 issues.append(f"offense/defense mismatch in {f}")
     return sorted(set(issues))
 
@@ -243,8 +246,9 @@ def fetch_advanced(client: CFBDClient, cache: RawCache, season: int, dry_run: bo
     path = cache.season_path(KIND, season)
     cached = cache.read(path)
     if cached is not None:
-        v = cached["meta"].get("validation") or {}
-        return f"{season} advanced: cached ({cached['meta'].get('records')} rows, check {'passed' if v.get('ok') else 'FAILED'}); no call"
+        if not (cached["meta"].get("validation") or {}).get("ok"):  # stop a multi-season fetch here too
+            raise ConfigError(f"{season} advanced: the saved file failed its check; resolve it (gap check) before fetching on")
+        return f"{season} advanced: cached ({cached['meta'].get('records')} rows, check passed); no call"
     if dry_run:
         return f"{season} advanced: would fetch (1 call)"
     games = load_games(cache, [season]).get(season) or []
@@ -339,6 +343,9 @@ def check_gaps(client: CFBDClient, cache: RawCache, season: int, dry_run: bool =
         for r in rows:
             fresh.setdefault(r.get("gameId"), []).append(r)
         unchanged = sum(1 for gid, rs in saved.items() if sorted(map(key, rs)) == sorted(map(key, fresh.get(gid, []))))
+        if unchanged != len(known):  # the week's own response must agree with the season response everywhere else
+            raise ConfigError(f"{season} {season_type} week {week}: the week's response is inconclusive ({len(known) - unchanged} "
+                              "known game(s) differ from the season response). Stop: nothing is recorded or used.")
         checked_at = iso(utcnow())
         evidence += [{"game_id": gid, "season_type": season_type, "week": week, "checked_at": checked_at,
                       "week_rows": len(rows), "week_sha256": content_hash(rows), "known_games": len(known),
@@ -356,15 +363,21 @@ def load_efficiency(cache: RawCache, seasons: Iterable[int]) -> tuple[dict[int, 
     obs: dict[int, EffObs] = {}
     notes = []
     for season in sorted(seasons):
+        games = load_games(cache, [season]).get(season) or []
+        if not games:  # an empty schedule would pass the check vacuously
+            raise ConfigError(f"no {season} schedule cached: the efficiency data can't be checked")
         path = cache.season_path(KIND, season)
         cached = cache.read(path)
         if cached is None:
             raise ConfigError(f"no {season} efficiency data: python -m cfb fetch --season {season} --advanced (one call)")
         if content_hash(cached["data"]) != cached["meta"].get("sha256"):
             raise ConfigError(f"{path} changed since it was fetched (content hash differs)")
-        report = validate_season(cached["data"], load_games(cache, [season]).get(season) or [], confirmed_gap_ids(cached["meta"]))
+        report = validate_season(cached["data"], games, confirmed_gap_ids(cached["meta"]))
         if not report["ok"]:
             raise ConfigError(describe(season, report))
+        repeated = sorted(set(obs) & set(report["pairs"]))
+        if repeated:  # pairs are keyed by game id across seasons
+            raise ConfigError(f"game ids {repeated[:5]} appear in more than one season's efficiency data")
         obs.update(report["pairs"])
         notes.append(describe(season, report))
     return obs, notes

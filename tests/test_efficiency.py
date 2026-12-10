@@ -494,3 +494,165 @@ def test_a_confirmed_week_is_kept_when_a_later_week_stops_the_check(tmp_path, mo
     meta = cache.read(cache.season_path("advanced", 2023))["meta"]
     assert [e["game_id"] for e in meta["confirmed_gaps"]] == [1]  # week 1's evidence is kept
     assert not meta["validation"]["ok"] and len(client.calls) == 2  # game 5 is still unexplained
+
+
+# ---- Astra's build review: more of the ledger pinned on made-up games -------------------------------------
+def _three_seasons():
+    """2021: two FBS games on one slate with unequal volumes, then a third game and a bowl; 2022 adds a
+    promoted team (Echo); 2023 one game."""
+    games = {
+        2021: [_g(1, 2021, 1, "Alpha", "Bravo", 31, 10), _g(2, 2021, 1, "Charlie", "Delta", 14, 21),
+               _g(3, 2021, 2, "Alpha", "Charlie", 24, 17), _g(5, 2021, 3, "Bravo", "Tiny State", 45, 0, fcs_away=True)],
+        2022: [_g(11, 2022, 1, "Echo", "Alpha", 10, 38), _g(12, 2022, 2, "Bravo", "Delta", 27, 24)],
+        2023: [_g(21, 2023, 1, "Charlie", "Echo", 35, 7)],
+    }
+    bowl = _g(4, 2021, 1, "Delta", "Bravo", 17, 20, neutral=True)
+    games[2021].append(Game(**{**bowl.__dict__, "season_type": "postseason", "start": datetime(2022, 1, 1, 20, tzinfo=timezone.utc)}))
+    eff = {1: _obs(0.30, 0.00, 60, 60), 2: _obs(-0.10, 0.10, 80, 70), 3: _obs(0.20, 0.05, 64, 66), 4: _obs(0.02, 0.06, 58, 62),
+           5: _obs(0.60, -0.50, 40, 45), 11: _obs(-0.20, 0.30, 55, 65), 12: _obs(0.08, 0.01, 70, 60), 21: _obs(0.25, -0.10, 62, 58)}
+    return games, eff
+
+
+def test_play_count_is_frozen_per_slate_and_the_conversion_grows_each_season():
+    from cfb.engine import Engine
+
+    games, data = _three_seasons()
+    engine = Engine(_cfg(eff=0.5), efficiency=data)
+    engine.run(games)
+    xs = {round(x, 9) for _, x, _, _ in engine.eff_history}
+    slate1 = 65.0  # both week-1 games use the frozen starting value, not each other's plays
+    after1 = (60 + 60 + 80 + 70) / 4
+    after2 = (60 + 60 + 80 + 70 + 64 + 66) / 6
+    expected = {round(0.30 * slate1, 9), round(-0.20 * slate1, 9), round(0.15 * after1, 9), round(-0.04 * after2, 9)}
+    assert expected <= xs  # 2021's four FBS games (the bowl is its own, later slate)
+    after_bowl = (60 + 60 + 80 + 70 + 64 + 66 + 58 + 62) / 8
+    assert engine.eff_diag[2021]["L_end"] == pytest.approx(after_bowl) == engine.eff_diag[2022]["L_start"]
+    pairs21 = [(x, y) for s, x, y, _ in engine.eff_history if s == 2021]
+    pairs22 = [(x, y) for s, x, y, _ in engine.eff_history if s == 2022]
+    fit = lambda pairs: sum(x * y for x, y in pairs) / sum(x * x for x, y in pairs)
+    assert engine.eff_diag[2022]["c"] == pytest.approx(fit(pairs21))
+    assert engine.eff_diag[2023]["c"] == pytest.approx(fit(pairs21 + pairs22)) != engine.eff_diag[2022]["c"]
+    assert engine.eff_diag[2023]["c_shares"].keys() == {"2021", "2022"}
+
+
+def test_promoted_and_fcs_teams_follow_the_score_srs_prior_rules():
+    from cfb.data import FCS
+    from cfb.engine import Engine
+
+    games, data = _three_seasons()
+    first = Engine(_cfg(eff=0.5), efficiency=data)
+    first.run({2021: games[2021]})
+    both = Engine(_cfg(eff=0.5), efficiency=data)
+    both.run({2021: games[2021], 2022: games[2022]})
+    assert both.eff_prior["Echo"] == float(_cfg()["srs"]["new_team_prior"])  # promoted in 2022
+    assert both.eff_prior[FCS] == first.eff_final[FCS]  # the shared FCS team carries its rating over
+
+
+def test_an_empty_conversion_fit_after_the_first_season_stops():
+    from cfb.engine import Engine
+
+    games, data = _three_seasons()
+    only_fcs = {5: data[5]}  # 2021 has no FBS-vs-FBS pair to fit 2022's conversion on
+    with pytest.raises(ValueError, match="no earlier efficiency pairs"):
+        Engine(_cfg(eff=0.5), efficiency=only_fcs).run({2021: games[2021], 2022: games[2022]})
+
+
+def test_plays_must_match_exactly_and_rows_must_carry_their_season(season):
+    games, rows = season
+    off = [dict(r) for r in rows]
+    off[1] = {**off[1], "defense": {**off[1]["defense"], "plays": 62.000001}}  # within the rate tolerance, but plays are counts
+    assert "offense/defense mismatch in plays" in validate_season(off, games)["conflicts_fbs"][0]
+    wrong_year = [{**r, "season": 2022} if r["gameId"] == 1 else r for r in rows]
+    assert "season" in validate_season(wrong_year, games)["conflicts_fbs"][0]
+
+
+def test_loading_refuses_an_empty_schedule_and_a_game_id_in_two_seasons(tmp_path, monkeypatch, season):
+    games, rows = season
+    cache = FakeCache(tmp_path)
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda c, seasons: {2023: games})
+    fetch_advanced(FakeClient(rows), cache, 2023)
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda c, seasons: {2023: []})
+    with pytest.raises(ConfigError, match="no 2023 schedule"):
+        load_efficiency(cache, [2023])
+    later = [Game(**{**g.__dict__, "season": 2024}) for g in games]
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda c, seasons: {s: (games if s == 2023 else later) for s in seasons})
+    fetch_advanced(FakeClient([{**r, "season": 2024} for r in rows]), cache, 2024)
+    with pytest.raises(ConfigError, match="more than one season"):
+        load_efficiency(cache, [2023, 2024])
+
+
+def test_a_gap_check_needs_the_weeks_other_games_identical(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    cache, rows = _saved_without_game_1(tmp_path, monkeypatch, season)
+    revised = [{**r, "offense": {**r["offense"], "ppa": 0.11}} if r["team"] == "Charlie" else r for r in rows if r["gameId"] == 2]
+    with pytest.raises(ConfigError, match="known game\\(s\\) differ"):
+        check_gaps(WeekClient(revised), cache, 2023)
+    assert "confirmed_gaps" not in cache.read(cache.season_path("advanced", 2023))["meta"]
+
+
+def test_a_saved_file_that_failed_its_check_stops_a_multi_season_fetch(tmp_path, monkeypatch, season):
+    games, rows = season
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda c, seasons: {2023: games})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError):
+        fetch_advanced(FakeClient(rows[1:]), cache, 2023)
+    client = FakeClient(rows)
+    with pytest.raises(ConfigError, match="failed its check"):
+        fetch_advanced(client, cache, 2023)
+    assert client.calls == []
+
+
+# ---- the scheduled job and the report, at weight 0 -----------------------------------------------------
+class RecordingClient:
+    def __init__(self):
+        self.calls, self.remaining = [], None
+
+    def get(self, endpoint, **params):
+        self.calls.append((endpoint, tuple(sorted(params.items()))))
+        return []
+
+
+def _update_requests(tmp_path, monkeypatch, cfg):
+    import argparse
+
+    import cfb.__main__ as cli
+    from cfb.cache import RawCache
+
+    client = RecordingClient()
+    monkeypatch.setattr(cli, "make_client", lambda c: client)
+    monkeypatch.setattr(cli, "make_cache", lambda c: RawCache(tmp_path))
+    monkeypatch.setattr(cli, "finish_api", lambda *a, **k: None)  # no write to data/api_calls.csv
+    cli.cmd_update(argparse.Namespace(season=2026, week=None, backfill=False), cfg)
+    return client.calls
+
+
+def test_the_scheduled_update_makes_the_same_requests_with_the_weight_absent_or_zero(tmp_path, monkeypatch):
+    absent = _update_requests(tmp_path / "a", monkeypatch, _cfg())
+    zero = _update_requests(tmp_path / "b", monkeypatch, _cfg(eff=0))
+    assert absent == zero and absent  # a cold cache: games for every season, roster files, lines
+    assert not any(endpoint == ENDPOINT for endpoint, _ in absent)
+
+
+def test_the_report_opens_on_the_latest_tuning_set_run_with_todays_settings(tmp_path, monkeypatch):
+    import json as _json
+    import shutil
+
+    import cfb.experiments as experiments
+    import cfb.report as report
+
+    src = experiments.RUNS_DIR / "r059"
+    for run_id, eff, tune in (("r001", 0, [2023, 2024]), ("r002", 0.5, [2023, 2024]), ("r003", 0.5, [2021, 2022])):
+        folder = tmp_path / run_id
+        folder.mkdir()
+        shutil.copy(src / "games.csv", folder / "games.csv")
+        summary = _json.loads((src / "summary.json").read_text(encoding="utf-8"))
+        summary.update(run_id=run_id, tune_seasons=tune)
+        summary["config"]["model"]["blend"]["eff"] = eff
+        summary["config"].setdefault("efficiency", {"margin": "per_play"})
+        summary["config"]["backtest"]["tune_seasons"] = tune
+        (folder / "summary.json").write_text(_json.dumps(summary), encoding="utf-8")
+    monkeypatch.setattr(experiments, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(report, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(report, "holdout_looks", lambda: 0)
+    assert report.build_payload()["default_run"] == "r001"  # not the later research run r002
