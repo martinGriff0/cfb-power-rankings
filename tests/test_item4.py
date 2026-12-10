@@ -17,8 +17,11 @@ from cfb.item4 import IncompleteInput, exact_change, row_text, summary_problems,
 def independent(ref: float, arms: list[float]) -> tuple[dict, dict, list]:
     """One game per pair of teams that never meet again: the clustered interval is the plain one."""
     ids = list(range(len(arms)))
-    base = {i: {"model_error": ref, "home": f"H{i}", "away": f"A{i}"} for i in ids}
-    arm = {i: {"model_error": arms[i], "home": f"H{i}", "away": f"A{i}"} for i in ids}
+    def row(err, i):  # a final margin of 0, so the prediction is the error
+        return {"model_error": err, "model_margin": err, "actual_margin": 0, "home": f"H{i}", "away": f"A{i}"}
+
+    base = {i: row(ref, i) for i in ids}
+    arm = {i: row(arms[i], i) for i in ids}
     return base, arm, ids
 
 
@@ -43,8 +46,10 @@ def test_exact_and_float_paired_changes_agree_on_ordinary_data():
         h, a = f"T{i % 23}", f"T{(i * 7 + 3) % 23}"
         if h == a:
             a = f"T{(i + 1) % 23}"
-        base[i] = {"model_error": round(((i * 37) % 41 - 20) / 3, 2), "home": h, "away": a}
-        arm[i] = {"model_error": round(base[i]["model_error"] * 0.9 + ((i * 13) % 7 - 3) / 10, 2), "home": h, "away": a}
+        e_b = round(((i * 37) % 41 - 20) / 3, 2)
+        e_a = round(e_b * 0.9 + ((i * 13) % 7 - 3) / 10, 2)
+        base[i] = {"model_error": e_b, "model_margin": e_b + 3, "actual_margin": 3, "home": h, "away": a}
+        arm[i] = {"model_error": e_a, "model_margin": round(e_a + 3, 2), "actual_margin": 3, "home": h, "away": a}
         ids.append(i)
     exact, floating = exact_change(base, arm, ids), paired_change(base, arm, ids)
     for k in ("mean", "se_team", "low", "high"):
@@ -230,3 +235,38 @@ def test_calibration_slope_has_an_intercept():
     rows_ = [{"model_margin": m, "actual_margin": a} for m, a in ((0, 1), (10, 9), (20, 23))]
     assert item4.calibration_slope(rows_) == pytest.approx(1.1)  # (100 + 120) / 200
     assert item4.calibration_slope(rows_[:1]) is None
+
+
+# ---- Astra's re-check: the verdict judges predictions, not a second column ----------------------------
+def test_identical_predictions_cannot_pass_on_stale_stored_errors(fake):
+    standard(fake)
+    t = rows((2023, 2024), lambda i, s: -0.5 + team_effect(i))
+    stale = [{**arm, "model_margin": base["model_margin"]} for base, arm in zip(t["base"], t["arm"])]  # errors left as they were
+    fake("ra", (2023, 2024), stale, model__blend__eff=0.5)
+    with pytest.raises(IncompleteInput, match="stored error disagrees"):
+        item4.report(("rb", "ra"), ("cb", "ca"), out=lambda *_: None)
+    same = [dict(base) for base in t["base"]]  # identical predictions with consistent errors: no change, never a pass
+    fake("ra", (2023, 2024), same, model__blend__eff=0.5)
+    lines = []
+    assert item4.report(("rb", "ra"), ("cb", "ca"), out=lines.append) == "inconclusive"  # zero spread: no usable interval
+    assert any("1. pooled 2023-24: change +0.000" in line for line in lines)
+
+
+def test_a_prediction_that_isnt_two_decimal_is_refused(fake):
+    standard(fake)
+    t = rows((2023, 2024), lambda i, s: -0.5 + team_effect(i))
+    odd = [{**r, "model_margin": r["model_margin"] + 0.001} if r["game_id"] == 2023011 else r for r in t["arm"]]
+    fake("ra", (2023, 2024), odd, model__blend__eff=0.5)
+    with pytest.raises(IncompleteInput, match="two-decimal prediction"):
+        item4.report(("rb", "ra"), ("cb", "ca"), out=lambda *_: None)
+
+
+def test_a_shared_dirty_or_unknown_commit_is_refused(fake):
+    live = item4.flatten(LIVE_CFG)
+    for commit in ("abc1234-dirty", "unknown"):
+        t, c = rows((2023, 2024), lambda i, s: -0.5), rows((2021, 2022), lambda i, s: 0.0)
+        fake("rb", (2023, 2024), t["base"], commit=commit)
+        fake("ra", (2023, 2024), t["arm"], model__blend__eff=0.5, commit=commit)
+        fake("cb", (2021, 2022), c["base"], commit=commit)
+        fake("ca", (2021, 2022), c["arm"], model__blend__eff=0.5, commit=commit)
+        assert any("one clean commit" in p for p in summary_problems(("rb", "ra"), ("cb", "ca"), [], live)), commit

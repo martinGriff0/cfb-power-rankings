@@ -362,10 +362,15 @@ def load_efficiency(cache: RawCache, seasons: Iterable[int]) -> tuple[dict[int, 
     file changed since it was fetched, or a failed check stops the caller."""
     obs: dict[int, EffObs] = {}
     notes = []
+    scheduled: dict[int, int] = {}  # played game id -> season: pairs are keyed by id alone
     for season in sorted(seasons):
         games = load_games(cache, [season]).get(season) or []
         if not games:  # an empty schedule would pass the check vacuously
             raise ConfigError(f"no {season} schedule cached: the efficiency data can't be checked")
+        clash = sorted(g.id for g in games if g.played and scheduled.get(g.id, season) != season)
+        if clash:  # even a skipped game (a gap) could otherwise pick up another season's pair
+            raise ConfigError(f"game ids {clash[:5]} are scheduled in more than one season")
+        scheduled.update({g.id: season for g in games if g.played})
         path = cache.season_path(KIND, season)
         cached = cache.read(path)
         if cached is None:

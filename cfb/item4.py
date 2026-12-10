@@ -11,13 +11,16 @@ Before any per-game file is opened, every run's summary must show: one clean com
 runs, the cohort's seasons, no holdout or extra seasons, and settings equal to today's config
 (``backtest.tune_seasons`` aside), plus only ``model.blend.eff`` 0.5 for the arm, or only blend and
 efficiency keys for a described run. Then each run's rows must be exactly the cohort's completed
-FBS-vs-FBS games from the cached schedule (sides, week, season type and final margin), and paired
-runs must have used the same lines. Anything else stops with no verdict. Described runs (other
-weights and margins) get per-season numbers and never a verdict.
+FBS-vs-FBS games from the cached schedule (sides, week, season type and final margin), each stored
+prediction a finite two-decimal number, and each stored error equal to prediction minus final margin.
+The verdict then uses errors derived from the predictions, never the stored error column. Paired runs
+must have used the same lines. A primary run that fails any of this stops with no verdict; a
+described run that fails is reported as not comparable and decides nothing either way.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from statistics import fmean
@@ -50,8 +53,17 @@ class IncompleteInput(ValueError):
 
 # ---- exact paired change -------------------------------------------------------------------------
 def cents(x: float) -> int:
-    """A stored two-decimal error as whole hundredths (exact for values written with 2 decimals)."""
+    """A stored two-decimal value as whole hundredths (exact for values written with 2 decimals)."""
     return int(round(x * 100))
+
+
+def two_decimal(x) -> bool:
+    return isinstance(x, (int, float)) and math.isfinite(x) and abs(x * 100 - round(x * 100)) <= 1e-6
+
+
+def err_cents(row: dict) -> int:
+    """The registered error, from the stored prediction and the (schedule-checked) final margin."""
+    return cents(row["model_margin"]) - 100 * int(row["actual_margin"])
 
 
 def exact_change(base: dict[int, dict], arm: dict[int, dict], ids: list[int]) -> dict:
@@ -59,7 +71,7 @@ def exact_change(base: dict[int, dict], arm: dict[int, dict], ids: list[int]) ->
     d = |arm error| - |reference error| per game; the team-clustered variance is kept as the integer
     N = n^2 x (its numerator in hundredths squared). Display values are floats from the same integers."""
     n = len(ids)
-    d = {g: abs(cents(arm[g]["model_error"])) - abs(cents(base[g]["model_error"])) for g in ids}
+    d = {g: abs(err_cents(arm[g])) - abs(err_cents(base[g])) for g in ids}
     total = sum(d.values())
     scaled = {g: n * d[g] - total for g in ids}  # n x residual, an integer
     team: dict[str, int] = {}
@@ -177,8 +189,11 @@ def row_problems(rid: str, rows: list[dict], expected: dict) -> list[str]:
                 g.season, g.week, g.season_type, g.home_name, g.away_name, g.margin):
             problems.append(f"{rid} game {r['game_id']} doesn't match the schedule (sides, week, type or final margin)")
             break
-        if r["model_error"] is None or not math.isfinite(r["model_error"]):
-            problems.append(f"{rid} game {r['game_id']} has no usable error")
+        if not two_decimal(r["model_margin"]):
+            problems.append(f"{rid} game {r['game_id']} has no finite two-decimal prediction")
+            break
+        if not two_decimal(r["model_error"]) or cents(r["model_error"]) != err_cents(r):
+            problems.append(f"{rid} game {r['game_id']}: the stored error disagrees with prediction minus final margin")
             break
     return problems
 
@@ -200,8 +215,8 @@ def describe(base: dict[int, dict], arm: dict[int, dict], ids: list[int]) -> dic
     lined = [g for g in ids if base[g].get("line_provider") == "Bovada" and base[g].get("line_kind") == "closing"]
     return {
         **exact_change(base, arm, ids),
-        "base_mae": fmean(abs(base[g]["model_error"]) for g in ids) if ids else None,
-        "arm_mae": fmean(abs(arm[g]["model_error"]) for g in ids) if ids else None,
+        "base_mae": fmean(abs(err_cents(base[g])) for g in ids) / 100 if ids else None,
+        "arm_mae": fmean(abs(err_cents(arm[g])) for g in ids) / 100 if ids else None,
         "base_cal": calibration_slope([base[g] for g in ids]),
         "arm_cal": calibration_slope([arm[g] for g in ids]),
         "bovada_closing": len(lined),
@@ -229,7 +244,9 @@ def diagnostics_text(rid: str) -> list[str]:
     eff = load_summary(rid).get("efficiency") or {}
     out = []
     for season, d in (eff.get("seasons") or {}).items():
-        out.append(f"    {season}: c {d['c']:.3f} from {d['c_games']} games; L {d['L_start']:.1f} -> {_num(d.get('L_end'), '.1f')}; "
+        shares = ", ".join(f"{y} {v:.0%}" for y, v in (d.get("c_shares") or {}).items()) or "none"
+        out.append(f"    {season}: c {d['c']:.3f} from {d['c_games']} games (shares: {shares}; targets clipped "
+                   f"{_num(d.get('c_clip_rate'), '.1%')}); L {d['L_start']:.1f} -> {_num(d.get('L_end'), '.1f')}; "
                    f"home field {_num(d.get('hfa_end'), '+.2f')}; past the cap {_num(d.get('cap_rate'), '.1%')}; "
                    f"pairs {d['fbs_used']}/{d['fbs_games']} FBS-vs-FBS, {d['fcs_used']}/{d['fcs_games']} with FCS")
     return out
@@ -257,9 +274,12 @@ def report(tune: tuple[str, str], context: tuple[str, str], described: list[str]
     per_season.update({s: describe(tb, ta, [g for g, r in tb.items() if r["season"] == s]) for s in TUNE})
     pool = describe(tb, ta, [g for g, r in tb.items() if r["season"] in TUNE])
 
+    commit = load_summary(tune[0])["git_commit"]
+    config_hash = hashlib.sha256(json.dumps(flatten(cfg), sort_keys=True, default=str).encode()).hexdigest()[:16]
     out(f"Item 4, phase 1 (retrospective): arm {tune[1]} vs today's model {tune[0]} (2023-24), arm {context[1]} vs "
-        f"{context[0]} (2021-22). Change = arm minus today's model, mean absolute error (stored 2-decimal predictions); "
-        "team-clustered 95% intervals.")
+        f"{context[0]} (2021-22). Change = arm minus today's model, mean absolute error from the stored 2-decimal "
+        "predictions; team-clustered 95% intervals.")
+    out(f"All runs from commit {commit}; judged against config.yaml as loaded now (settings hash {config_hash}).")
     for s in (*CONTEXT, *TUNE):
         out(row_text(str(s), per_season[s]))
     out(row_text("pooled 2023-24", pool))

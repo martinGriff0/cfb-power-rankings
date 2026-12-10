@@ -642,12 +642,14 @@ def test_the_report_opens_on_the_latest_tuning_set_run_with_todays_settings(tmp_
     import cfb.report as report
 
     src = experiments.RUNS_DIR / "r059"
-    for run_id, eff, tune in (("r001", 0, [2023, 2024]), ("r002", 0.5, [2023, 2024]), ("r003", 0.5, [2021, 2022])):
+    runs = (("r001", 0, [2023, 2024], "tuning set"), ("r002", 0, [2023, 2024], "tuning set"),  # two of today's model
+            ("r003", 0.5, [2023, 2024], "tuning set"), ("r004", 0, [2021, 2022], "context"))  # a later research run; context
+    for run_id, eff, tune, cohort in runs:
         folder = tmp_path / run_id
         folder.mkdir()
         shutil.copy(src / "games.csv", folder / "games.csv")
         summary = _json.loads((src / "summary.json").read_text(encoding="utf-8"))
-        summary.update(run_id=run_id, tune_seasons=tune)
+        summary.update(run_id=run_id, tune_seasons=tune, cohort=cohort)
         summary["config"]["model"]["blend"]["eff"] = eff
         summary["config"].setdefault("efficiency", {"margin": "per_play"})
         summary["config"]["backtest"]["tune_seasons"] = tune
@@ -655,4 +657,19 @@ def test_the_report_opens_on_the_latest_tuning_set_run_with_todays_settings(tmp_
     monkeypatch.setattr(experiments, "RUNS_DIR", tmp_path)
     monkeypatch.setattr(report, "RUNS_DIR", tmp_path)
     monkeypatch.setattr(report, "holdout_looks", lambda: 0)
-    assert report.build_payload()["default_run"] == "r001"  # not the later research run r002
+    assert report.build_payload()["default_run"] == "r002"  # the latest of today's model, not r003 or r004
+
+
+def test_loading_refuses_a_game_id_scheduled_in_two_seasons_even_as_a_gap(tmp_path, monkeypatch, season):
+    from cfb.efficiency import check_gaps
+
+    games, rows = season
+    later = [Game(**{**g.__dict__, "season": 2024}) for g in games]
+    monkeypatch.setattr("cfb.efficiency.load_games", lambda c, seasons: {s: (games if s == 2023 else later) for s in seasons})
+    cache = FakeCache(tmp_path)
+    with pytest.raises(ConfigError):  # 2023 lacks game 1: confirmed below as a gap, so it never forms a pair
+        fetch_advanced(FakeClient([r for r in rows if r["gameId"] != 1]), cache, 2023)
+    check_gaps(WeekClient([r for r in rows if r["gameId"] == 2]), cache, 2023)
+    fetch_advanced(FakeClient([{**r, "season": 2024} for r in rows]), cache, 2024)
+    with pytest.raises(ConfigError, match="scheduled in more than one season"):
+        load_efficiency(cache, [2023, 2024])
