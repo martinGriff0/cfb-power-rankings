@@ -206,6 +206,17 @@ def cmd_update(args, cfg) -> int:
     return 0
 
 
+# ---- item 4 verdict ----------------------------------------------------------------------------
+def cmd_item4(args, cfg) -> int:
+    from .item4 import report
+
+    try:
+        report(tuple(args.tune), tuple(args.context), args.described)
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
+    return 0
+
+
 # ---- fetch -----------------------------------------------------------------------------------
 def cmd_fetch(args, cfg) -> int:
     seasons = args.season or [current_season(utcnow())]
@@ -512,6 +523,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sweep", metavar="KEY=VALUES", help="try several values of ONE setting: elo.k=15,20,25 or elo.k=15:35:5")
     add_set(p)
     p.set_defaults(func=cmd_backtest)
+
+    p = sub.add_parser("item4", help="roadmap item 4: the pre-registered verdict from logged runs (grades nothing itself)")
+    p.add_argument("--tune", nargs=2, metavar=("BASE", "ARM"), required=True, help="2023-24 runs: today's model, then the arm")
+    p.add_argument("--context", nargs=2, metavar=("BASE", "ARM"), required=True, help="2021-22 runs: today's model, then the arm")
+    p.add_argument("--described", nargs="*", default=[], metavar="RUN", help="other weights or margins: numbers only, never a verdict")
+    p.set_defaults(func=cmd_item4)
 
     p = sub.add_parser("compare", help="compare two runs")
     p.add_argument("run_a")
