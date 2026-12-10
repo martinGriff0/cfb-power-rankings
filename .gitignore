@@ -20,3 +20,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/
+
+# item 4 replication: the scorer lock (held only while a scoring run is active)
+experiments/item4-replication.lock

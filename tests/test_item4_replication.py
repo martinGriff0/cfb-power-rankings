@@ -340,6 +340,8 @@ def world(tmp_path, monkeypatch):
         state["lines_calls"].append((list(seasons), lines_cfg, fallback, final_only))
         return {}
 
+    state["load_lines"] = load_lines
+
     real_save = experiments.save_run
 
     def save_run(summary, rows):
@@ -355,6 +357,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(experiments, "save_run", save_run)
     monkeypatch.setattr(experiments, "git_commit", lambda: "abc1234")
     monkeypatch.setattr(rep, "STATE_PATH", tmp_path / "item4-replication.json")
+    monkeypatch.setattr(rep, "LOCK_PATH", tmp_path / "item4-replication.lock")
     monkeypatch.setattr(rep, "pinned_config_problems", lambda show=None: [])
     monkeypatch.setattr(rep, "completeness", lambda cache, season=2026: ([], []))
     monkeypatch.setattr(rep, "schedule_manifest", lambda cache, season=2026, first=2019: {"fixed": True})
@@ -439,18 +442,66 @@ def test_a_dry_run_checks_presence_only_and_reads_no_2026_data(world):
     assert world["read_2026"] == 0 and experiments.read_log() == []
 
 
-def test_a_second_scorer_and_a_changed_resume_are_refused(world, monkeypatch):
-    real_read = rep.read_state
-    monkeypatch.setattr(rep, "read_state", lambda: {})  # this scorer read the state before another created it
-    rep.STATE_PATH.write_text(json.dumps({"status": "started", "reference": "r001", "arm": "r002"}), encoding="utf-8")
-    with pytest.raises(IncompleteInput, match="another replication run started first"):
+def test_a_resume_while_the_scorer_is_still_running_is_refused(world, monkeypatch):
+    """The reviewer's case: --resume starts while the original scorer is still active."""
+    paused, release, results = threading.Event(), threading.Event(), {}
+    real_lines = world["load_lines"]
+
+    def slow_lines(*a, **k):
+        if k.get("final_only"):  # the scoring phase's own call, made while the lock is held
+            paused.set()
+            release.wait(5)
+        return real_lines(*a, **k)
+
+    monkeypatch.setattr("cfb.lines.load_lines", slow_lines)
+
+    def first():
+        results["first"] = world["run"]()
+
+    a = threading.Thread(target=first)
+    a.start()
+    try:
+        assert paused.wait(5)
+        with pytest.raises(IncompleteInput, match="another replication scorer is running"):
+            world["run"](resume=True)  # the reviewer's case: the lock refuses it
+        with pytest.raises(IncompleteInput, match="another replication scorer is running|in progress or was interrupted"):
+            world["run"]()
+    finally:
+        release.set()
+        a.join(10)
+    assert results["first"] in rep.OUTCOMES
+    assert [r["run_id"] for r in experiments.read_log()] == ["r001", "r002"]  # one pair, logged once
+
+
+def test_an_interruption_while_writing_the_state_leaves_nothing_that_blocks_recovery(world, monkeypatch):
+    real_write = rep.write_state
+    calls = {"n": 0}
+
+    def failing_write(state):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("interrupted while recording the start")
+        return real_write(state)
+
+    monkeypatch.setattr(rep, "write_state", failing_write)
+    with pytest.raises(RuntimeError, match="interrupted while recording"):
         world["run"]()
-    assert experiments.read_log() == []
-    monkeypatch.setattr(rep, "read_state", real_read)
+    assert not rep.STATE_PATH.exists() and list(world["runs"].iterdir()) == []  # no marker, no empty run folders
+    assert world["run"]() in rep.OUTCOMES  # recovery needs nothing special
+    assert [r["run_id"] for r in experiments.read_log()] == ["r001", "r002"]
+
+
+def test_a_resume_with_changed_inputs_is_refused(world):
     rep.STATE_PATH.write_text(json.dumps({"status": "started", "reference": "r001", "arm": "r002", "pins": {"other": 1}}),
                               encoding="utf-8")
     with pytest.raises(IncompleteInput, match="inputs have changed since it started"):
         world["run"](resume=True)
+
+
+def test_an_unreadable_state_file_stops_everything(world):
+    rep.STATE_PATH.write_text("", encoding="utf-8")
+    with pytest.raises(IncompleteInput, match="unreadable"):
+        world["run"]()
 
 
 def test_spread_only_replays_hold_no_total_at_all():
@@ -491,3 +542,27 @@ def test_an_interrupted_log_rewrite_keeps_every_logged_row(tmp_path, monkeypatch
     monkeypatch.undo()
     monkeypatch.setattr(experiments, "LOG_PATH", tmp_path / "log.csv")
     assert [r["run_id"] for r in experiments.read_log()] == ["r001", "r002"]
+
+
+# ---- request 12 is bound to the pinned configuration --------------------------------------------------------
+def test_the_replication_commands_refuse_any_config_override(cli, tmp_path):
+    import shutil
+
+    import cfb.__main__ as main_mod
+
+    digest = digest_of(cli["cache"])
+    assert cli["run"]("--replication", "--confirmed", digest, "--set", "data.max_calls_per_run=0") == 2
+    other = tmp_path / "other.yaml"
+    shutil.copy(CONFIG_PATH, other)
+    assert main_mod.main(["--config", str(other), "fetch", "--season", "2026", "--advanced", "--replication", "--confirmed", digest]) == 2
+    assert main_mod.main(["--config", str(other), "item4-replication", "--dry-run"]) == 2
+    assert cli["client"].calls == [] and not rep.reservation_path(cli["cache"]).exists()
+
+
+def test_a_client_limited_to_no_request_is_refused_before_reserving(cli, monkeypatch):
+    from cfb.api import CFBDClient
+
+    zero = CFBDClient("not-a-real-key", max_calls=0)
+    assert rep.client_problems(zero) and "allows no request" in rep.client_problems(zero)[0]
+    assert rep.client_problems(CFBDClient("not-a-real-key", max_calls=40)) == []
+    assert "isn't ready" in rep.client_problems(CFBDClient(None))[0]  # no API key

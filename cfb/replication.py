@@ -15,8 +15,9 @@ models reproducing r061/r062), plus: a ledger of exactly eleven earlier requests
 manifest, a configured API client, and an exclusive reservation created just before sending.
 
 The scoring run repeats those checks, traces the 2026 file to request 12 for the same manifest, and
-creates its state exclusively, so a second scorer can't run alongside it. An interrupted run resumes
-only with ``--resume`` and only if its recorded input pins still hold.
+creates its state exclusively, so a second scorer can't run alongside it. It holds an OS-level lock
+for the whole run, starting or resuming alike, so two scorers can't overlap; an interrupted run
+resumes only with ``--resume`` and only if its recorded input pins still hold.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ import json
 import os
 import re
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable
 
@@ -46,6 +48,7 @@ TITLE = re.compile(r"^(college football playoff|cfp) national championship\b", r
 OUTCOMES = ("inconclusive", "replication confirmed", "directionally consistent", "not replicated")
 BOVADA_CLOSING = {"providers": ["Bovada"], "prefer": "closing"}  # with fallback off and final quotes only
 STATE_PATH = ROOT / "experiments" / "item4-replication.json"  # the run pair: reserved ids, pins, status, outcome
+LOCK_PATH = ROOT / "experiments" / "item4-replication.lock"  # held by the one scorer; released by the OS if it dies
 
 
 def is_title_game(notes: str | None) -> bool:
@@ -221,8 +224,19 @@ def reserve(cache: RawCache, digest: str, params: dict) -> None:
                    "pid": os.getpid()}, fh, indent=1)
 
 
+def no_overrides(args) -> None:
+    """The replication runs on the pinned config only: no --config file and no --set override, so the
+    cache, the reservation, the checks and the client can't be pointed elsewhere."""
+    if getattr(args, "config", None) or getattr(args, "set", None):
+        raise ConfigError("the item 4 replication takes no --config or --set: it uses config.yaml as pinned at " + CONFIG_COMMIT)
+
+
 def client_problems(client) -> list[str]:
-    """The client must be able to send (e.g. an API key is configured) before the request is reserved."""
+    """The client must be able to send before the request is reserved: an API key configured, and a
+    per-command limit that allows at least this one request."""
+    limit = getattr(client, "max_calls", None)
+    if limit is not None and len(getattr(client, "calls", [])) + 1 > limit:
+        return [f"the API client's per-command limit ({limit}) allows no request"]
     connect = getattr(client, "_connect", None)
     if connect is None:
         return []
@@ -309,25 +323,56 @@ def input_pins(cache: RawCache, seasons: range) -> dict:
 
 
 def read_state() -> dict:
-    return json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+    if not STATE_PATH.exists():
+        return {}
+    try:
+        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except ValueError as exc:  # never guess: the owner looks at it first
+        raise IncompleteInput(f"{STATE_PATH.name} is unreadable ({exc}): look at it before anything runs") from exc
 
 
 def write_state(state: dict) -> None:
+    """Atomic: written in full to a temporary file, then moved into place (never an empty marker)."""
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     tmp.replace(STATE_PATH)
 
 
-def create_state(state: dict) -> bool:
-    """Create the state file exclusively. False if it already exists (another scorer started)."""
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+@contextmanager
+def exclusive_lock(path: Path):
+    """An OS-level lock held for the whole scoring run, starting or resuming alike. Another scorer can't
+    take it; the operating system releases it if the holder dies, so an interruption never blocks recovery."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(path, "a+b")
     try:
-        fd = os.open(STATE_PATH, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        return False
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        fh.write(json.dumps(state, indent=1) + "\n")
-    return True
+        if os.name == "nt":
+            import msvcrt
+
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fh.close()
+        raise IncompleteInput("another replication scorer is running (it holds the lock): nothing was evaluated or logged here") from None
+    try:
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
 
 
 def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: None, out: Callable = print,
@@ -365,73 +410,83 @@ def replication(dry_run: bool, roster_for: Callable, render: Callable = lambda: 
     if not have:
         raise IncompleteInput(f"no {SEASON} efficiency data: python -m cfb fetch --season {SEASON} --advanced --replication --confirmed {digest}")
 
-    # Before evaluating: the 2026 file traced to request 12 for this manifest, and the pins recorded.
-    meta = (cache.read(cache.season_path("advanced", SEASON)) or {}).get("meta") or {}
-    receipt = meta.get("replication") or {}
-    reservation = json.loads(reservation_path(cache).read_text(encoding="utf-8")) if reservation_path(cache).exists() else {}
-    if receipt.get("ordinal") != REPLICATION_ORDINAL or receipt.get("manifest") != digest or reservation.get("manifest") != digest:
-        raise IncompleteInput(f"the {SEASON} efficiency file isn't request {REPLICATION_ORDINAL}'s receipt for manifest {digest}")
-    commit = git_commit()
-    arm_cfg = json.loads(json.dumps(cfg))
-    arm_cfg["model"]["blend"]["eff"] = ARM_EFF
-    first = int(cfg["seasons"]["first"])
-    seasons = range(first, SEASON + 1)
-    pins = {"config_commit": CONFIG_COMMIT, "commit": commit, "manifest": digest, "efficiency_2026_sha256": meta.get("sha256"),
-            "settings": {"reference": settings_hash(cfg), "arm": settings_hash(arm_cfg)}, **input_pins(cache, seasons)}
+    with exclusive_lock(LOCK_PATH):  # one scorer at a time, through start and resume alike
+        # Before evaluating: the 2026 file traced to request 12 for this manifest, and the pins recorded.
+        meta = (cache.read(cache.season_path("advanced", SEASON)) or {}).get("meta") or {}
+        receipt = meta.get("replication") or {}
+        reservation = json.loads(reservation_path(cache).read_text(encoding="utf-8")) if reservation_path(cache).exists() else {}
+        if receipt.get("ordinal") != REPLICATION_ORDINAL or receipt.get("manifest") != digest or reservation.get("manifest") != digest:
+            raise IncompleteInput(f"the {SEASON} efficiency file isn't request {REPLICATION_ORDINAL}'s receipt for manifest {digest}")
+        commit = git_commit()
+        arm_cfg = json.loads(json.dumps(cfg))
+        arm_cfg["model"]["blend"]["eff"] = ARM_EFF
+        first = int(cfg["seasons"]["first"])
+        seasons = range(first, SEASON + 1)
+        pins = {"config_commit": CONFIG_COMMIT, "commit": commit, "manifest": digest, "efficiency_2026_sha256": meta.get("sha256"),
+                "settings": {"reference": settings_hash(cfg), "arm": settings_hash(arm_cfg)}, **input_pins(cache, seasons)}
 
-    # The run pair: created exclusively (a second scorer stops here), or resumed only on the same pins.
-    if state.get("status") == "started":
-        if state.get("pins") != pins:
-            raise IncompleteInput("the interrupted run's inputs have changed since it started: it can't be resumed as the same run")
-        ref_id, arm_id = state["reference"], state["arm"]
-    else:
-        ref_id = next_run_id()
-        (RUNS_DIR / ref_id).mkdir(parents=True, exist_ok=True)
-        arm_id = next_run_id()
-        (RUNS_DIR / arm_id).mkdir(parents=True, exist_ok=True)
-        if not create_state({"status": "started", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins,
-                             "started_at": iso(utcnow())}):
-            raise IncompleteInput("another replication run started first: nothing was evaluated or logged here")
+        # The run pair: reserved under the lock, or resumed only on the same pins.
+        state = read_state()  # authoritative: read while holding the lock
+        if state.get("status") == "complete":
+            raise IncompleteInput(f"the replication already ran (runs {state['reference']} and {state['arm']}): it doesn't run twice")
+        if state.get("status") == "started" and not resume:
+            raise IncompleteInput("a replication run was interrupted: rerun with --resume to finish it as the same run")
+        if state.get("status") == "started":
+            if state.get("pins") != pins:
+                raise IncompleteInput("the interrupted run's inputs have changed since it started: it can't be resumed as the same run")
+            ref_id, arm_id = state["reference"], state["arm"]
+        else:
+            ref_id = next_run_id()
+            (RUNS_DIR / ref_id).mkdir(parents=True, exist_ok=True)
+            arm_id = next_run_id()
+            (RUNS_DIR / arm_id).mkdir(parents=True, exist_ok=True)
+            try:
+                write_state({"status": "started", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins,
+                             "started_at": iso(utcnow())})
+            except BaseException:  # nothing recorded: give the two reserved ids back
+                for rid in (ref_id, arm_id):
+                    (RUNS_DIR / rid).rmdir()
+                raise
 
-    eff_all, _ = load_efficiency(cache, seasons, allow_sealed=True)  # 2025 as history only
-    games = load_games(cache, seasons)
-    roster, roster_notes = roster_for(cache, seasons, cfg)
-    lines = load_lines(cache, [SEASON], BOVADA_CLOSING, fallback=False, final_only=True)  # ATS: final Bovada closing only
-    diag: dict = {}
-    reference = evaluation_rows(cfg, games, lines, [SEASON], [], roster, None, None, None, spreads_only=True)
-    arm = evaluation_rows(arm_cfg, games, lines, [SEASON], [], roster, None, eff_all, diag, spreads_only=True)
-    expected = expected_games(cfg, (SEASON,))
-    checks = []
-    for label, rows in (("today's model", reference), ("the arm", arm)):
-        if {r["game_id"] for r in rows} != set(expected) or len(rows) != len(expected):
-            checks.append(f"{label} doesn't hold exactly the {SEASON} games")
-    checks += match_problems(arm, reference, f"the arm vs today's model ({SEASON})", predictions=False)
-    if line_fingerprint(reference) != line_fingerprint(arm):
-        checks.append("the two runs used different lines")
-    if checks:
-        raise IncompleteInput("the replication stopped before scoring: " + "; ".join(checks))
-    ref_by = {r["game_id"]: r for r in reference}
-    arm_by = {r["game_id"]: r for r in arm}
-    c = exact_change(ref_by, arm_by, sorted(ref_by))
-    result = outcome(c)
-    record = {"outcome": result, "n": c["n"], "mean": c["mean"], "low": c["low"], "high": c["high"], "pins": pins,
-              "runs": {"reference": ref_id, "arm": arm_id}, "roster_notes": roster_notes}
-    logged = {row.get("run_id") for row in read_log()}
-    for run_id, role, run_cfg, rows, extra in (
-            (ref_id, "REFERENCE, today's model", cfg, reference, {}),
-            (arm_id, "ARM, SRS/Elo/efficiency thirds", arm_cfg, arm,
-             {"efficiency": {"margin": "per_play", "seasons": {str(k): v for k, v in sorted(diag.items())}}})):
-        summary = {"run_id": run_id, "timestamp": iso(utcnow()), "git_commit": commit,
-                   "note": f"item 4 replication (retrospective): {role}, {SEASON}", "sweep": "", "tune_seasons": [SEASON],
-                   "holdout_seasons": [], "holdout_evaluated": False, "cohort": "context", "extra_seasons": [],
-                   "line_source": source_summary(rows), "total_line_source": "not graded: spread-only replication",
-                   "roster_notes": roster_notes, "games": len(rows), "seconds": 0, "config": run_cfg,
-                   "metrics": compute(rows, run_cfg, spreads_only=True), "item4_replication": {**record, "role": role}, **extra}
-        save_run(summary, rows)
-        (replace_log_entry if run_id in logged else append_log)(log_entry(summary))
-        out(f"Run {run_id} saved: {summary['note']}")
-    write_state({"status": "complete", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins, "outcome": result,
-                 "completed_at": iso(utcnow())})
+        eff_all, _ = load_efficiency(cache, seasons, allow_sealed=True)  # 2025 as history only
+        games = load_games(cache, seasons)
+        roster, roster_notes = roster_for(cache, seasons, cfg)
+        lines = load_lines(cache, [SEASON], BOVADA_CLOSING, fallback=False, final_only=True)  # ATS: final Bovada closing only
+        diag: dict = {}
+        reference = evaluation_rows(cfg, games, lines, [SEASON], [], roster, None, None, None, spreads_only=True)
+        arm = evaluation_rows(arm_cfg, games, lines, [SEASON], [], roster, None, eff_all, diag, spreads_only=True)
+        expected = expected_games(cfg, (SEASON,))
+        checks = []
+        for label, rows in (("today's model", reference), ("the arm", arm)):
+            if {r["game_id"] for r in rows} != set(expected) or len(rows) != len(expected):
+                checks.append(f"{label} doesn't hold exactly the {SEASON} games")
+        checks += match_problems(arm, reference, f"the arm vs today's model ({SEASON})", predictions=False)
+        if line_fingerprint(reference) != line_fingerprint(arm):
+            checks.append("the two runs used different lines")
+        if checks:
+            raise IncompleteInput("the replication stopped before scoring: " + "; ".join(checks))
+        ref_by = {r["game_id"]: r for r in reference}
+        arm_by = {r["game_id"]: r for r in arm}
+        c = exact_change(ref_by, arm_by, sorted(ref_by))
+        result = outcome(c)
+        record = {"outcome": result, "n": c["n"], "mean": c["mean"], "low": c["low"], "high": c["high"], "pins": pins,
+                  "runs": {"reference": ref_id, "arm": arm_id}, "roster_notes": roster_notes}
+        logged = {row.get("run_id") for row in read_log()}
+        for run_id, role, run_cfg, rows, extra in (
+                (ref_id, "REFERENCE, today's model", cfg, reference, {}),
+                (arm_id, "ARM, SRS/Elo/efficiency thirds", arm_cfg, arm,
+                 {"efficiency": {"margin": "per_play", "seasons": {str(k): v for k, v in sorted(diag.items())}}})):
+            summary = {"run_id": run_id, "timestamp": iso(utcnow()), "git_commit": commit,
+                       "note": f"item 4 replication (retrospective): {role}, {SEASON}", "sweep": "", "tune_seasons": [SEASON],
+                       "holdout_seasons": [], "holdout_evaluated": False, "cohort": "context", "extra_seasons": [],
+                       "line_source": source_summary(rows), "total_line_source": "not graded: spread-only replication",
+                       "roster_notes": roster_notes, "games": len(rows), "seconds": 0, "config": run_cfg,
+                       "metrics": compute(rows, run_cfg, spreads_only=True), "item4_replication": {**record, "role": role}, **extra}
+            save_run(summary, rows)
+            (replace_log_entry if run_id in logged else append_log)(log_entry(summary))
+            out(f"Run {run_id} saved: {summary['note']}")
+        write_state({"status": "complete", "reference": ref_id, "arm": arm_id, "manifest": digest, "pins": pins, "outcome": result,
+                     "completed_at": iso(utcnow())})
     render()
     out(row_text(f"{SEASON}", describe(ref_by, arm_by, sorted(ref_by))))
     out(f"OUTCOME: {result.upper()} (activation stays a separate owner decision)")

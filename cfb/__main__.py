@@ -228,8 +228,9 @@ def cmd_item4_holdout(args, cfg) -> int:
 
 
 def cmd_item4_replication(args, cfg) -> int:
-    from .replication import replication
+    from .replication import no_overrides, replication
 
+    no_overrides(args)
     try:
         replication(args.dry_run, roster_for=roster_for, render=render_report, resume=args.resume)
     except ValueError as exc:
@@ -241,11 +242,13 @@ def cmd_item4_replication(args, cfg) -> int:
 def cmd_fetch(args, cfg) -> int:
     if args.replication:  # item 4's 2026 request: from the cache only, nothing else fetched in the same command
         from .efficiency import REPLICATION_SEASON
-        from .replication import fetch_replication
+        from .replication import fetch_replication, no_overrides
 
         if not args.advanced or args.season != [REPLICATION_SEASON] or args.lines or args.roster or args.gap_check or args.holdout_look:
             raise ConfigError(f"--replication is exactly: fetch --season {REPLICATION_SEASON} --advanced --replication "
                               "--confirmed MANIFEST (or --dry-run), with nothing else")
+        no_overrides(args)
+        cfg = load_config()  # the pinned config, the same one every check, the reservation and the client use
         cache, client = make_cache(cfg), make_client(cfg)
         try:
             print(fetch_replication(client, cache, args.confirmed, dry_run=args.dry_run, roster_for=roster_for))
