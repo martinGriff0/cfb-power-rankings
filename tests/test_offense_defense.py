@@ -1,10 +1,11 @@
 """Offense/defense ratings and predicted totals (roadmap item 2).
 
 The acceptance test: under the config that was live on 2026-12-08, every SRS margin, blended spread
-prediction and ranking is exactly what the code produced before item 2
+prediction and ranking matches what the code produced before item 2
 (tests/fixtures/item2_live_baseline.json), including after blowouts far past the 28-point margin cap.
-The fixture stores that config and the test applies it, so it pins the code's behavior; later
-tuning of config.yaml doesn't change what it checks.
+Slates and rankings match exactly; margins and predictions match to within ROUNDING, because their
+last digits depend on the machine. The fixture stores that config and the test applies it, so it
+pins the code's behavior; later tuning of config.yaml doesn't change what it checks.
 """
 
 import json
@@ -94,9 +95,18 @@ TOTAL_SETTINGS = [
     {"srs.total_prior_games": 5, "srs.total_season_regression": 1.0, "srs.points_prior_games": 0, "srs.points_per_team": 40.0},
 ]
 
+# Margins and predictions match the fixture to within ROUNDING: relative, with the same absolute floor
+# near zero. Their last digits depend on the machine, since the SRS solve runs on whichever OpenBLAS
+# kernel numpy picks for the processor. Measured in December 2026 against this Windows-made fixture:
+# GitHub's Ubuntu runners were off by up to 7.8e-14 relative, and the recording machine, forced onto
+# other OpenBLAS kernels, by up to 4.1e-14. A one-in-a-million change to any of seven model settings
+# (SRS home field, its prior, the rating prior, season regression; Elo K, home field, season
+# regression) moves 68 to 140 of the 210 values past ROUNDING.
+ROUNDING = 1e-9
+
 
 @pytest.mark.parametrize("total_settings", TOTAL_SETTINGS)
-def test_margins_spreads_and_rankings_match_the_code_before_item_2_exactly(total_settings):
+def test_margins_spreads_and_rankings_match_the_code_before_item_2(total_settings):
     cfg = load_config(overrides={**LIVE, **total_settings})
     league, games, timeline = run_blowout_league(cfg)
 
@@ -107,8 +117,9 @@ def test_margins_spreads_and_rankings_match_the_code_before_item_2_exactly(total
 
     assert set(games) == set(FIXTURE["games"])
     for gid, before in FIXTURE["games"].items():
-        for key in ("slate", "srs_margin", "elo_margin", "predict"):
-            assert games[gid][key] == before[key], f"game {gid}: {key} changed"  # exact, not approximate
+        assert games[gid]["slate"] == before["slate"], f"game {gid}: slate changed"  # exact
+        for key in ("srs_margin", "elo_margin", "predict"):  # to within ROUNDING (above)
+            assert games[gid][key] == pytest.approx(before[key], rel=ROUNDING, abs=ROUNDING), f"game {gid}: {key} changed"
 
     season = league[2022]
     last = last_regular_week(season)
