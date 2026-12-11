@@ -1,0 +1,30 @@
+# Runs the test suite on GitHub's Ubuntu runner for every pushed commit, so a failure that shows only
+# on Linux (as the item 2 fixture test's did in December 2026) surfaces while the change is fresh.
+# Read-only and secret-free. The scheduled update (update-rankings.yml) still runs the tests itself as
+# the final check before it publishes. Pushes made by that update's bot don't trigger this workflow.
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m pytest -q

@@ -189,6 +189,10 @@ Two kinds of roster file, kept apart:
   isn't fetched after the cutoff, a late response isn't saved, and a retry is kept only if it
   covers more. Without a cached schedule, a season "may have started" from August 1 of its year.
 
+- **Tests on every push:** `.github/workflows/tests.yml` runs `python -m pytest -q` on Ubuntu with
+  Python 3.12 for each pushed commit, read-only and without the CFBD secret. A failure that shows only
+  on Linux is then caught when the change is made. The scheduled update still runs the tests itself
+  before it publishes. Its bot's pushes don't trigger this workflow.
 - **Secret:** the repository secret `CFBD_API_KEY` (Settings → Secrets and variables → Actions).
 - **Pages:** Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`.
   GitHub doesn't rebuild Pages for pushes made with the workflow's own token, so after the bot pushes,
