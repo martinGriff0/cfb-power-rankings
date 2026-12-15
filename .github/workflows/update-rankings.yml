@@ -2,9 +2,11 @@ name: Update rankings
 
 on:
   schedule:
-    # GitHub cron runs in UTC. 13:00 UTC = 9:00 AM EDT (Aug-early Nov) / 8:00 AM EST (Nov-Jan).
-    # Sundays (0) and Mondays (1), August through January.
-    - cron: "0 13 * 1,8-12 0,1"
+    # GitHub cron runs in UTC. 13:17 UTC = 9:17 AM EDT (Aug-early Nov) / 8:17 AM EST (Nov-Jan).
+    # Sundays (0) and Mondays (1), August through January. Minute 17, not 0: GitHub delays scheduled
+    # runs most at the top of the hour and advises another minute (in December 2026 two 13:00 runs
+    # started 15 and 21.5 hours late).
+    - cron: "17 13 * 1,8-12 0,1"
   workflow_dispatch:
     inputs:
       season:

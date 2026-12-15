@@ -167,7 +167,7 @@ once, it has 12.43 against v1's 12.75 and the line's 11.82.
 
 ## Automation (GitHub Actions + Pages)
 
-`.github/workflows/update-rankings.yml` runs at 13:00 UTC (9 AM EDT / 8 AM EST) on Sundays and
+`.github/workflows/update-rankings.yml` runs at 13:17 UTC (9:17 AM EDT / 8:17 AM EST) on Sundays and
 Mondays, August through January, and on demand (Actions tab, then Update rankings, then Run workflow,
 with optional season and backfill inputs). It installs dependencies, runs the tests, runs
 `python -m cfb update`, and commits changed `data/`, `output/` and `docs/` as `github-actions[bot]`.
@@ -199,6 +199,9 @@ Two kinds of roster file, kept apart:
   the workflow requests a Pages build itself. A manual run can force one with `rebuild_pages`.
 - GitHub turns off scheduled workflows after 60 days with no repository activity. If the Actions tab
   says the workflow is disabled when August comes around, click **Enable workflow**.
+- GitHub can start a scheduled run late, and under heavy load it may skip one. The top of the hour is
+  busiest, hence minute 17. In December 2026 two runs scheduled for 13:00 started 15 and 21½ hours
+  late. If an update hasn't appeared, start one by hand: **Run workflow** runs the current `main`.
 - If you run `update` locally too, `git pull` first: CI commits to the same files.
 
 ## Layout
